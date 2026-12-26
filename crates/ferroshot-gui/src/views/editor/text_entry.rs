@@ -1,7 +1,7 @@
 //! Inline text entry placed at the image point the text tool was clicked.
 
 use super::viewport::Projection;
-use egui::{Area, Color32, Context, FontId, Id, Key, Margin, Order, TextEdit};
+use egui::{Area, Color32, Context, FontId, Id, Key, Margin, Modifiers, Order, TextEdit};
 use ferroshot_app::editor::Editor;
 use ferroshot_core::annotate::Point2;
 
@@ -60,7 +60,8 @@ impl TextEntry {
         if !response.lost_focus() {
             return Outcome::Editing;
         }
-        if ctx.input(|i| i.key_pressed(Key::Escape)) {
+        // Consumed, so the window does not step back a second time.
+        if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
             return Outcome::Discarded;
         }
         Outcome::Committed

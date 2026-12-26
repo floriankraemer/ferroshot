@@ -49,6 +49,11 @@ impl EditorViewState {
         }
     }
 
+    /// Lets go of the handle of the pending crop, so a cancelled crop does not come back.
+    pub fn drop_crop_drag(&mut self) {
+        self.crop = None;
+    }
+
     fn remember(&mut self, projection: Projection, canvas_size: Vec2) {
         self.projection = projection;
         self.canvas_size = canvas_size;

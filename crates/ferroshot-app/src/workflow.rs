@@ -321,6 +321,18 @@ impl Workflow {
         pending.then(|| Notice::info(tr("notice.cancelled", &[])))
     }
 
+    /// Escape on an open capture: one step back in the editor. The capture is dropped, and `true`
+    /// returned, only when nothing would be lost.
+    pub fn step_back(&mut self) -> bool {
+        if let Some(editor) = self.editor.as_mut()
+            && (editor.step_back() || editor.has_changes())
+        {
+            return false;
+        }
+        self.discard();
+        true
+    }
+
     /// Drops the capture and its editor.
     pub fn discard(&mut self) {
         self.session.discard();

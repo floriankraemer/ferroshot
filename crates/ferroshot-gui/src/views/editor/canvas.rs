@@ -27,7 +27,7 @@ pub fn show(ui: &mut Ui, editor: &mut Editor, state: &mut EditorViewState) {
     state.remember(proj, area.size());
     settle_text(ui, editor, state, &proj);
     interact(ui, &response, editor, state, &proj);
-    keys(ui, editor, state);
+    keys(ui, editor);
     set_cursor(ui, &response, editor, state, &proj);
     paint(ui, rect, editor, state, &proj);
 }
@@ -156,27 +156,20 @@ fn finish(editor: &mut Editor, state: &mut EditorViewState, at: Point2) {
     editor.commit_drag();
 }
 
-fn keys(ui: &Ui, editor: &mut Editor, state: &mut EditorViewState) {
-    if ui.ctx().egui_wants_keyboard_input() {
+/// Escape is the window's Cancel command and is not handled here.
+fn keys(ui: &Ui, editor: &mut Editor) {
+    if ui.ctx().text_edit_focused() {
         return;
     }
     let pressed = |key| ui.input(|i| i.key_pressed(key));
     if pressed(Key::Delete) || pressed(Key::Backspace) {
         editor.delete_selected();
     }
-    if pressed(Key::Enter) {
+    // Enter on a focused button presses that button.
+    let free = ui.memory(|memory| memory.focused().is_none());
+    if free && pressed(Key::Enter) {
         editor.apply_crop();
     }
-    if pressed(Key::Escape) {
-        abandon(editor, state);
-    }
-}
-
-fn abandon(editor: &mut Editor, state: &mut EditorViewState) {
-    state.crop = None;
-    editor.cancel_drag();
-    editor.cancel_crop();
-    editor.select(None);
 }
 
 fn set_cursor(

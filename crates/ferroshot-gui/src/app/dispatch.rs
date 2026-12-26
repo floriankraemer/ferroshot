@@ -162,10 +162,17 @@ impl App {
             return;
         }
         if self.flow.progress() == Progress::Idle {
-            return self.discard();
+            return self.step_back();
         }
         let notice = self.flow.cancel();
         self.announce(ctx, notice.into_iter().collect());
+    }
+
+    fn step_back(&mut self) {
+        self.views.editor.drop_crop_drag();
+        if self.flow.step_back() {
+            self.views.editor = EditorViewState::new();
+        }
     }
 
     fn edit(&mut self, action: Action) {

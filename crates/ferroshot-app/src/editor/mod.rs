@@ -146,6 +146,25 @@ impl Editor {
         self.select(self.selection);
     }
 
+    /// Undoes one thing that is in progress: the drag, the pending crop, the selection, the tool.
+    /// `false` when there is nothing to step back from.
+    pub fn step_back(&mut self) -> bool {
+        if self.drag.take().is_some()
+            || self.pending_crop.take().is_some()
+            || self.selection.take().is_some()
+        {
+            return true;
+        }
+        let drawing = self.tool != Tool::Select;
+        self.set_tool(Tool::Select);
+        drawing
+    }
+
+    /// Whether closing the capture would lose work.
+    pub fn has_changes(&self) -> bool {
+        self.document.can_undo() || !self.document.shapes.is_empty() || self.is_cropped()
+    }
+
     pub fn is_dragging(&self) -> bool {
         self.drag.is_some()
     }
@@ -500,6 +519,38 @@ mod tests {
         editor.cancel_crop();
         assert_eq!(editor.crop_preview(), None);
         assert!(!editor.apply_crop());
+    }
+
+    #[test]
+    fn each_step_back_undoes_one_thing_that_is_in_progress() {
+        let mut editor = editor();
+        drag_with(&mut editor, Tool::Rect, at(10.0, 10.0), at(30.0, 30.0));
+        drag_with(&mut editor, Tool::Crop, at(0.0, 0.0), at(50.0, 50.0));
+        editor.select(Some(0));
+        editor.begin_drag(at(1.0, 1.0));
+        assert!(editor.step_back());
+        assert!(!editor.is_dragging() && editor.pending_crop().is_some());
+        assert!(editor.step_back());
+        assert!(editor.pending_crop().is_none() && editor.selection() == Some(0));
+        assert!(editor.step_back());
+        assert!(editor.selection().is_none() && editor.tool() == Tool::Crop);
+        assert!(editor.step_back());
+        assert_eq!(editor.tool(), Tool::Select);
+        assert!(!editor.step_back());
+    }
+
+    #[test]
+    fn annotations_and_crops_are_changes() {
+        let mut editor = editor();
+        assert!(!editor.has_changes());
+        drag_with(&mut editor, Tool::Crop, at(0.0, 0.0), at(50.0, 50.0));
+        assert!(!editor.has_changes());
+        editor.apply_crop();
+        assert!(editor.has_changes());
+        assert!(editor.revert_crop());
+        assert!(!editor.has_changes());
+        drag_with(&mut editor, Tool::Rect, at(10.0, 10.0), at(30.0, 30.0));
+        assert!(editor.has_changes());
     }
 
     #[test]

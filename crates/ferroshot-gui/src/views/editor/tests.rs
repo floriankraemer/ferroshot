@@ -258,20 +258,6 @@ fn a_crop_is_dragged_adjusted_by_its_handles_and_applied_with_the_button() {
 }
 
 #[test]
-fn escape_drops_the_pending_crop() {
-    let mut harness = harness();
-    use_tool(&mut harness, Tool::Crop);
-    let (from, to) = (
-        on_image(&harness, 20.0, 20.0),
-        on_image(&harness, 120.0, 70.0),
-    );
-    drag(&mut harness, from, to);
-    harness.key_press(Key::Escape);
-    harness.run_steps(3);
-    assert_eq!(harness.state().editor.pending_crop(), None);
-}
-
-#[test]
 fn the_texture_is_uploaded_again_only_after_the_document_changes() {
     let mut harness = harness();
     let id = |h: &Harness<'_, Fixture>| h.state().state.first_texture_id();
