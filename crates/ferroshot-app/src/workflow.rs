@@ -223,7 +223,7 @@ impl Workflow {
         let mode = self.resolve(request.mode);
         let request = CaptureRequest { mode, ..request };
         self.phase = if self.settings().capture_on_click {
-            Phase::WaitingForClick(request)
+            Phase::WaitingForClick(self.without_delay(request))
         } else {
             self.counting(request)
         };
@@ -255,12 +255,18 @@ impl Workflow {
     pub fn pick_region(&mut self) {
         self.abandon_selection();
         self.picking = true;
-        let options = CaptureOptions {
+        let request = CaptureRequest::new(ModeChoice::Region.mode());
+        self.phase = self.settling(self.without_delay(request));
+    }
+
+    fn without_delay(&self, request: CaptureRequest) -> CaptureRequest {
+        let options = request
+            .options
+            .unwrap_or_else(|| self.settings().capture_options());
+        request.with_options(CaptureOptions {
             delay_ms: 0,
-            ..self.settings().capture_options()
-        };
-        let request = CaptureRequest::new(ModeChoice::Region.mode()).with_options(options);
-        self.phase = self.settling(request);
+            ..options
+        })
     }
 
     pub fn take_picked_region(&mut self) -> Option<Rect> {
@@ -790,6 +796,28 @@ mod tests {
         assert_eq!(rig.flow.progress(), Progress::WaitingForClick);
         rig.flow.clicked();
         assert_eq!(rig.flow.progress(), Progress::Settling);
+        run_until_idle(&mut rig);
+        assert!(rig.flow.editor().is_some());
+    }
+
+    #[test]
+    fn the_click_is_the_trigger_so_no_delay_follows_it() {
+        let mut rig = rig(MockBackend::single(), |s| {
+            s.capture_on_click = true;
+            s.delay_ms = 30_000;
+        });
+        rig.flow.start_mode();
+        rig.flow.clicked();
+        run_until_idle(&mut rig);
+        assert!(rig.flow.editor().is_some());
+
+        let options = CaptureOptions {
+            delay_ms: 30_000,
+            ..CaptureOptions::default()
+        };
+        rig.flow
+            .start(CaptureRequest::new(CaptureMode::FullScreen).with_options(options));
+        rig.flow.clicked();
         run_until_idle(&mut rig);
         assert!(rig.flow.editor().is_some());
     }
