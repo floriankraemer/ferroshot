@@ -6,6 +6,7 @@ use egui::{Frame, Margin, Ui};
 use ferroshot_app::mode::ModeChoice;
 use ferroshot_app::recording::RecordingState;
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 use std::time::Duration;
 
 pub struct Model<'a> {
@@ -37,6 +38,8 @@ pub struct Recording {
     /// Whether the key display is visible; `None` when the settings show no keys.
     pub keys_visible: Option<bool>,
     pub export_progress: f32,
+    /// The file being saved or exported.
+    pub target: Option<PathBuf>,
     /// The last recording still has a project file to export from.
     pub exportable: bool,
 }

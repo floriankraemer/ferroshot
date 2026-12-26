@@ -166,6 +166,7 @@ impl App {
             remaining: session.remaining().unwrap_or(Duration::ZERO),
             keys_visible: shows_keys.then(|| session.keys_visible()),
             export_progress: session.export_progress().unwrap_or(0.0),
+            target: session.target_file().map(Into::into),
             exportable,
         }
     }

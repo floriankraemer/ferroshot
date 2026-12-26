@@ -9,11 +9,12 @@ use crate::command::Command;
 use crate::icons::{self, Icon};
 use crate::theme::{self, CONTROL_HEIGHT, GAP, SMALL_TEXT_SIZE};
 use egui::{
-    Align, CentralPanel, Color32, FontId, Frame, Layout, Panel, ProgressBar, Rect, RichText, Sense,
-    Ui, UiBuilder, pos2, vec2,
+    Align, CentralPanel, Color32, FontId, Frame, Label, Layout, Panel, ProgressBar, Rect, RichText,
+    Sense, Ui, UiBuilder, Vec2, pos2, vec2,
 };
 use ferroshot_app::i18n::{t, tn, tr};
 use ferroshot_app::recording::RecordingState;
+use std::f32::consts::TAU;
 use std::time::Duration;
 
 const STATUS_SIZE: f32 = 16.0;
@@ -26,6 +27,11 @@ const TONE_LINE: f32 = 3.0;
 const PROGRESS_WIDTH: f32 = 320.0;
 /// Labels of the recording controls go in this order: the key display, then pause.
 const DROP_LEVELS: usize = 2;
+/// How often the moving pictures are redrawn, while they are on screen.
+const ANIMATION_FRAME: Duration = Duration::from_millis(33);
+const SPIN_SECS: f64 = 1.0;
+const PULSE_SECS: f64 = 1.6;
+const PULSE_LOW: f32 = 0.35;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
@@ -122,21 +128,40 @@ fn status_icon(stage: Stage) -> Option<Icon> {
     }
 }
 
+/// Where in a cycle of `secs` an animation is, from 0 to 1. Asks for the next frame only while there
+/// is one to see.
+fn cycle(ui: &Ui, secs: f64) -> f32 {
+    let (time, minimized) = ui.input(|i| (i.time, i.viewport().minimized == Some(true)));
+    if ui.is_sizing_pass() || minimized {
+        return 0.0;
+    }
+    ui.ctx().request_repaint_after(ANIMATION_FRAME);
+    (time / secs).fract() as f32
+}
+
 fn icon(ui: &mut Ui, icon: Icon, size: f32) {
     let (rect, _) = ui.allocate_exact_size(vec2(size, size), Sense::hover());
     let colour = theme::colors(ui.ctx()).text;
-    icons::image(ui.ctx(), icon, size)
-        .tint(colour)
-        .paint_at(ui, rect);
+    let mut image = icons::image(ui.ctx(), icon, size).tint(colour);
+    if icon == Icon::Loading {
+        let angle = cycle(ui, SPIN_SECS) * TAU;
+        image = image.rotate(angle, Vec2::splat(0.5));
+    }
+    image.paint_at(ui, rect);
+}
+
+fn pulsing_dot(ui: &mut Ui, tone: Color32) {
+    let (rect, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
+    let swing = (cycle(ui, PULSE_SECS) * TAU).cos() / 2.0 + 0.5;
+    let alpha = PULSE_LOW + (1.0 - PULSE_LOW) * swing;
+    ui.painter()
+        .circle_filled(rect.center(), 6.0, tone.gamma_multiply(alpha));
 }
 
 fn status(ui: &mut Ui, stage: Stage, model: &Model<'_>, tone: Color32) {
     match status_icon(stage) {
         Some(picture) => icon(ui, picture, 20.0),
-        None => {
-            let (rect, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
-            ui.painter().circle_filled(rect.center(), 6.0, tone);
-        }
+        None => pulsing_dot(ui, tone),
     }
     ui.label(
         RichText::new(status_text(stage, model))
@@ -336,9 +361,22 @@ fn body(ui: &mut Ui, stage: Stage, model: &Model<'_>, tone: Color32) {
         RecordingState::Saving => {
             icon(ui, Icon::Save, 20.0);
             heading(ui, t("record.saving"));
+            target(ui, model);
         }
-        RecordingState::Exporting => big(ui, format!("{}%", percent(model))),
+        RecordingState::Exporting => {
+            big(ui, format!("{}%", percent(model)));
+            target(ui, model);
+        }
     }
+}
+
+/// The file that is being written.
+fn target(ui: &mut Ui, model: &Model<'_>) {
+    let Some(path) = &model.recording.target else {
+        return;
+    };
+    let text = RichText::new(path.display().to_string()).weak();
+    ui.add(Label::new(text).wrap());
 }
 
 fn picture(ui: &mut Ui, model: &Model<'_>, tone: Color32) {

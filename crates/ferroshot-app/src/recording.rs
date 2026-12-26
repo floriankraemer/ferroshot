@@ -30,7 +30,7 @@ use ferroshot_record::{
     AudioDevice, Capabilities, ExportRequest, InputAccess, RecordError, RecorderBackend,
     RecorderEvent, Recording, RecordingRequest, Summary, Target,
 };
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
 use std::thread::JoinHandle;
@@ -54,6 +54,8 @@ pub struct RecordingSession {
     input_reported: bool,
     opening: usize,
     queued: Vec<RecordingEvent>,
+    /// The video the latest recording or export writes.
+    target_file: Option<PathBuf>,
 }
 
 impl RecordingSession {
@@ -84,6 +86,7 @@ impl RecordingSession {
             input_reported: false,
             opening: 0,
             queued: Vec::new(),
+            target_file: None,
         }
     }
 
@@ -138,6 +141,12 @@ impl RecordingSession {
             Phase::Exporting { progress, .. } => Some(*progress),
             _ => None,
         }
+    }
+
+    /// The file being saved or exported.
+    pub fn target_file(&self) -> Option<&Path> {
+        let writing = matches!(self.phase, Phase::Saving(_) | Phase::Exporting { .. });
+        self.target_file.as_deref().filter(|_| writing)
     }
 
     /// The recording saved last.
@@ -289,6 +298,7 @@ impl RecordingSession {
             progress: 0.0,
             delete: delete_project.then(|| project.clone()),
         };
+        self.target_file = Some(output.clone());
         let request = ExportRequest {
             video,
             project,
@@ -335,6 +345,7 @@ impl RecordingSession {
         self.generation += 1;
         self.dropped_reported = false;
         self.phase = Phase::Starting(received);
+        self.target_file = Some(output.clone());
         let request = RecordingRequest {
             target,
             output,

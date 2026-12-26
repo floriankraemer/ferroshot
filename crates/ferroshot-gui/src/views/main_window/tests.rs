@@ -7,6 +7,7 @@ use crate::{fonts, theme};
 use egui::accesskit::Toggled;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, NodeT, Queryable};
+use ferroshot_app::editor::Tool;
 use ferroshot_app::i18n::{self, Language, t};
 use ferroshot_app::mode::ModeChoice;
 use ferroshot_app::recording::RecordingState;
@@ -34,6 +35,7 @@ pub fn model() -> Model<'static> {
             remaining: Duration::from_millis(2500),
             keys_visible: Some(true),
             export_progress: 0.4,
+            target: Some("/home/me/Videos/Recording_20260718_101500.mp4".into()),
             exportable: true,
         },
         countdown: None,
@@ -286,9 +288,12 @@ pub fn scenes() -> Vec<(&'static str, Model<'static>)> {
     ]
 }
 
-fn assert_nothing_is_clipped(language: Language, scene: &str, model: Model<'static>) {
+fn assert_nothing_is_clipped(language: Language, scene: &str, model: Model<'static>, tool: Tool) {
     i18n::set_language(Language::En);
     let mut harness = harness(model);
+    if let Some(editor) = harness.state_mut().editor.as_mut() {
+        editor.set_tool(tool);
+    }
     harness.set_size(egui::vec2(720.0, 480.0));
     // A machine without CJK fonts draws boxes of about the same width.
     let policy = egui::MissingGlyphPolicy::Tofu;
@@ -297,12 +302,35 @@ fn assert_nothing_is_clipped(language: Language, scene: &str, model: Model<'stat
     i18n::set_language(language);
     harness.run();
     let editor_scene = scene.starts_with("editor");
+    let mut controls: Vec<(Option<String>, egui::Rect)> = Vec::new();
     for node in harness.query_all(By::new().predicate(|n| n.bounding_box().is_some())) {
         let (rect, name) = (node.rect(), node.accesskit_node().label());
-        // The editor's own rail and properties strip have their own tests.
-        let in_bars = !editor_scene || rect.top() < 56.0 || rect.bottom() > 424.0;
         let inside = rect.left() >= -0.5 && rect.right() <= 720.5;
-        assert!(inside || !in_bars, "{language:?} {scene} {name:?} {rect:?}");
+        let tall = !editor_scene || rect.top() >= -0.5 && rect.bottom() <= 480.5;
+        assert!(
+            inside && tall,
+            "{language:?} {scene} {tool:?} {name:?} {rect:?}"
+        );
+        let role = node.accesskit_node().role();
+        let control = [
+            egui::Role::Button,
+            egui::Role::RadioButton,
+            egui::Role::Slider,
+            egui::Role::Switch,
+        ];
+        if editor_scene && control.contains(&role) {
+            controls.push((name, rect));
+        }
+    }
+    assert_apart(&controls, &format!("{language:?} {scene} {tool:?}"));
+}
+
+fn assert_apart(controls: &[(Option<String>, egui::Rect)], scene: &str) {
+    for (index, (name, rect)) in controls.iter().enumerate() {
+        for (other, taken) in &controls[index + 1..] {
+            let overlap = rect.shrink(0.5).intersects(taken.shrink(0.5));
+            assert!(!overlap, "{scene} {name:?} {rect:?} on {other:?} {taken:?}");
+        }
     }
 }
 
@@ -320,9 +348,22 @@ fn nothing_is_clipped_at_720_in_any_language() {
         assert!(status.success());
         return;
     }
-    for language in Language::ALL.into_iter().skip(1) {
+    for language in Language::ALL {
         for (scene, model) in scenes() {
-            assert_nothing_is_clipped(language, scene, model);
+            assert_nothing_is_clipped(language, scene, model, Tool::Select);
         }
+        for tool in Tool::ALL {
+            assert_nothing_is_clipped(language, "editor-tool", captured(), tool);
+        }
+    }
+}
+
+#[test]
+fn saving_and_exporting_name_the_file() {
+    for state in [RecordingState::Saving, RecordingState::Exporting] {
+        let mut model = model();
+        model.recording.state = state;
+        let harness = harness(model);
+        harness.get_by_label("/home/me/Videos/Recording_20260718_101500.mp4");
     }
 }
