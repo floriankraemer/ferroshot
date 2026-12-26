@@ -44,8 +44,6 @@ pub enum Icon {
     Apply,
     Cancel,
     Revert,
-    Record,
-    Stop,
     Refresh,
     Video,
     Options,
@@ -97,7 +95,7 @@ impl Icon {
     }
 
     #[cfg(test)]
-    const ALL: [Icon; 61] = [
+    const ALL: [Icon; 59] = [
         Self::Camera,
         Self::Save,
         Self::SaveAs,
@@ -127,8 +125,6 @@ impl Icon {
         Self::Apply,
         Self::Cancel,
         Self::Revert,
-        Self::Record,
-        Self::Stop,
         Self::Refresh,
         Self::Video,
         Self::Options,
@@ -197,8 +193,6 @@ impl Icon {
             Self::Apply => lucide!("check"),
             Self::Cancel => lucide!("x"),
             Self::Revert => lucide!("rotate-ccw"),
-            Self::Record => lucide!("circle"),
-            Self::Stop => lucide!("square"),
             Self::Refresh => lucide!("refresh-cw"),
             Self::Video => lucide!("video"),
             Self::Options => lucide!("sliders-horizontal"),
