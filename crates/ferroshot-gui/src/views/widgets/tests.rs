@@ -2,7 +2,7 @@ use super::*;
 use crate::icons::Icon;
 use egui::{Key, Role, vec2};
 use egui_kittest::Harness;
-use egui_kittest::kittest::Queryable;
+use egui_kittest::kittest::{NodeT, Queryable};
 use ferroshot_app::mode::ModeChoice;
 
 fn labelled_row(width: f32) -> Harness<'static> {
@@ -100,6 +100,28 @@ fn an_icon_button_is_named_and_a_menu_opens_from_it() {
 }
 
 #[test]
+fn a_slider_is_named_has_its_value_and_takes_the_arrow_keys() {
+    let mut harness = Harness::new_ui_state(
+        |ui, value: &mut u32| {
+            ui.add(ValueSlider::new(value, 0..=10, "Delay"));
+        },
+        4,
+    );
+    let slider = harness.get_by_role_and_label(Role::Slider, "Delay");
+    assert_eq!(slider.accesskit_node().numeric_value(), Some(4.0));
+    slider.focus();
+    harness.run();
+    harness.key_press(Key::ArrowRight);
+    harness.run();
+    assert_eq!(*harness.state(), 5);
+    harness.key_press(Key::ArrowLeft);
+    harness.key_press(Key::ArrowLeft);
+    harness.run();
+    assert_eq!(*harness.state(), 3);
+    harness.get_by_label("3");
+}
+
+#[test]
 fn the_static_widgets_draw() {
     let mut harness = Harness::new_ui(|ui| {
         for mode in ModeChoice::ALL {
@@ -109,7 +131,7 @@ fn the_static_widgets_draw() {
         }
         kbd(ui, "Ctrl+1");
         swatch(ui, None, "Custom", false);
-        setting_row(ui, "Name", Some("Help"), 36.0, |ui| {
+        setting_row(ui, "Name", Some("Help"), 36.0, |ui, _| {
             toggle(ui, &mut false, "Name");
         });
         let (main, more) = split_button(

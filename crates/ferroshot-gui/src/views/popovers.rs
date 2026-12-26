@@ -1,15 +1,13 @@
 //! The panels behind the delay and options buttons of the capture bar.
 
-use super::widgets::{Segment, segmented, setting_row, toggle};
+use super::widgets::{Segment, ValueSlider, segmented, setting_row, toggle};
 use crate::action::{Kind, Options};
-use egui::style::HandleShape;
-use egui::{Id, RichText, Slider, Ui};
+use egui::{RichText, Ui};
 use ferroshot_app::i18n::{t, tn};
 use ferroshot_core::settings::MAX_DELAY_MS;
 
 const SWITCH_WIDTH: f32 = 36.0;
 const SLIDER_WIDTH: f32 = 190.0;
-const SLIDER_HEIGHT: f32 = 20.0;
 const QUICK_DELAYS: [u32; 4] = [0, 3, 5, 10];
 
 /// Waiting for a click replaces the delay, for screenshots only.
@@ -31,7 +29,7 @@ pub fn delay_texts(kind: Kind, options: Options) -> (String, Option<String>) {
 }
 
 fn switch(ui: &mut Ui, key: &'static str, help: Option<&'static str>, on: &mut bool) {
-    setting_row(ui, t(key), help.map(t), SWITCH_WIDTH, |ui| {
+    setting_row(ui, t(key), help.map(t), SWITCH_WIDTH, |ui, _| {
         toggle(ui, on, t(key));
     });
 }
@@ -75,10 +73,10 @@ pub fn options(ui: &mut Ui, kind: Kind, options: &mut Options) {
 }
 
 pub fn delay(ui: &mut Ui, kind: Kind, options: &mut Options) {
-    let title = ui.strong(t("settings.delay")).id;
+    ui.strong(t("settings.delay"));
     ui.label(RichText::new(t("help.delay")).small().weak());
     let enabled = !on_click(kind, *options);
-    ui.add_enabled_ui(enabled, |ui| seconds(ui, title, &mut options.delay_secs));
+    ui.add_enabled_ui(enabled, |ui| seconds(ui, &mut options.delay_secs));
     if kind == Kind::Screenshot {
         ui.separator();
         let help = Some("help.on_click");
@@ -86,18 +84,11 @@ pub fn delay(ui: &mut Ui, kind: Kind, options: &mut Options) {
     }
 }
 
-fn seconds(ui: &mut Ui, title: Id, secs: &mut u32) {
-    let text = |secs: u32| tn("settings.delay_value", secs.into(), &[]);
-    ui.horizontal(|ui| {
-        ui.spacing_mut().slider_width = SLIDER_WIDTH;
-        ui.spacing_mut().interact_size.y = SLIDER_HEIGHT;
-        let slider = Slider::new(secs, 0..=MAX_DELAY_MS / 1000)
-            .handle_shape(HandleShape::Circle)
-            .trailing_fill(true)
-            .show_value(false);
-        ui.add(slider).labelled_by(title);
-        ui.label(text(*secs));
-    });
+fn seconds(ui: &mut Ui, secs: &mut u32) {
+    let slider = ValueSlider::new(secs, 0..=MAX_DELAY_MS / 1000, t("settings.delay"))
+        .width(SLIDER_WIDTH)
+        .format(|secs| tn("settings.delay_value", secs as u64, &[]));
+    ui.add(slider);
     let names = QUICK_DELAYS.map(|n| n.to_string());
     let segments: Vec<_> = QUICK_DELAYS
         .iter()

@@ -1,7 +1,7 @@
 //! The style and crop controls of the current tool.
 
 use crate::icons::Icon;
-use crate::views::widgets::{Button, Kind, popover, slider, swatch, toggle};
+use crate::views::widgets::{Button, Kind, ValueSlider, popover, swatch, toggle};
 use egui::{Color32, RichText, Ui, color_picker};
 use ferroshot_app::editor::{Editor, Tool};
 use ferroshot_app::i18n::t;
@@ -106,7 +106,11 @@ fn labelled_slider(
     if named {
         ui.label(t(key));
     }
-    slider(ui, value, range, width, t(key));
+    ui.add(
+        ValueSlider::new(value, range, t(key))
+            .width(width)
+            .compact(),
+    );
 }
 
 fn set_color(editor: &mut Editor, color: [u8; 4]) {
