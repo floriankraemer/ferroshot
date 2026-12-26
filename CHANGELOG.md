@@ -32,6 +32,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Recordings with a larger frame than H.264 level 5.2 allows (36864 macroblocks of 16 x 16 pixels, as in 4096 x 2304) are scaled down; on Linux X11 so are those wider or higher than 4096 pixels.
 - The region overlay has **Confirm** and **Cancel** buttons next to the selection.
 - In German, the new capture button reads **Neuer Screenshot** instead of **Neue Aufnahme**, which sounded like a recording.
+- `Esc` in the editor steps back instead of discarding the capture: it cancels what is in progress, then deselects, then returns to the Select tool, and closes only an unchanged capture.
+- The highlighter has its own line width, 18 by default.
+
+### Fixed
+
+- With **On click**, the capture follows the click at once; the stored delay was still waited out.
+- Window shortcuts such as `Ctrl+C` keep working while a button has the keyboard focus.
+- A countdown names the mode of the capture it waits for.
+- A countdown is announced as a notification while the window is minimized.
+- German and Spanish texts address the user formally throughout.
 
 ## [0.3.1] - 2026-12-26
 

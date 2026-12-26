@@ -51,7 +51,7 @@ The search field finds a setting in any tab.
 | `on_launch` | `"show_window"` | `"show_window"` or `"take_screenshot"` |
 | `remember_mode` | `true` | The mode picked in the window becomes `default_mode` |
 | `quit_after_output` | `false` | Quit once a capture was saved or copied |
-| `capture_on_click` | `false` | Wait for a mouse click instead of the delay |
+| `capture_on_click` | `false` | Wait for a mouse click instead of the delay; the capture follows the click at once, `--delay` included |
 | `theme` | `"dark"` | `"system"` or a theme id such as `"dark"`, `"light"` or `"nord-dark"`; see [Themes](themes.md) |
 | `language` | `"system"` | `"system"`, `"en"`, `"de"`, `"es"`, `"fr"`, `"uk"`, `"pl"`, `"zh-CN"` or `"ja"` |
 

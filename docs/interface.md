@@ -18,7 +18,7 @@ The bar at the top holds these controls:
 | **Screenshot** / **Recording** | Switches what the cards and buttons do |
 | Delay (**No delay**) | A slider from 0 to 60 seconds, quick values 0, 3, 5 and 10, and for screenshots **On click** |
 | Options (the sliders icon) | For screenshots: pointer, window decorations, window shadow, **Quit after saving or copying**. For recordings: pointer highlight, click animation, click sound, pressed keys |
-| **More** (three dots) | **Open recording project…**, **Export with effects…**, **Settings**, **Quit** |
+| **More** (three dots) | **Open recording project…**, **Export with effects…**, **Settings**, **Quit**. Once a capture is saved, also **Copy file path**, **Open containing folder** and **Open with…** |
 | Gear | Opens the settings |
 
 With one monitor there are four cards.
@@ -35,6 +35,7 @@ A capture opens in the editor.
 
 - The **tool rail** on the left picks the tool. Each tool has a one-letter [shortcut](features.md#shortcuts).
 - The **strip above the image** shows the colour, line width, fill or text size of the tool, and **Undo** and **Redo**.
+  The highlighter keeps its own line width, 18 by default.
 - The **bar below the image** zooms on the left. On the right are **Discard**, **Copy** and **Save**.
 
 **Copy** puts the image with its annotations on the clipboard, and the button shows a check and **Copied** for a moment.
@@ -48,7 +49,9 @@ Picking a mode there only selects it; the button takes the picture.
 To move around a large image, scroll, drag with the middle button, or hold `Space` and drag.
 `Ctrl` and the scroll wheel zoom.
 `Delete` removes the selected shape.
-`Esc` leaves the editor and discards the capture with its annotations, without asking.
+`Esc` steps back, one thing per press: it cancels the text you are typing, the drag, the pending crop or the open popover, then deselects the shape, then returns to the Select tool.
+It closes the capture only when you have not changed it.
+To throw away an annotated capture, use **Discard**.
 
 ## The region overlay
 

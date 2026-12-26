@@ -59,7 +59,7 @@ The editor model in `ferroshot-app/src/editor` and the drawing engine in `ferros
 | Pixelate | `X` | Pixelates the area under the rectangle |
 | Crop | `C` | Pending crop rectangle that is applied or discarded, and can be restored |
 
-The strip above the image offers eight colours and a custom one, a line width of 1 to 24, a fill switch and a text size of 8 to 96, as far as the tool uses them.
+The strip above the image offers eight colours and a custom one, a line width of 1 to 24 (the highlighter keeps its own, 18 by default), a fill switch and a text size of 8 to 96, as far as the tool uses them.
 Undo and redo cover every change.
 Shapes are stored in image pixel coordinates and rendered onto the base image on save and copy.
 Status: Done.
@@ -134,7 +134,7 @@ Shortcuts apply inside the Ferroshot window.
 | Copy to clipboard | `Ctrl+C` | `copy` |
 | Copy file path | none | `copy_path` |
 | Open containing folder | none | `open_folder` |
-| Cancel a countdown, or discard the capture | `Escape` | `cancel` |
+| Cancel a countdown; in the editor, step back, and close an unchanged capture | `Escape` | `cancel` |
 | Undo | `Ctrl+Z` | `undo` |
 | Redo | `Ctrl+Y` | `redo` |
 | Start or stop recording | `Ctrl+R` | `record_toggle` |
