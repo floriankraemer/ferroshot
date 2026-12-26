@@ -104,6 +104,10 @@ impl Session {
         }
     }
 
+    pub(crate) fn backend(&self) -> &dyn CaptureBackend {
+        self.backend.as_ref()
+    }
+
     pub fn state(&self) -> State {
         self.state
     }

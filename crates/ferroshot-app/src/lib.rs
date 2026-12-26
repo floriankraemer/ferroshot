@@ -9,6 +9,7 @@ pub mod i18n;
 pub mod instance;
 pub mod launch;
 pub mod mode;
+pub mod monitor;
 pub mod notice;
 pub mod output;
 pub mod recording;

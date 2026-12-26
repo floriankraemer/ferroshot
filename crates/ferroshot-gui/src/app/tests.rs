@@ -364,7 +364,7 @@ fn a_region_recording_starts_after_the_region_is_selected() {
 fn a_recording_covers_what_the_capture_mode_says() {
     for (mode, target) in [
         (ModeChoice::FullScreen, Target::CurrentMonitor),
-        (ModeChoice::CurrentMonitor, Target::CurrentMonitor),
+        (ModeChoice::CurrentMonitor, Target::Monitor(0)),
         (ModeChoice::ActiveWindow, Target::ActiveWindow),
         (ModeChoice::WindowUnderCursor, Target::WindowUnderCursor),
     ] {

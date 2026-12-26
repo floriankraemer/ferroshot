@@ -249,6 +249,7 @@ impl App {
 impl eframe::App for App {
     fn logic(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
         self.follow_system_theme(ctx);
+        self.flow.set_window_area(self.window.area(ctx));
         for event in self.shell.poll() {
             self.on_shell_event(ctx, event);
         }

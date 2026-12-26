@@ -37,7 +37,7 @@ impl App {
         if self.flow.progress() != Progress::Idle {
             return;
         }
-        match target_of(&self.flow.mode()) {
+        match target_of(&self.flow.resolved_mode()) {
             Some(target) => self.record(target),
             None => self.flow.pick_region(),
         }
