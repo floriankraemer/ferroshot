@@ -11,7 +11,7 @@ use crate::session::{CaptureRequest, Session, SessionEvent};
 use ferroshot_core::annotate::Document;
 use ferroshot_core::capture::{Capture, CaptureMode, CaptureOptions};
 use ferroshot_core::geometry::Rect;
-use ferroshot_core::settings::Settings;
+use ferroshot_core::settings::{MAX_DELAY_MS, Settings};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -54,6 +54,11 @@ impl Notice {
 enum Phase {
     Idle,
     WaitingForClick(CaptureRequest),
+    /// The delay runs out while the window can still show it.
+    Counting {
+        request: CaptureRequest,
+        until: Duration,
+    },
     Settling {
         request: CaptureRequest,
         since: Duration,
@@ -64,7 +69,8 @@ enum Phase {
     Selecting(RegionSelector),
 }
 
-/// What the user waits for. Everything but `Idle` needs the application window out of the way.
+/// What the user waits for. Everything but `Idle` and `CountingDown` needs the application window
+/// out of the way.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Progress {
     Idle,
@@ -142,11 +148,16 @@ impl Workflow {
             Phase::WaitingForClick(_) => Progress::WaitingForClick,
             Phase::Settling { .. } => Progress::Settling,
             Phase::Selecting(_) => Progress::Selecting,
-            Phase::Running { .. } => match self.session.remaining_ms() {
-                Some(remaining_ms) => Progress::CountingDown { remaining_ms },
-                None => Progress::Capturing,
+            Phase::Counting { until, .. } => Progress::CountingDown {
+                remaining_ms: until.saturating_sub(self.clock.now()).as_millis() as u64,
             },
+            Phase::Running { .. } => Progress::Capturing,
         }
+    }
+
+    /// The number of monitors, which decides the capture modes worth offering.
+    pub fn monitor_count(&self) -> usize {
+        self.session.monitor_count()
     }
 
     pub fn editor(&self) -> Option<&Editor> {
@@ -180,13 +191,13 @@ impl Workflow {
         std::mem::take(&mut self.quit)
     }
 
-    /// Begins a capture. The window must be hidden while the progress is not `Idle`.
+    /// Begins a capture: the countdown, then the capture with the window hidden.
     pub fn start(&mut self, request: CaptureRequest) {
         self.abandon_selection();
         self.phase = if self.settings().capture_on_click {
             Phase::WaitingForClick(request)
         } else {
-            self.settling(request)
+            self.counting(request)
         };
     }
 
@@ -228,6 +239,30 @@ impl Workflow {
         self.picked.take()
     }
 
+    fn counting(&self, request: CaptureRequest) -> Phase {
+        let mut options = request
+            .options
+            .unwrap_or_else(|| self.settings().capture_options());
+        let delay = u64::from(options.delay_ms.min(MAX_DELAY_MS));
+        if delay == 0 {
+            return self.settling(request);
+        }
+        options.delay_ms = 0;
+        Phase::Counting {
+            request: request.with_options(options),
+            until: self.clock.now() + Duration::from_millis(delay),
+        }
+    }
+
+    fn count_down(&mut self) {
+        let Phase::Counting { request, until } = self.phase else {
+            return;
+        };
+        if self.clock.now() >= until {
+            self.phase = self.settling(request);
+        }
+    }
+
     fn settling(&self, request: CaptureRequest) -> Phase {
         Phase::Settling {
             request,
@@ -262,6 +297,7 @@ impl Workflow {
 
     /// Advances the countdown and collects results. Call it every frame.
     pub fn tick(&mut self) -> Vec<Notice> {
+        self.count_down();
         self.settle();
         let events = self.session.tick();
         events
@@ -555,6 +591,19 @@ mod tests {
         assert_eq!(rig.flow.progress(), Progress::Settling);
         run_until_idle(&mut rig);
         assert!(rig.flow.editor().is_some());
+    }
+
+    #[test]
+    fn a_delay_counts_down_before_the_window_has_to_hide() {
+        let mut rig = rig(MockBackend::single(), |s| s.delay_ms = 40);
+        rig.flow.start_mode();
+        assert_eq!(
+            rig.flow.progress(),
+            Progress::CountingDown { remaining_ms: 40 }
+        );
+        rig.clock.advance_ms(40);
+        rig.flow.tick();
+        assert_eq!(rig.flow.progress(), Progress::Settling);
     }
 
     #[test]

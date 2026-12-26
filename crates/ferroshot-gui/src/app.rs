@@ -132,7 +132,8 @@ impl App {
         let Progress::CountingDown { remaining_ms } = progress else {
             return;
         };
-        if was_counting || remaining_ms < ANNOUNCE_COUNTDOWN_MS {
+        let on_screen = self.window.wants_to_be_shown() && self.window.is_visible();
+        if was_counting || on_screen || remaining_ms < ANNOUNCE_COUNTDOWN_MS {
             return;
         }
         let secs = remaining_ms.div_ceil(1000);

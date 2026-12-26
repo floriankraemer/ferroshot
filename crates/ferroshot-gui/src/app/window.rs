@@ -67,7 +67,9 @@ impl Window {
     }
 
     fn sync_visible(&mut self, ctx: &Context, progress: Progress) {
-        let want = self.shown && progress == Progress::Idle;
+        // A countdown stays on screen with its cancel button; the capture hides the window after it.
+        let counting = matches!(progress, Progress::CountingDown { .. });
+        let want = self.shown && (progress == Progress::Idle || counting);
         if want == self.applied {
             return;
         }
