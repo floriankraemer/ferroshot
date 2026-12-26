@@ -12,6 +12,12 @@ use ferroshot_app::i18n::{t, tr};
 
 /// The height of the bar, which the toasts stay above.
 pub const HEIGHT: f32 = CONTROL_HEIGHT + 2.0 * CONTENT_PADDING as f32;
+/// What can be done with the saved file.
+pub const FILE_ENTRIES: [(Icon, &str, Action); 3] = [
+    (Icon::CopyPath, "cmd.copy_path", Action::CopyPath),
+    (Icon::OpenFolder, "cmd.open_folder", Action::OpenFolder),
+    (Icon::OpenWith, "cmd.open_with", Action::OpenWith),
+];
 const NOTE_MARGIN: Margin = Margin {
     left: 32,
     right: 8,
@@ -114,12 +120,7 @@ fn save_menu(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
         actions.push(Action::SaveAs);
     }
     ui.separator();
-    let file_entries = [
-        (Icon::CopyPath, "cmd.copy_path", Action::CopyPath),
-        (Icon::OpenFolder, "cmd.open_folder", Action::OpenFolder),
-        (Icon::OpenWith, "cmd.open_with", Action::OpenWith),
-    ];
-    for (icon, key, action) in file_entries {
+    for (icon, key, action) in FILE_ENTRIES {
         let item = MenuItem::new(icon, t(key));
         if ui.add_enabled(model.saved_file, item).clicked() {
             actions.push(action);

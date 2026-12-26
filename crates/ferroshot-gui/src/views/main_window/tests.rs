@@ -97,7 +97,8 @@ fn a_card_click_captures_at_once_in_that_mode() {
     for mode in ModeChoice::ALL {
         let mut harness = harness(model());
         click(&mut harness, t(mode.name_key(2)));
-        let expected = vec![Action::SetMode(mode), Action::TakeScreenshot];
+        let mut expected = vec![Action::SetMode(mode), Action::TakeScreenshot];
+        expected.retain(|a| *a != Action::SetMode(ModeChoice::Region));
         assert_eq!(harness.state().raised, expected);
     }
 }
@@ -111,7 +112,8 @@ fn a_recording_card_records_that_mode() {
         });
         click(&mut harness, t(mode.name_key(2)));
         let record = Action::Record(crate::action::RecordAction::Toggle);
-        let expected = vec![Action::SetMode(mode), record];
+        let mut expected = vec![Action::SetMode(mode), record];
+        expected.retain(|a| *a != Action::SetMode(ModeChoice::Region));
         assert_eq!(harness.state().raised, expected);
     }
 }
@@ -255,6 +257,42 @@ fn a_saved_file_can_be_opened_with_another_program() {
     click(&mut harness, t("ui.save_more"));
     click(&mut harness, t("cmd.open_with"));
     assert_eq!(harness.state().raised, vec![Action::OpenWith]);
+}
+
+#[test]
+fn the_card_that_stands_for_the_stored_mode_does_not_overwrite_it() {
+    let mut harness = harness(Model {
+        mode: ModeChoice::CurrentMonitor,
+        monitor_count: Some(1),
+        ..model()
+    });
+    click(&mut harness, t("mode.full_screen"));
+    assert_eq!(harness.state().raised, vec![Action::TakeScreenshot]);
+}
+
+#[test]
+fn the_more_menu_reaches_a_file_that_was_saved_without_an_editor() {
+    let entries = [
+        ("cmd.copy_path", Action::CopyPath),
+        ("cmd.open_folder", Action::OpenFolder),
+        ("cmd.open_with", Action::OpenWith),
+    ];
+    for (key, action) in entries {
+        let mut harness = harness(Model {
+            saved_file: true,
+            ..model()
+        });
+        click(&mut harness, t("ui.more"));
+        click(&mut harness, t(key));
+        assert_eq!(harness.state().raised, vec![action]);
+    }
+}
+
+#[test]
+fn the_more_menu_has_no_file_actions_without_a_file() {
+    let mut harness = harness(model());
+    click(&mut harness, t("ui.more"));
+    assert!(harness.query_by_label(t("cmd.copy_path")).is_none());
 }
 
 #[test]

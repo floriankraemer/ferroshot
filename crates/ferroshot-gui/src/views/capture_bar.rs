@@ -1,6 +1,7 @@
 //! The bar above the content: screenshot or recording, the mode once a capture is open, the delay,
 //! the options and the menus.
 
+use super::action_bar::FILE_ENTRIES;
 use super::model::Model;
 use super::widgets::segmented;
 use super::widgets::{Button, Kind as Look, MenuItem, Segment, Side, fit_row, menu, popover};
@@ -106,6 +107,7 @@ fn delay(ui: &mut Ui, model: &Model<'_>, long: bool, options: &mut Options) {
 fn more(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
     let trigger = ui.add(Button::icon_only(Icon::More, t("ui.more")));
     menu(&trigger, |ui| {
+        saved_file_entries(ui, model, actions);
         let entries = [
             (
                 Icon::OpenFolder,
@@ -144,6 +146,19 @@ fn more(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
             }
         }
     });
+}
+
+/// Here too, because saving automatically opens no editor with its save menu.
+fn saved_file_entries(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
+    if !model.saved_file {
+        return;
+    }
+    for (icon, key, action) in FILE_ENTRIES {
+        if ui.add(MenuItem::new(icon, t(key))).clicked() {
+            actions.push(action);
+        }
+    }
+    ui.separator();
 }
 
 fn settings(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {

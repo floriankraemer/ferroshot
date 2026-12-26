@@ -190,7 +190,9 @@ fn show_card(ui: &mut Ui, rect: Rect, card: Card, model: &Model<'_>, actions: &m
         corner_brackets(ui.painter(), rect, tone, 16.0, 8.0);
     }
     if response.clicked() {
-        actions.push(Action::SetMode(card.mode));
+        if card.mode != model.shown_mode() {
+            actions.push(Action::SetMode(card.mode));
+        }
         actions.push(if recording {
             Action::Record(RecordAction::Toggle)
         } else {
