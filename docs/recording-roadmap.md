@@ -6,8 +6,8 @@ This page lists what screen recording does not do yet, why, and where to continu
 
 | System | What ran | What never ran |
 | --- | --- | --- |
-| Windows | On an RTX 5070 at 60 frames per second: one minute of a 2560 x 1440 desktop with system audio and drawn-in effects (3553 frames, none dropped, 0.10 % processor load), 25 seconds in layer mode with export (0.41 %), and 12 seconds of a region; halo and click ripple sit on the pointer, a beep comes 6 to 56 ms after its flash, playback delay included | Keycaps, click sound, windows, microphones, 4K, recordings longer than a minute, pause and resume, AMD and Intel encoders, the recording controls of the app itself |
-| Linux X11 | A few seconds of a virtual screen (Xvfb) with the software encoder, in both effect modes, with export and a virtual PulseAudio device; the click sound is within 10 ms of the click | A real desktop, real audio devices, VA-API and NVENC, drawing effects on the graphics card |
+| Windows | On an RTX 5070 at 60 frames per second: one minute of a 2560 x 1440 desktop with system audio and drawn-in effects (3553 frames, none dropped, 0.10 % processor load), 25 seconds in layer mode with export (0.41 %), and 12 seconds of a region; halo and click ripple sit on the pointer, a beep comes 6 to 56 ms after its flash, playback delay included | Several monitors in one video (the code only compiles), keycaps, click sound, windows, microphones, 4K, recordings longer than a minute, pause and resume, AMD and Intel encoders, the recording controls of the app itself |
+| Linux X11 | A few seconds of a virtual screen (Xvfb) with the software encoder, in both effect modes, with export and a virtual PulseAudio device; the click sound is within 10 ms of the click; two virtual monitors with a gap, at full size and scaled down, with the pointer in the right place | A real desktop, monitors of different scale, real audio devices, VA-API and NVENC, drawing effects on the graphics card |
 | Linux Wayland | Nothing | Everything |
 | macOS | Nothing, the code is only type-checked | Everything |
 
@@ -16,7 +16,7 @@ The speed target of 4K at 60 frames per second with under 10 % total processor l
 Start here:
 
 1. Run a one-minute 4K60 recording with two audio devices on each system and measure load, dropped frames and sync.
-   On Windows use the [bench example](development.md#benchmark).
+   On Windows use the [bench example](development.md#benchmark), also with `--all-monitors`.
 2. Check every effect in the resulting video, both drawn into the video and exported from a separate layer.
 
 ## Left out
@@ -28,7 +28,8 @@ Start here:
 | Trimming | Needs a timeline editor | The export path (`sys/*/export.rs`) already decodes and re-encodes |
 | HEVC and AV1 | H.264 plays everywhere, others would need per-system codec probing | Encoder setup in `sys/*` and the MP4 writer in `ferroshot-record/src/mp4` |
 | Recording from the command line | The GUI came first | `ferroshot-cli` on top of `RecorderBackend` |
-| Full screen over several monitors | A capture item is one monitor or one window | Compose several captures in each `sys` backend |
+| Full screen over several monitors on Wayland | The portal shares each monitor as a stream of its own; placing them and the pointer reports together cannot be trusted before single streams have been tested | `sys/linux/engine/portal.rs`: `set_multiple`, a GStreamer compositor placed by stream position, a cursor reader per stream |
+| Full screen over several monitors on macOS | A ScreenCaptureKit stream shows one display, and the recorder has never run | `sys/macos`: a stream per display, composed with CoreImage like the effects |
 | Single window on X11 | The XShm grab reads the whole root window | `sys/linux/engine/x11_capture.rs` |
 | Cancelling an export | The recorder contract has no cancel call | `RecorderBackend::export` and `ferroshot-app/src/recording.rs` |
 | Opening a project file from the file manager | No file association is registered | Packaging files in `assets/` and the GUI command line |

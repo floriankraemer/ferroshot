@@ -11,7 +11,7 @@ The Status column tells where each function stands today:
 | Mode | Command line | GUI shortcut | Status |
 | --- | --- | --- | --- |
 | Full screen (all monitors) | `-f` | `Ctrl+1` | Done |
-| Current monitor (under the pointer) | `-m` | `Ctrl+2` | Done |
+| Current monitor (with the Ferroshot window, else under the pointer) | `-m` | `Ctrl+2` | Done |
 | Active window | `-a` | `Ctrl+3` | Done on X11, Windows and macOS |
 | Window under cursor | `-u` | `Ctrl+4` | Done on X11, Windows and macOS |
 | Rectangular region | `-r X,Y,WxH` | `Ctrl+5` | Done |
@@ -99,7 +99,7 @@ The [roadmap](recording-roadmap.md#state-of-testing) lists what ran on which sys
 
 | Function | Status |
 | --- | --- |
-| Record what the capture mode says (one monitor, a window or a region) to MP4 (H.264, AAC), 30 or 60 fps | Implemented; no single window on X11 |
+| Record what the capture mode says (all monitors, one monitor, a window or a region) to MP4 (H.264, AAC), 30 or 60 fps | Implemented; no single window on X11, one monitor at a time on Wayland and macOS |
 | Pause, resume, stop from the window, the tray or global shortcuts | Implemented; no global shortcuts on Wayland |
 | Pointer halo, click animation, click sound | Implemented |
 | Pressed keys as keycaps, with a filter and a pause shortcut | Implemented, off by default |

@@ -22,7 +22,8 @@ The table shows what the code is built to do.
 
 | | Linux X11 | Linux Wayland | Windows | macOS |
 | --- | --- | --- | --- | --- |
-| Monitor | yes | chosen in the system dialog | yes | yes |
+| All monitors in one video | yes | no | yes, not tried yet | no |
+| Current monitor | yes | chosen in the system dialog | yes | yes |
 | Region | yes | crops the chosen screen | on one monitor | on one display |
 | Active window, window under cursor | no | chosen in the system dialog | yes | yes |
 | Halo | yes | yes, if the desktop reports the pointer | yes | yes |
@@ -47,7 +48,7 @@ sudo apt install gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
 Ferroshot tries the hardware encoders first (VA-API, NVENC) and then the software ones (x264, OpenH264).
 `libxkbcommon` is needed for showing keys.
 
-On X11 the whole screen is grabbed into main memory once per frame, and a single window cannot be recorded.
+On X11 the recorded area is grabbed into main memory once per frame, and a single window cannot be recorded.
 
 ### Recording on Wayland
 
@@ -56,6 +57,7 @@ A region is cut out of whatever you pick there, so pick the screen you drew it o
 The dialog remembers your choice.
 To be asked again, open the settings, **Recording**, and untick **Record the last picked screen without asking (Wayland)**.
 A window that is resized during a recording is scaled into the size it had at the start.
+All monitors in one video is not supported; with one monitor, **Full screen** works.
 
 Wayland has no global shortcuts, so stop a recording from the tray icon or from the minimized window.
 You may have to open the window again from the task bar.
@@ -97,6 +99,7 @@ A keyboard or mouse plugged in during a recording is not noticed.
 - Windows 10 draws a yellow border around what is captured.
 - Keys and clicks in windows of programs that run as administrator are not seen.
 - HDR screens may look washed out, and protected content, such as some video players, appears black.
+- With all monitors in one video, a monitor that changes its resolution ends the recording, and one that is unplugged keeps its last picture.
 - Export needs a graphics card that can decode video.
 
 ### Recording on macOS
@@ -112,6 +115,7 @@ Allow these under System Settings, Privacy & Security, then restart Ferroshot:
 
 Without Input Monitoring, the recording runs without keys, and a notice says so.
 macOS hides keys from all programs while you type into a password field (secure input), so they do not show.
+With more than one display, **Full screen** cannot be recorded.
 A region that spans two displays records the display that holds most of it.
 If the area is larger than the hardware H.264 encoder supports, Ferroshot uses the software encoder.
 
@@ -133,7 +137,7 @@ The consequences:
 
 - The window modes fail, because the portal gives no window list.
 - The portal does not enumerate monitors, so the layout is one monitor at scale 1.
-  The current-monitor mode has no pointer to pick a monitor with; use the region mode.
+  The current-monitor mode knows neither the pointer nor the place of the Ferroshot window to pick a monitor with; use the region mode.
 - The pointer is never part of the picture.
 - The compositor may ask for permission on the first capture.
   Declining ends in "Permission denied".

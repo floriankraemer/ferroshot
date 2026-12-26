@@ -46,13 +46,23 @@ The **Capture mode** decides, whether you start with the button, a shortcut or t
 
 | Capture mode | What ends up in the video |
 | --- | --- |
-| Full screen | The same as **Current monitor**, because a video covers one monitor at most |
-| Current monitor | The monitor under the pointer when the countdown ends, else the primary one |
+| Full screen | All monitors in one video, placed as in your display settings |
+| Current monitor | Only the monitor the Ferroshot window is on |
 | Active window | The window in front when the countdown ends |
 | Window under cursor | The window under the pointer when the countdown ends |
 | Rectangular region | A region you drag on the screen first |
 
-To record another monitor, set a delay and move the pointer there during the countdown, or press `Ctrl+Alt+R` while the pointer is on it.
+**Current monitor** is settled when you start, so moving the pointer or the window during the countdown changes nothing.
+If the Ferroshot window is hidden or minimized, for example when you press `Ctrl+Alt+R` in another program, it is the monitor under the pointer.
+Screenshots use the same rule.
+
+With several monitors, space that no monitor covers is black.
+The halo, the click ring and the keycaps have one size on all monitors, the one that fits the primary monitor.
+On Wayland and macOS a video can show one monitor only, so with several monitors **Full screen** ends in an error message there; choose **Current monitor** instead.
+
+A picture that is larger than hardware encoders take is scaled down on Linux X11 and Windows, keeping its proportions.
+The limit is 4096 pixels per side and as many pixels in total as 4096 x 2304, so two 4K monitors side by side become 4096 x 1152.
+
 Where a single window cannot be recorded, **Record** is greyed out in the two window modes.
 
 Each system has its own rules for regions and windows, listed in [Platforms](platforms.md#recording).
@@ -164,6 +174,7 @@ The box is off by default, and the file is deleted only after a successful expor
 | "The package … is missing" | Install the package the message names |
 | `ferroshot-gui` does not start on Linux | Install the [GStreamer packages](platforms.md#recording-on-linux) |
 | No clicks or keys on Wayland; the recording runs without them and a notice says so | See [Recording on Wayland](platforms.md#recording-on-wayland) |
+| "This system cannot record several monitors in one video" | Choose **Current monitor**, or a region on one monitor |
 | Permission denied on macOS | See [macOS permissions](platforms.md#recording-on-macos) |
 | Wayland no longer asks which screen to share | Untick **Record the last picked screen without asking (Wayland)** in the **Video** group of the **Recording** tab |
 | "The size of the recorded screen changed" | The resolution changed or the screen was turned; what was recorded until then is kept |
