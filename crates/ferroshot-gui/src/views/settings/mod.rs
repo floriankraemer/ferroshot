@@ -56,6 +56,7 @@ pub struct SettingsView {
     query: String,
     typed: Typed,
     global_hotkeys: bool,
+    monitors: usize,
     recording: RecordingInfo,
     preview: EffectsPreview,
 }
@@ -70,9 +71,15 @@ impl SettingsView {
             tab: Tab::General,
             query: String::new(),
             global_hotkeys,
+            monitors: 1,
             recording: RecordingInfo::default(),
             preview: EffectsPreview::default(),
         }
+    }
+
+    /// Decides what the capture modes are called.
+    pub fn set_monitors(&mut self, monitors: usize) {
+        self.monitors = monitors;
     }
 
     pub fn set_recording_info(&mut self, info: RecordingInfo) {
@@ -190,6 +197,7 @@ impl SettingsView {
             typed: &mut self.typed,
             actions,
             global_hotkeys: self.global_hotkeys,
+            monitors: self.monitors,
             recording: &self.recording,
         };
         for group in groups {

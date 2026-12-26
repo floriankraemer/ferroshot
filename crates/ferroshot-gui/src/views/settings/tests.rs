@@ -272,6 +272,7 @@ fn known(input_events: InputAccess) -> RecordingInfo {
         capabilities: Some(Capabilities {
             hardware_encoder: false,
             window_target: true,
+            all_monitors: true,
             input_events,
         }),
         devices: Some(devices.into()),

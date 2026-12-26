@@ -126,7 +126,7 @@ fn the_static_widgets_draw() {
     let mut harness = Harness::new_ui(|ui| {
         for mode in ModeChoice::ALL {
             let tone = crate::theme::colors(ui.ctx()).accent;
-            let drawn = mode_diagram(ui, mode, tone, 140.0);
+            let drawn = mode_diagram(ui, mode, 2, tone, 140.0);
             corner_brackets(ui.painter(), drawn.rect, tone, 16.0, 8.0);
         }
         kbd(ui, "Ctrl+1");

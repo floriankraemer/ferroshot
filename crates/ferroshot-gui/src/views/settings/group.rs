@@ -26,6 +26,7 @@ pub struct Form<'a> {
     pub actions: &'a mut Vec<Action>,
     pub global_hotkeys: bool,
     pub recording: &'a RecordingInfo,
+    pub monitors: usize,
 }
 
 pub struct Group {

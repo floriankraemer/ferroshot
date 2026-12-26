@@ -264,6 +264,7 @@ missing_plugin = "缺少软件包 {name}。请安装后重新启动 Ferroshot。
 no_encoder = "此系统上没有可用的 H.264 编码器。"
 region_too_small = "区域太小，至少需要 {size} × {size} 像素。"
 region_spans = "区域跨越了多个显示器。请在单个显示器上选择区域。"
+several_monitors = "此系统无法将多个显示器录制到一个视频中。请改选“当前显示器”。"
 region_off_screen = "该区域不在您选择的屏幕上。请选择显示该区域的屏幕。"
 no_window = "没有可录制的窗口。"
 screen_changed = "所录制屏幕的尺寸已改变。"

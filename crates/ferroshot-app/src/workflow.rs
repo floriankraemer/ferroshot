@@ -5,6 +5,7 @@ use crate::clock::Clock;
 use crate::editor::Editor;
 use crate::i18n::tr;
 use crate::mode::{ModeChoice, is_interactive};
+use crate::monitor::{self, MonitorCount, WindowArea};
 use crate::output::{Outcome, Output, OutputError, Source};
 use crate::region::RegionSelector;
 use crate::session::{CaptureRequest, Session, SessionEvent};
@@ -87,6 +88,8 @@ pub struct Workflow {
     clock: Arc<dyn Clock>,
     phase: Phase,
     mode: CaptureMode,
+    window: Option<WindowArea>,
+    monitor_count: MonitorCount,
     editor: Option<Editor>,
     saved: Option<PathBuf>,
     editor_opened: bool,
@@ -105,6 +108,8 @@ impl Workflow {
             clock,
             phase: Phase::Idle,
             mode,
+            window: None,
+            monitor_count: MonitorCount::default(),
             editor: None,
             saved: None,
             editor_opened: false,
@@ -130,6 +135,27 @@ impl Workflow {
         self.mode
     }
 
+    /// Takes note of where the main window is, for the current monitor; `None` while it is hidden,
+    /// minimized or somewhere the system does not tell. Call it every frame.
+    pub fn set_window_area(&mut self, window: Option<WindowArea>) {
+        self.window = window;
+    }
+
+    /// The mode with the current monitor pinned to the one it means right now.
+    pub fn resolved_mode(&self) -> CaptureMode {
+        self.resolve(self.mode)
+    }
+
+    fn resolve(&self, mode: CaptureMode) -> CaptureMode {
+        monitor::resolve(mode, self.window, self.session.backend())
+    }
+
+    /// How many monitors there are, if the system tells. Cheap enough to ask in every frame.
+    pub fn monitor_count(&self) -> Option<usize> {
+        self.monitor_count
+            .get(self.session.backend(), self.clock.as_ref())
+    }
+
     /// Picks the mode for the next capture. Returns whether the settings changed and need saving.
     pub fn set_mode(&mut self, mode: CaptureMode) -> bool {
         self.mode = mode;
@@ -153,11 +179,6 @@ impl Workflow {
             },
             Phase::Running { .. } => Progress::Capturing,
         }
-    }
-
-    /// The number of monitors, which decides the capture modes worth offering.
-    pub fn monitor_count(&self) -> usize {
-        self.session.monitor_count()
     }
 
     pub fn editor(&self) -> Option<&Editor> {
@@ -194,6 +215,8 @@ impl Workflow {
     /// Begins a capture: the countdown, then the capture with the window hidden.
     pub fn start(&mut self, request: CaptureRequest) {
         self.abandon_selection();
+        let mode = self.resolve(request.mode);
+        let request = CaptureRequest { mode, ..request };
         self.phase = if self.settings().capture_on_click {
             Phase::WaitingForClick(request)
         } else {
@@ -604,6 +627,33 @@ mod tests {
         rig.clock.advance_ms(40);
         rig.flow.tick();
         assert_eq!(rig.flow.progress(), Progress::Settling);
+    }
+
+    #[test]
+    fn the_current_monitor_is_the_one_with_the_window_when_the_capture_starts() {
+        let monitor = |id, rect| ferroshot_core::geometry::Monitor {
+            id,
+            name: String::new(),
+            rect,
+            scale: 1.0,
+            primary: id == 0,
+        };
+        let right = Rect::new(640, 0, 320, 240);
+        let monitors = vec![monitor(0, Rect::new(0, 0, 640, 480)), monitor(1, right)];
+        let pointer = Some(ferroshot_core::geometry::Point { x: 1, y: 1 });
+        let mut rig = rig(MockBackend::new(monitors, pointer), |s| {
+            s.default_mode = CaptureMode::CurrentMonitor;
+        });
+        assert_eq!(rig.flow.monitor_count(), Some(2));
+        rig.flow.set_window_area(Some(WindowArea {
+            rect: Rect::new(700, 10, 100, 100),
+            scale: 1.0,
+        }));
+        rig.flow.start_mode();
+        rig.flow.set_window_area(None);
+        run_until_idle(&mut rig);
+        assert_eq!(rig.flow.session.capture().unwrap().origin, right);
+        assert_eq!(rig.flow.mode(), CaptureMode::CurrentMonitor);
     }
 
     #[test]

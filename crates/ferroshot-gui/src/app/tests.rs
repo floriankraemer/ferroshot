@@ -7,8 +7,8 @@ use ferroshot_app::{ClipboardError, ClipboardSink};
 use ferroshot_core::capture::sys::mock::MockBackend;
 use ferroshot_core::naming::DateTimeParts;
 use ferroshot_core::settings::{AfterCapture, Settings};
-use ferroshot_record::Target;
 use ferroshot_record::sys::mock::{MockCall, MockRecorder};
+use ferroshot_record::{Capabilities, Target};
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -49,6 +49,16 @@ fn rig(after: AfterCapture, start_hidden: bool) -> Rig {
 }
 
 fn rig_with(clipboard: Box<dyn ClipboardSink>, after: AfterCapture, start_hidden: bool) -> Rig {
+    let screen = (MockBackend::single(), MockRecorder::default());
+    rig_on(screen, clipboard, after, start_hidden)
+}
+
+fn rig_on(
+    (backend, recorder): (MockBackend, MockRecorder),
+    clipboard: Box<dyn ClipboardSink>,
+    after: AfterCapture,
+    start_hidden: bool,
+) -> Rig {
     let dir = tempfile::tempdir().unwrap();
     let mut settings = Settings {
         save_dir: dir.path().join("shots"),
@@ -68,14 +78,13 @@ fn rig_with(clipboard: Box<dyn ClipboardSink>, after: AfterCapture, start_hidden
             second: 5,
         })),
     );
-    let session = Session::new(Box::new(MockBackend::single()), settings.clone());
+    let session = Session::new(Box::new(backend), settings.clone());
     let flow = Workflow::new(session, output, Arc::new(SystemClock::default()));
     let ctx = Context::default();
     let config = Config {
         settings_path: Some(dir.path().join("settings.toml")),
         start_hidden,
     };
-    let recorder = MockRecorder::default();
     let recording = RecordingSession::new(
         Box::new(recorder.clone()),
         settings,
@@ -345,21 +354,6 @@ fn the_copy_key_works_with_a_tool_active_but_not_while_typing() {
 }
 
 #[test]
-fn coming_back_to_the_window_counts_the_monitors_again() {
-    let mut rig = rig(AfterCapture::OpenEditor, false);
-    rig.app.monitors = 3;
-    let mut input = egui::RawInput::default();
-    input
-        .viewports
-        .entry(egui::ViewportId::ROOT)
-        .or_default()
-        .focused = Some(true);
-    rig.ctx.run_ui(input, |_| {}).textures_delta.clear();
-    rig.logic();
-    assert_eq!(rig.app.monitors, 1);
-}
-
-#[test]
 fn copying_lets_the_button_say_so_for_a_moment() {
     let mut rig = rig(AfterCapture::OpenEditor, false);
     rig.act(Action::TakeScreenshot);
@@ -471,8 +465,8 @@ fn a_region_recording_starts_after_the_region_is_selected() {
 #[test]
 fn a_recording_covers_what_the_capture_mode_says() {
     for (mode, target) in [
-        (ModeChoice::FullScreen, Target::CurrentMonitor),
-        (ModeChoice::CurrentMonitor, Target::CurrentMonitor),
+        (ModeChoice::FullScreen, Target::AllMonitors),
+        (ModeChoice::CurrentMonitor, Target::Monitor(0)),
         (ModeChoice::ActiveWindow, Target::ActiveWindow),
         (ModeChoice::WindowUnderCursor, Target::WindowUnderCursor),
     ] {
@@ -482,6 +476,63 @@ fn a_recording_covers_what_the_capture_mode_says() {
         run_until_recording_is(&mut rig, RecordingState::Recording);
         assert_eq!(rig.recorded_target(), Some(target));
     }
+}
+
+/// Two monitors side by side with the pointer on the left one, and a recorder of single monitors.
+fn two_monitors() -> Rig {
+    let monitor = |id: u32| ferroshot_core::geometry::Monitor {
+        id,
+        name: String::new(),
+        rect: ferroshot_core::geometry::Rect::new(id as i32 * 1280, 0, 1280, 720),
+        scale: 1.0,
+        primary: id == 0,
+    };
+    let pointer = Some(ferroshot_core::geometry::Point { x: 5, y: 5 });
+    let backend = MockBackend::new(vec![monitor(0), monitor(1)], pointer);
+    let recorder = MockRecorder::default().with_capabilities(Capabilities::default());
+    let clipboard = Box::new(Nothing);
+    rig_on(
+        (backend, recorder),
+        clipboard,
+        AfterCapture::OpenEditor,
+        false,
+    )
+}
+
+fn wait_for_capabilities(rig: &mut Rig) {
+    let deadline = Instant::now() + std::time::Duration::from_secs(5);
+    while rig.app.recording.capabilities().is_none() {
+        assert!(Instant::now() < deadline);
+        rig.logic();
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+}
+
+#[test]
+fn several_monitors_are_refused_before_the_window_goes_away() {
+    let mut rig = two_monitors();
+    wait_for_capabilities(&mut rig);
+    rig.act(Action::SetMode(ModeChoice::FullScreen));
+    rig.act(Action::Record(RecordAction::Toggle));
+    assert!(rig.app.recording.is_idle());
+    let expected = Notice::error(t("record.error.several_monitors").to_owned());
+    assert_eq!(rig.app.pending, [expected]);
+}
+
+#[test]
+fn the_current_monitor_is_the_one_with_the_window() {
+    let mut rig = two_monitors();
+    let mut input = egui::RawInput::default();
+    let corner = egui::pos2(1400.0, 100.0);
+    let viewport = input.viewports.entry(egui::ViewportId::ROOT).or_default();
+    viewport.outer_rect = Some(egui::Rect::from_min_size(corner, egui::vec2(800.0, 500.0)));
+    let mut output = rig.ctx.run_ui(input, |_| {});
+    output.textures_delta.clear();
+    rig.logic();
+    rig.act(Action::SetMode(ModeChoice::CurrentMonitor));
+    rig.act(Action::Record(RecordAction::Toggle));
+    run_until_recording_is(&mut rig, RecordingState::Recording);
+    assert_eq!(rig.recorded_target(), Some(Target::Monitor(1)));
 }
 
 /// Opens a project of an earlier run and waits for the answer of the worker.

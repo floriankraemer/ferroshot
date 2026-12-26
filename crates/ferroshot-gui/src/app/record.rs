@@ -6,7 +6,10 @@ use crate::system::notify;
 use crate::views::export::ExportView;
 use crate::views::model;
 use egui::Context;
-use ferroshot_app::recording::{Opened, RecordingEvent, RecordingState, target_of};
+use ferroshot_app::i18n::t;
+use ferroshot_app::recording::{
+    Obstacle, Opened, RecordingEvent, RecordingState, obstacle, target_of,
+};
 use ferroshot_app::workflow::{Notice, Progress};
 use ferroshot_record::{Summary, Target};
 use std::path::PathBuf;
@@ -36,10 +39,22 @@ impl App {
         if self.flow.progress() != Progress::Idle {
             return;
         }
-        match target_of(&self.flow.mode()) {
+        if let Some(obstacle) = self.obstacle() {
+            let text = t(obstacle.text_key()).to_owned();
+            return self.pending.push(Notice::error(text));
+        }
+        match target_of(&self.flow.resolved_mode()) {
             Some(target) => self.record(target),
             None => self.flow.pick_region(),
         }
+    }
+
+    /// `None` as well while the capabilities are not known yet.
+    fn obstacle(&self) -> Option<Obstacle> {
+        let capabilities = self.recording.capabilities()?;
+        obstacle(&self.flow.mode(), capabilities, || {
+            self.flow.monitor_count()
+        })
     }
 
     /// The other windows would end up in the video, so they close.
@@ -158,10 +173,9 @@ impl App {
         let session = &self.recording;
         let shows_keys = session.settings().keys.show;
         let exportable = session.last().is_some_and(|last| last.project.is_some());
-        let capabilities = session.capabilities();
         model::Recording {
             state: session.state(),
-            window_targets: capabilities.is_none_or(|c| c.window_target),
+            capabilities: session.capabilities(),
             elapsed: session.elapsed(),
             remaining: session.remaining().unwrap_or(Duration::ZERO),
             keys_visible: shows_keys.then(|| session.keys_visible()),

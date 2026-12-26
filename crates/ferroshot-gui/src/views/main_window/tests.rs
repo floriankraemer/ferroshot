@@ -11,6 +11,7 @@ use ferroshot_app::editor::Tool;
 use ferroshot_app::i18n::{self, Language, t};
 use ferroshot_app::mode::ModeChoice;
 use ferroshot_app::recording::RecordingState;
+use ferroshot_record::Capabilities;
 use image::RgbaImage;
 use std::time::Duration;
 
@@ -21,16 +22,24 @@ pub struct Window {
     pub raised: Vec<Action>,
 }
 
+fn able() -> Capabilities {
+    Capabilities {
+        window_target: true,
+        all_monitors: true,
+        ..Capabilities::default()
+    }
+}
+
 pub fn model() -> Model<'static> {
     let keymap = Box::leak(Box::new(Keymap::resolve(&Default::default())));
     Model {
         kind: Kind::Screenshot,
         mode: ModeChoice::Region,
-        monitors: 2,
+        monitor_count: Some(2),
         options: Options::of(&Default::default()),
         recording: Recording {
             state: RecordingState::Idle,
-            window_targets: true,
+            capabilities: Some(able()),
             elapsed: Duration::from_secs(65),
             remaining: Duration::from_millis(2500),
             keys_visible: Some(true),
@@ -113,16 +122,59 @@ fn a_window_that_cannot_be_recorded_has_a_dead_card() {
         kind: Kind::Recording,
         ..model()
     };
-    without.recording.window_targets = false;
+    without.recording.capabilities = Some(Capabilities {
+        window_target: false,
+        ..able()
+    });
     let harness = harness(without);
     let card = harness.get_by_label(t("mode.active_window"));
     assert!(card.accesskit_node().is_disabled());
 }
 
+fn single_monitor_recorder() -> Model<'static> {
+    let mut model = Model {
+        kind: Kind::Recording,
+        mode: ModeChoice::FullScreen,
+        ..model()
+    };
+    model.recording.capabilities = Some(Capabilities {
+        all_monitors: false,
+        ..able()
+    });
+    model
+}
+
+#[test]
+fn a_recorder_of_single_monitors_has_a_dead_all_monitors_card() {
+    let launcher = harness(single_monitor_recorder());
+    let card = launcher.get_by_label(t("mode.all_monitors"));
+    assert!(card.accesskit_node().is_disabled());
+    let current = launcher.get_by_label(t("mode.current_monitor"));
+    assert!(!current.accesskit_node().is_disabled());
+
+    let editor = harness(Model {
+        capture: Some((320, 200)),
+        ..single_monitor_recorder()
+    });
+    let record = editor.get_by_label(t("record.record"));
+    assert!(record.accesskit_node().is_disabled());
+}
+
+#[test]
+fn an_unknown_monitor_count_offers_every_mode_and_refuses_none() {
+    let launcher = harness(Model {
+        monitor_count: None,
+        ..single_monitor_recorder()
+    });
+    let card = launcher.get_by_label(t("mode.all_monitors"));
+    assert!(!card.accesskit_node().is_disabled());
+    launcher.get_by_label(t("mode.current_monitor"));
+}
+
 #[test]
 fn one_monitor_offers_no_current_monitor() {
     let one = Model {
-        monitors: 1,
+        monitor_count: Some(1),
         ..model()
     };
     let launcher = harness(one);
@@ -131,7 +183,7 @@ fn one_monitor_offers_no_current_monitor() {
     launcher.get_by_label(t("mode.full_screen"));
 
     let stored = Model {
-        monitors: 1,
+        monitor_count: Some(1),
         mode: ModeChoice::CurrentMonitor,
         ..captured()
     };

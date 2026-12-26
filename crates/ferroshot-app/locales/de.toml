@@ -270,6 +270,7 @@ missing_plugin = "Das Paket {name} fehlt. Installieren Sie es und starten Sie Fe
 no_encoder = "Auf diesem System funktioniert kein H.264-Encoder."
 region_too_small = "Der Bereich ist zu klein. Er braucht mindestens {size} × {size} Pixel."
 region_spans = "Der Bereich erstreckt sich über mehrere Bildschirme. Wählen Sie einen Bereich auf einem einzigen Bildschirm."
+several_monitors = "Dieses System kann nicht mehrere Monitore in einem Video aufnehmen. Wählen Sie stattdessen „Aktueller Monitor“."
 region_off_screen = "Der Bereich liegt nicht auf dem gewählten Bildschirm. Wählen Sie den Bildschirm, der ihn zeigt."
 no_window = "Es gibt kein Fenster zum Aufnehmen."
 screen_changed = "Die Größe des aufgenommenen Bildschirms hat sich geändert."

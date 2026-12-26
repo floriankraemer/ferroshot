@@ -36,8 +36,10 @@ pub struct Setup {
 pub struct Geometry {
     pub width: u32,
     pub height: u32,
-    /// Monitor scale factor.
+    /// Video pixels per logical point.
     pub scale: f32,
+    /// Video pixels per screen pixel.
+    pub zoom: f32,
     /// The video's top-left corner in the coordinates the input sources report.
     pub origin: Point,
 }
@@ -45,15 +47,17 @@ pub struct Geometry {
 struct Scene {
     size: (u32, u32),
     origin: Point,
+    zoom: f32,
     renderer: Renderer,
     writer: Option<Writer>,
 }
 
 impl Scene {
     fn frame_point(&self, at: Point) -> Point {
+        let map = |value: i32, origin: i32| ((value - origin) as f32 * self.zoom).round() as i32;
         Point {
-            x: at.x - self.origin.x,
-            y: at.y - self.origin.y,
+            x: map(at.x, self.origin.x),
+            y: map(at.y, self.origin.y),
         }
     }
 
@@ -231,6 +235,7 @@ impl Shared {
         Ok(Scene {
             size: (geometry.width, geometry.height),
             origin: geometry.origin,
+            zoom: geometry.zoom,
             renderer: Renderer::new(settings.cursor, settings.keys, frame, geometry.scale),
             writer,
         })

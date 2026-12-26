@@ -12,6 +12,7 @@ mod sprite;
 mod tests;
 
 pub use filter::visible_key;
+pub use pointer::scaled as scaled_pointer;
 pub use sprite::{Sprite, unchanged};
 pub use tiny_skia::Pixmap;
 

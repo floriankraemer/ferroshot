@@ -46,6 +46,7 @@ impl Default for MockRecorder {
             capabilities: Capabilities {
                 hardware_encoder: true,
                 window_target: true,
+                all_monitors: true,
                 input_events: InputAccess::Available,
             },
             events: Vec::new(),

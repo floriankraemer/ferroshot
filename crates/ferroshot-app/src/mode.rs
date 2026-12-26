@@ -34,7 +34,7 @@ impl ModeChoice {
     pub fn of(mode: &CaptureMode) -> Self {
         match mode {
             CaptureMode::FullScreen => Self::FullScreen,
-            CaptureMode::CurrentMonitor => Self::CurrentMonitor,
+            CaptureMode::CurrentMonitor | CaptureMode::Monitor(_) => Self::CurrentMonitor,
             CaptureMode::ActiveWindow => Self::ActiveWindow,
             CaptureMode::WindowUnderCursor => Self::WindowUnderCursor,
             CaptureMode::Region(_) => Self::Region,

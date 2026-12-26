@@ -2,12 +2,15 @@
 
 use super::shared::{self, Shared};
 use super::{area, plugins, pointer};
+use crate::desktop::{blacken, encodable, gaps};
+use crate::effects::scaled_pointer;
 use crate::{InputKind, Point, PointerImage, RecordError, Rect, Result, Target};
-use ferroshot_core::capture::{default_backend, region};
+use ferroshot_core::capture::{CaptureBackend, default_backend, region};
+use ferroshot_core::geometry::Monitor;
 use gstreamer as gst;
 use gstreamer::prelude::*;
 use gstreamer_app::AppSrc;
-use memmap2::{Mmap, MmapOptions};
+use memmap2::{MmapMut, MmapOptions};
 use std::fs::File;
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
@@ -28,23 +31,34 @@ const HEARTBEAT: Duration = Duration::from_millis(500);
 pub struct Grab {
     /// Root window coordinates, even sides.
     area: Rect,
+    /// The scale of the monitor.
     scale: f32,
+    /// What no monitor shows, relative to the area.
+    gaps: Vec<Rect>,
+    /// The size of the video and how much smaller than the area it is.
+    video: (u32, u32, f32),
+}
+
+fn unlisted(err: impl std::fmt::Debug) -> RecordError {
+    RecordError::Backend(format!("cannot list the monitors: {err:?}"))
 }
 
 /// The monitor scale and the area of `target`.
-fn resolve(target: Target) -> Result<(Rect, f32)> {
-    let desktop = default_backend();
-    let unlisted = |err| RecordError::Backend(format!("cannot list the monitors: {err:?}"));
-    let monitors = desktop.monitors().map_err(unlisted)?;
+fn resolve(
+    target: Target,
+    desktop: &dyn CaptureBackend,
+    monitors: &[Monitor],
+) -> Result<(Rect, f32)> {
     let primary_scale = monitors.first().map_or(1.0, |m| m.scale);
     match target {
+        Target::AllMonitors => Ok((region::desktop_rect(monitors), primary_scale)),
         Target::Monitor(id) => monitors
             .iter()
             .find(|m| m.id == id)
             .map(|m| (m.rect, m.scale))
             .ok_or_else(|| RecordError::DeviceLost(format!("monitor {id}"))),
         Target::Region(region) => Ok((region, primary_scale)),
-        Target::CurrentMonitor => region::current_monitor(&monitors, desktop.pointer())
+        Target::CurrentMonitor => region::current_monitor(monitors, desktop.pointer())
             .map(|m| (m.rect, m.scale))
             .map_err(unlisted),
         Target::ActiveWindow | Target::WindowUnderCursor => Err(RecordError::Unsupported(
@@ -53,9 +67,18 @@ fn resolve(target: Target) -> Result<(Rect, f32)> {
     }
 }
 
+/// The parts of the grabbed area to paint black: the X server keeps old pictures there.
+fn unseen(area: Rect, monitors: &[Monitor]) -> Vec<Rect> {
+    let shown: Vec<Rect> = monitors.iter().map(|m| m.rect).collect();
+    let relative = |gap: Rect| Rect::new(gap.x - area.x, gap.y - area.y, gap.w, gap.h);
+    gaps(area, &shown).into_iter().map(relative).collect()
+}
+
 impl Grab {
     pub fn open(target: Target) -> Result<Self> {
-        let (area, scale) = resolve(target)?;
+        let desktop = default_backend();
+        let monitors = desktop.monitors().map_err(unlisted)?;
+        let (area, scale) = resolve(target, desktop.as_ref(), &monitors)?;
         let (conn, screen) = RustConnection::connect(None).map_err(plugins::backend)?;
         let root = &conn.setup().roots[screen];
         if !matches!(root.root_depth, 24 | 32) {
@@ -75,11 +98,29 @@ impl Grab {
             size.0 - crop.left - crop.right,
             size.1 - crop.top - crop.bottom,
         );
-        Ok(Self { area, scale })
+        let gaps = match target {
+            Target::AllMonitors => unseen(area, &monitors),
+            _ => Vec::new(),
+        };
+        let video = encodable(area.w, area.h);
+        if video.2 < 1.0 {
+            plugins::require(&["videoscale"])?;
+        }
+        Ok(Self {
+            area,
+            scale,
+            gaps,
+            video,
+        })
     }
 
+    /// Video pixels per logical point.
     pub fn scale(&self) -> f32 {
-        self.scale
+        self.scale * self.zoom()
+    }
+
+    pub fn zoom(&self) -> f32 {
+        self.video.2
     }
 
     pub fn origin(&self) -> Point {
@@ -90,9 +131,18 @@ impl Grab {
     }
 
     pub fn description(&self, fps: u32) -> String {
+        let (width, height, zoom) = self.video;
+        let scaler = if zoom < 1.0 {
+            format!(
+                " ! videoscale add-borders=false \
+                 ! video/x-raw,width={width},height={height},pixel-aspect-ratio=1/1"
+            )
+        } else {
+            String::new()
+        };
         format!(
             "appsrc name=source is-live=true format=time \
-             caps=video/x-raw,format=BGRx,width={},height={},framerate={fps}/1",
+             caps=video/x-raw,format=BGRx,width={},height={},framerate={fps}/1{scaler}",
             self.area.w, self.area.h
         )
     }
@@ -105,7 +155,7 @@ impl Grab {
         let source = plugins::element(pipeline, "source")?
             .downcast::<AppSrc>()
             .map_err(|_| plugins::backend("the source is not an appsrc"))?;
-        let screen = Screen::connect(self.area)?;
+        let screen = Screen::connect(self)?;
         let shared = shared.clone();
         let worker = thread::spawn(move || {
             if let Err(error) = run(screen, &source, &shared) {
@@ -119,7 +169,7 @@ impl Grab {
 /// Shared memory that the server writes a frame into.
 struct Segment {
     id: u32,
-    memory: Mmap,
+    memory: MmapMut,
 }
 
 /// A frame in the pipeline. Its segment is free again once every holder has let go of it.
@@ -159,6 +209,8 @@ struct Screen {
     conn: RustConnection,
     root: u32,
     area: Area,
+    gaps: Vec<Rect>,
+    zoom: f32,
     /// Created as needed. Empty for a remote server, which gets plain image requests.
     segments: Vec<Arc<Segment>>,
     /// The frame pushed last, and when.
@@ -176,8 +228,8 @@ fn segment(conn: &RustConnection, len: usize) -> Option<Arc<Segment>> {
         .reply()
         .ok()?;
     let file = File::from(reply.shm_fd);
-    // SAFETY: only the server writes the segment, and only into one that no frame holds.
-    let memory = unsafe { MmapOptions::new().len(len).map(&file) }.ok()?;
+    // SAFETY: the server writes the segment only when asked to, and only one that no frame holds.
+    let memory = unsafe { MmapOptions::new().len(len).map_mut(&file) }.ok()?;
     Some(Arc::new(Segment { id, memory }))
 }
 
@@ -189,8 +241,8 @@ fn same_picture(a: &gst::Buffer, b: &gst::Buffer) -> bool {
 }
 
 impl Screen {
-    fn connect(area: Rect) -> Result<Self> {
-        let area = Area::new(area)
+    fn connect(grab: &Grab) -> Result<Self> {
+        let area = Area::new(grab.area)
             .ok_or_else(|| RecordError::Unsupported("a screen larger than 32767 pixels".into()))?;
         let (conn, screen) = RustConnection::connect(None).map_err(plugins::backend)?;
         let root = conn.setup().roots[screen].root;
@@ -203,6 +255,8 @@ impl Screen {
             conn,
             root,
             area,
+            gaps: grab.gaps.clone(),
+            zoom: grab.zoom(),
             segments,
             pushed: None,
             cursor_serial: None,
@@ -210,42 +264,57 @@ impl Screen {
         })
     }
 
-    fn free_segment(&mut self) -> Option<Arc<Segment>> {
+    fn free_segment(&mut self) -> Option<usize> {
         // `get_mut` also makes sure that the last reader is really done.
         let free = |s: &mut Arc<Segment>| Arc::get_mut(s).is_some();
         if let Some(index) = self.segments.iter_mut().position(free) {
-            return Some(self.segments[index].clone());
+            return Some(index);
         }
         if self.segments.len() >= MAX_SEGMENTS {
             return None;
         }
         let segment = segment(&self.conn, self.area.bytes())?;
-        self.segments.push(segment.clone());
-        Some(segment)
+        self.segments.push(segment);
+        Some(self.segments.len() - 1)
     }
 
     /// `None` while the pipeline holds every segment.
     fn grab(&mut self) -> Result<Option<gst::Buffer>> {
         let Area { x, y, w, h } = self.area;
         if self.segments.is_empty() {
-            let reply = self
+            let mut reply = self
                 .conn
                 .get_image(ImageFormat::Z_PIXMAP, self.root, x, y, w, h, !0)
                 .map_err(plugins::backend)?
                 .reply()
                 .map_err(plugins::backend)?;
+            blacken(&mut reply.data, w.into(), &self.gaps);
             return Ok(Some(gst::Buffer::from_slice(reply.data)));
         }
-        let Some(segment) = self.free_segment() else {
+        let Some(index) = self.free_segment() else {
             return Ok(None);
         };
         let format = ImageFormat::Z_PIXMAP.into();
         self.conn
-            .shm_get_image(self.root, x, y, w, h, !0, format, segment.id, 0)
+            .shm_get_image(
+                self.root,
+                x,
+                y,
+                w,
+                h,
+                !0,
+                format,
+                self.segments[index].id,
+                0,
+            )
             .map_err(plugins::backend)?
             .reply()
             .map_err(plugins::backend)?;
-        Ok(Some(gst::Buffer::from_slice(Picture(segment))))
+        if let Some(segment) = Arc::get_mut(&mut self.segments[index]) {
+            blacken(&mut segment.memory, w.into(), &self.gaps);
+        }
+        let picture = Picture(self.segments[index].clone());
+        Ok(Some(gst::Buffer::from_slice(picture)))
     }
 
     /// Pushes the current picture unless nothing changed since the last one.
@@ -279,7 +348,7 @@ impl Screen {
             .map_err(plugins::backend)?;
         if self.cursor_serial != Some(cursor.cursor_serial) {
             self.cursor_serial = Some(cursor.cursor_serial);
-            shared.pointer_image(Some(image(&cursor)));
+            shared.pointer_image(Some(scaled_pointer(image(&cursor), self.zoom)));
         }
         let at = Point {
             x: i32::from(cursor.x),

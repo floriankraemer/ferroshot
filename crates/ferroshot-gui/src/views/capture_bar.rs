@@ -61,7 +61,7 @@ fn kind_switch(ui: &mut Ui, model: &Model<'_>, named: bool, actions: &mut Vec<Ac
 fn modes(ui: &mut Ui, model: &Model<'_>, named: bool, actions: &mut Vec<Action>) {
     let recording = model.is_recording_kind();
     let shown = model.shown_mode();
-    let choices: Vec<(ModeChoice, Option<String>)> = ModeChoice::offered(model.monitors)
+    let choices: Vec<(ModeChoice, Option<String>)> = ModeChoice::offered(model.monitors())
         .map(|choice| {
             let shortcut = model.shortcut(ui, mode_command(choice));
             (choice, shortcut.filter(|_| !recording))
@@ -70,10 +70,10 @@ fn modes(ui: &mut Ui, model: &Model<'_>, named: bool, actions: &mut Vec<Action>)
     let segments: Vec<_> = choices
         .iter()
         .map(|(choice, shortcut)| {
-            let segment = Segment::new(*choice, t(choice.name_key(model.monitors)))
+            let segment = Segment::new(*choice, t(choice.name_key(model.monitors())))
                 .icon(mode_icon(*choice))
                 .show_name(named && *choice == shown)
-                .help(t(choice.help_key(model.monitors, recording)));
+                .help(t(choice.help_key(model.monitors(), recording)));
             match shortcut {
                 Some(shortcut) => segment.shortcut(shortcut),
                 None => segment,
@@ -187,9 +187,12 @@ fn record(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
         Some(shortcut) => button.shortcut(shortcut),
         None => button,
     };
-    let response = ui.add_enabled(model.recordable(model.shown_mode()), button);
+    let obstacle = model.obstacle(model.shown_mode());
+    let response = ui.add_enabled(obstacle.is_none(), button);
     if response.clicked() {
         actions.push(Action::Record(RecordAction::Toggle));
     }
-    response.on_disabled_hover_text(t("record.no_window_target"));
+    if let Some(obstacle) = obstacle {
+        response.on_disabled_hover_text(t(obstacle.text_key()));
+    }
 }

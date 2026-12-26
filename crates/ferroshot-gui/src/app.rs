@@ -9,7 +9,7 @@ pub use shell::Shell;
 
 use crate::action::{Action, Kind, Options};
 use crate::command::{Command, Keymap, global_texts};
-use crate::system::{hotkeys, notify};
+use crate::system::notify;
 use crate::theme;
 use crate::views::editor::EditorViewState;
 use crate::views::export::ExportView;
@@ -67,18 +67,6 @@ pub struct App {
     last_progress: Progress,
     overlay_open: bool,
     cjk_font: Option<Language>,
-    monitors: usize,
-    focused: bool,
-}
-
-/// Listing the monitors of a Wayland session takes a screenshot, and it can only ever report the one
-/// combined image anyway.
-fn count_monitors(flow: &Workflow) -> usize {
-    if hotkeys::unsupported_session() {
-        1
-    } else {
-        flow.monitor_count()
-    }
 }
 
 impl App {
@@ -91,7 +79,6 @@ impl App {
     ) -> Self {
         recording.refresh_capabilities();
         let keymap = Keymap::resolve(&flow.settings().keymap);
-        let monitors = count_monitors(&flow);
         let mut app = Self {
             flow,
             recording,
@@ -114,8 +101,6 @@ impl App {
             last_progress: Progress::Idle,
             overlay_open: false,
             cjk_font: None,
-            monitors,
-            focused: false,
         };
         app.apply_language(ctx);
         app.apply_theme(ctx);
@@ -137,15 +122,6 @@ impl App {
                 notify::send(&notice);
             }
         }
-    }
-
-    /// A monitor plugged in or out is noticed when the user comes back to the window.
-    fn recount_monitors_on_focus(&mut self, ctx: &Context) {
-        let focused = ctx.input(|input| input.viewport().focused) == Some(true);
-        if focused && !self.focused {
-            self.monitors = count_monitors(&self.flow);
-        }
-        self.focused = focused;
     }
 
     fn follow_system_theme(&mut self, ctx: &Context) {
@@ -216,7 +192,7 @@ impl App {
         let model = model::Model {
             kind: self.views.kind,
             mode: ModeChoice::of(&self.flow.mode()),
-            monitors: self.monitors,
+            monitor_count: self.flow.monitor_count(),
             options: Options::of(settings),
             recording: self.recording_model(),
             countdown,
@@ -253,6 +229,7 @@ impl App {
     fn draw_dialogs(&mut self, ctx: &Context) -> Vec<Action> {
         let mut actions = Vec::new();
         if let Some(settings) = &mut self.views.settings {
+            settings.set_monitors(self.flow.monitor_count().unwrap_or(2));
             settings.set_recording_info(RecordingInfo {
                 capabilities: self.recording.capabilities(),
                 devices: self.recording.devices(),
@@ -281,7 +258,7 @@ impl App {
 impl eframe::App for App {
     fn logic(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
         self.follow_system_theme(ctx);
-        self.recount_monitors_on_focus(ctx);
+        self.flow.set_window_area(self.window.area(ctx));
         for event in self.shell.poll() {
             self.on_shell_event(ctx, event);
         }

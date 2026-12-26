@@ -16,7 +16,10 @@ use std::fmt;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CaptureMode {
     FullScreen,
+    /// The monitor under the pointer.
     CurrentMonitor,
+    /// The monitor with this [`Monitor::id`].
+    Monitor(u32),
     ActiveWindow,
     WindowUnderCursor,
     /// Virtual desktop coordinates, as reported by [`Monitor::rect`].
@@ -60,6 +63,11 @@ pub trait CaptureBackend: Send + Sync {
     fn capture(&self, mode: &CaptureMode, opts: &CaptureOptions) -> Result<Capture, CaptureError>;
     /// Pointer position in virtual desktop coordinates, if the platform can tell.
     fn pointer(&self) -> Option<Point>;
+    /// How many monitors there are. Unlike [`CaptureBackend::monitors`] it never takes a screenshot
+    /// or asks the user, so it can be called at any time.
+    fn monitor_count(&self) -> Option<usize> {
+        self.monitors().ok().map(|monitors| monitors.len())
+    }
 }
 
 #[derive(Debug)]

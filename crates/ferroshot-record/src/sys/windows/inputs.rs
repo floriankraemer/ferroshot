@@ -8,7 +8,7 @@ use super::keygate::KeyGate;
 use super::keys;
 use super::pointer;
 use super::shared::Shared;
-use crate::effects::{Renderer, Sprite};
+use crate::effects::{Renderer, Sprite, scaled_pointer};
 use crate::project::{Entry, Header, Writer};
 use crate::{InputEvent, InputKind, RecordingRequest, Result};
 use ferroshot_core::geometry::{Point, Rect};
@@ -184,6 +184,7 @@ impl Inputs {
         let Some(image) = layer.pointer.as_mut().and_then(pointer::Shape::changed) else {
             return Ok(());
         };
+        let image = image.map(|image| scaled_pointer(image, self.mapping.placement.zoom));
         layer.writer.write(&Entry::Pointer { at, image })
     }
 

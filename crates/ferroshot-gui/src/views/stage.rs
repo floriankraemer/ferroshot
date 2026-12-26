@@ -340,7 +340,7 @@ fn big(ui: &mut Ui, text: String) {
 }
 
 fn mode_name(model: &Model<'_>) -> &'static str {
-    t(model.shown_mode().name_key(model.monitors))
+    t(model.shown_mode().name_key(model.monitors()))
 }
 
 fn body(ui: &mut Ui, stage: Stage, model: &Model<'_>, tone: Color32) {
@@ -380,7 +380,8 @@ fn target(ui: &mut Ui, model: &Model<'_>) {
 }
 
 fn picture(ui: &mut Ui, model: &Model<'_>, tone: Color32) {
-    mode_diagram(ui, model.shown_mode(), tone, DIAGRAM_WIDTH);
+    let monitors = model.monitors();
+    mode_diagram(ui, model.shown_mode(), monitors, tone, DIAGRAM_WIDTH);
     heading(ui, mode_name(model));
 }
 

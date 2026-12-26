@@ -36,14 +36,18 @@ impl Card {
         let colors = theme::colors(ui.ctx());
         let recording = model.is_recording_kind();
         let text = |key, size, color| centred(ui, t(key), size, color, width);
+        let help = match model.obstacle(mode).filter(|_| recording) {
+            Some(obstacle) => obstacle.text_key(),
+            None => mode.help_key(model.monitors(), recording),
+        };
         Self {
             mode,
-            name: text(mode.name_key(model.monitors), theme::TEXT_SIZE, colors.text),
-            help: text(
-                mode.help_key(model.monitors, recording),
-                SMALL_TEXT_SIZE,
-                colors.dim,
+            name: text(
+                mode.name_key(model.monitors()),
+                theme::TEXT_SIZE,
+                colors.text,
             ),
+            help: text(help, SMALL_TEXT_SIZE, colors.dim),
             keys: keys(ui, model, mode),
         }
     }
@@ -114,7 +118,7 @@ fn content(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
     let area = ui.available_rect_before_wrap();
     let inner = area.width() - 2.0 * f32::from(CONTENT_PADDING);
     let recording = model.is_recording_kind();
-    let modes: Vec<_> = ModeChoice::offered(model.monitors).collect();
+    let modes: Vec<_> = ModeChoice::offered(model.monitors()).collect();
     let count = modes.len() as f32;
     let gap = if area.width() >= 960.0 { 12.0 } else { GAP };
     let row = inner.min(MAX_ROW_WIDTH);
@@ -164,7 +168,8 @@ fn content(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
 
 fn show_card(ui: &mut Ui, rect: Rect, card: Card, model: &Model<'_>, actions: &mut Vec<Action>) {
     let recording = model.is_recording_kind();
-    let enabled = !recording || model.recordable(card.mode);
+    let obstacle = model.obstacle(card.mode).filter(|_| recording);
+    let enabled = obstacle.is_none();
     let id = ui.scope_id().with(("card", card.mode.label_key()));
     let sense = if enabled {
         Sense::click()
@@ -172,7 +177,7 @@ fn show_card(ui: &mut Ui, rect: Rect, card: Card, model: &Model<'_>, actions: &m
         Sense::hover()
     };
     let response = ui.interact(rect, id, sense);
-    let name = t(card.mode.name_key(model.monitors));
+    let name = t(card.mode.name_key(model.monitors()));
     response.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, name));
     let colors = theme::colors(ui.ctx());
     let tone = if recording {
@@ -192,9 +197,9 @@ fn show_card(ui: &mut Ui, rect: Rect, card: Card, model: &Model<'_>, actions: &m
             Action::TakeScreenshot
         });
     }
-    paint_content(ui, rect, card, tone, enabled);
-    if !enabled {
-        response.on_hover_text(t("record.no_window_target"));
+    paint_content(ui, rect, card, tone, model.monitors(), enabled);
+    if let Some(obstacle) = obstacle {
+        response.on_hover_text(t(obstacle.text_key()));
     }
 }
 
@@ -222,7 +227,14 @@ fn paint_frame(ui: &Ui, response: &Response, colors: &Colors) {
     }
 }
 
-fn paint_content(ui: &mut Ui, rect: Rect, card: Card, tone: Color32, enabled: bool) {
+fn paint_content(
+    ui: &mut Ui,
+    rect: Rect,
+    card: Card,
+    tone: Color32,
+    monitors: usize,
+    enabled: bool,
+) {
     let colors = theme::colors(ui.ctx());
     let inner = rect.shrink(f32::from(CONTENT_PADDING));
     let layout = Layout::top_down(Align::Center);
@@ -231,7 +243,7 @@ fn paint_content(ui: &mut Ui, rect: Rect, card: Card, tone: Color32, enabled: bo
         child.disable();
     }
     let diagram = inner.width().min(DIAGRAM_WIDTH);
-    mode_diagram(&mut child, card.mode, tone, diagram);
+    mode_diagram(&mut child, card.mode, monitors, tone, diagram);
     let mut y = inner.top() + diagram * DIAGRAM_RATIO + 3.0 * LINE_GAP;
     for (galley, color) in [(card.name, colors.text), (card.help, colors.dim)] {
         let below = y + galley.size().y + LINE_GAP;

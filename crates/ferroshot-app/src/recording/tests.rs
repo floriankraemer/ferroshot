@@ -437,6 +437,7 @@ fn a_file_that_is_no_project_is_refused() {
 fn a_missing_permission_is_reported_for_what_it_guards() {
     let caps = Capabilities {
         hardware_encoder: true,
+        all_monitors: true,
         window_target: true,
         input_events: InputAccess::NeedsPermission,
     };

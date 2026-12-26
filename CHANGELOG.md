@@ -9,8 +9,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Include window shadow** now works for window captures.
   Ferroshot draws the shadow itself, on a transparent margin around the window.
+- Recordings of all monitors in one video on Linux X11 and Windows.
+  On Wayland and macOS, **Full screen** says before it starts that this needs a single monitor.
 
 ### Changed
+
+- **Full screen** records all monitors, as it does for screenshots, instead of the current one.
+- **Current monitor** is the monitor the Ferroshot window is on, for recordings and screenshots.
+  While the window is hidden or minimized, and where its position is unknown, it is the monitor under the pointer.
+  It is settled when you start, not when the countdown ends.
+- Recordings with a larger frame than H.264 level 5.2 allows (36864 macroblocks of 16 x 16 pixels, as in 4096 x 2304) are scaled down; on Linux X11 so are those wider or higher than 4096 pixels.
 
 - In German, the new capture button reads **Neuer Screenshot** instead of **Neue Aufnahme**, which sounded like a recording.
 

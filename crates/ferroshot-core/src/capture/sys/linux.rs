@@ -1,4 +1,4 @@
-use super::wayland::WaylandScreen;
+use super::wayland::{WaylandScreen, output_count};
 use super::x11::X11Screen;
 use crate::capture::screen::Screen;
 use crate::capture::{Capture, CaptureBackend, CaptureError, CaptureMode, CaptureOptions, compose};
@@ -59,6 +59,13 @@ impl CaptureBackend for LinuxBackend {
 
     fn pointer(&self) -> Option<Point> {
         self.screen().ok()?.pointer()
+    }
+
+    fn monitor_count(&self) -> Option<usize> {
+        match current_session()? {
+            Session::Wayland => output_count(),
+            Session::X11 => self.monitors().ok().map(|monitors| monitors.len()),
+        }
     }
 }
 

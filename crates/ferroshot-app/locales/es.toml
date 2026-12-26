@@ -270,6 +270,7 @@ missing_plugin = "Falta el paquete {name}. Instálelo y vuelva a iniciar Ferrosh
 no_encoder = "Ningún codificador H.264 funciona en este sistema."
 region_too_small = "La región es demasiado pequeña. Necesita al menos {size} × {size} píxeles."
 region_spans = "La región abarca más de un monitor. Elija una región en un solo monitor."
+several_monitors = "Este sistema no puede grabar varios monitores en un solo vídeo. Elija «Monitor actual» en su lugar."
 region_off_screen = "La región no está en la pantalla elegida. Elija la pantalla que la muestra."
 no_window = "No hay ninguna ventana que grabar."
 screen_changed = "El tamaño de la pantalla grabada cambió."

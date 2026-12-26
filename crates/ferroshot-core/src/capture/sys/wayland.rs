@@ -10,6 +10,9 @@ use ashpd::desktop::screenshot::Screenshot;
 use image::{ImageReader, Limits, RgbaImage};
 use std::fs;
 use std::path::{Path, PathBuf};
+use wayland_client::globals::{GlobalListContents, registry_queue_init};
+use wayland_client::protocol::wl_registry::{Event, WlRegistry};
+use wayland_client::{Connection, Dispatch, QueueHandle};
 
 const MAX_DIMENSION: u32 = 32_768;
 const MAX_DECODE_BYTES: u64 = 1 << 30;
@@ -120,6 +123,28 @@ fn grab() -> Result<RgbaImage, CaptureError> {
         .ok_or_else(|| CaptureError::backend("the portal returned a non-file screenshot URI"))?;
     let file = claim(&path, &allowed_roots())?;
     decode(&file.0, decode_limits())
+}
+
+struct Outputs;
+
+impl Dispatch<WlRegistry, GlobalListContents> for Outputs {
+    fn event(
+        _: &mut Self,
+        _: &WlRegistry,
+        _: Event,
+        _: &GlobalListContents,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+/// The outputs the compositor announces.
+pub fn output_count() -> Option<usize> {
+    let connection = Connection::connect_to_env().ok()?;
+    let (globals, _queue) = registry_queue_init::<Outputs>(&connection).ok()?;
+    let interfaces = globals.contents().clone_list().into_iter();
+    Some(interfaces.filter(|g| g.interface == "wl_output").count())
 }
 
 fn single_monitor(image: &RgbaImage) -> Monitor {

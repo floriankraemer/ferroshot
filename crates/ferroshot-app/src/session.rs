@@ -104,9 +104,8 @@ impl Session {
         }
     }
 
-    /// At least one, also when the system cannot list them.
-    pub fn monitor_count(&self) -> usize {
-        self.backend.monitors().map_or(1, |all| all.len().max(1))
+    pub(crate) fn backend(&self) -> &dyn CaptureBackend {
+        self.backend.as_ref()
     }
 
     pub fn state(&self) -> State {

@@ -1,4 +1,4 @@
-//! Pictures of what each capture mode takes: two monitors, two windows, and the pointer where it decides.
+//! Pictures of what each capture mode takes: the monitors, two windows, and the pointer where it decides.
 
 use crate::icons::{self, Icon};
 use crate::theme::{self, Colors, mix};
@@ -10,20 +10,31 @@ use ferroshot_app::mode::ModeChoice;
 /// The drawing's own coordinates.
 const VIEW: egui::Vec2 = vec2(140.0, 72.0);
 
+/// Centres a lone screen in the drawing.
+const ALONE_SHIFT: f32 = 23.0;
+
 /// Draws the mode `width` points wide; `tone` marks what is taken (accent, or error when recording).
-pub fn mode_diagram(ui: &mut Ui, mode: ModeChoice, tone: Color32, width: f32) -> Response {
+pub fn mode_diagram(
+    ui: &mut Ui,
+    mode: ModeChoice,
+    monitors: usize,
+    tone: Color32,
+    width: f32,
+) -> Response {
     let scale = width / VIEW.x;
     let (area, response) = ui.allocate_exact_size(VIEW * scale, Sense::hover());
     let colors = theme::colors(ui.ctx());
+    let second = monitors > 1;
+    let shift = if second { 0.0 } else { ALONE_SHIFT * scale };
     let draw = Canvas {
         ui,
-        origin: area.min,
+        origin: area.min + vec2(shift, 0.0),
         scale,
         tone,
         tint: mix(colors.panel, tone, 0.28),
         colors,
     };
-    draw.monitors(mode);
+    draw.monitors(mode, second);
     draw.details(mode);
     response
 }
@@ -60,11 +71,13 @@ impl Canvas<'_> {
         );
     }
 
-    fn monitors(&self, mode: ModeChoice) {
+    fn monitors(&self, mode: ModeChoice, second: bool) {
         let full = mode == ModeChoice::FullScreen;
         let main = full || mode == ModeChoice::CurrentMonitor;
         self.area(self.rect(4.0, 6.0, 86.0, 58.0), main, 4);
-        self.area(self.rect(98.0, 22.0, 38.0, 32.0), full, 3);
+        if second {
+            self.area(self.rect(98.0, 22.0, 38.0, 32.0), full, 3);
+        }
         if main {
             return;
         }

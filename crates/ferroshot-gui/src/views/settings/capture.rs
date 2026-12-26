@@ -34,7 +34,7 @@ pub const CONTENT: Group = Group {
 };
 
 fn trigger(ui: &mut Ui, f: &mut Form) {
-    mode(ui, f.settings);
+    mode(ui, f.settings, f.monitors);
     delay(ui, f.settings);
     let row = Row::new(t("capture.on_click")).help(t("help.on_click"));
     toggle_row(ui, row, &mut f.settings.capture_on_click);
@@ -50,10 +50,10 @@ fn content(ui: &mut Ui, f: &mut Form) {
     toggle_row(ui, row, &mut settings.include_shadow);
 }
 
-fn mode(ui: &mut Ui, settings: &mut Settings) {
+fn mode(ui: &mut Ui, settings: &mut Settings, monitors: usize) {
     let current = ModeChoice::of(&settings.default_mode);
     let mut picked = current;
-    let options = ModeChoice::ALL.map(|c| (c, t(c.label_key()).to_owned()));
+    let options = ModeChoice::ALL.map(|c| (c, t(c.name_key(monitors)).to_owned()));
     let row = Row::new(t("settings.default_mode"));
     choice_row(ui, row, "default-mode", &mut picked, &options);
     if picked != current {

@@ -1,7 +1,7 @@
 //! Command-line benchmark of the Windows recorder. It records the screen, so run it on purpose.
 //!
-//! `bench [--seconds N] [--fps 30|60] [--monitor ID] [--region X,Y,WxH] [--effects on|off] [--layered]
-//! [--audio ID]... [--output FILE] [--list]`
+//! `bench [--seconds N] [--fps 30|60] [--monitor ID] [--all-monitors] [--region X,Y,WxH]
+//! [--effects on|off] [--layered] [--audio ID]... [--output FILE] [--list]`
 //!
 //! With `--layered` the recording is exported as well, to `<output>.export.mp4`.
 
@@ -34,6 +34,7 @@ mod windows_bench {
         seconds: u64,
         monitor: Option<u32>,
         region: Option<Rect>,
+        all_monitors: bool,
         list: bool,
         request: RecordingRequest,
     }
@@ -57,6 +58,7 @@ mod windows_bench {
             return list(recorder.as_ref());
         }
         options.request.target = match (options.region, options.monitor) {
+            _ if options.all_monitors => Target::AllMonitors,
             (Some(region), _) => Target::Region(region),
             (None, Some(id)) => Target::Monitor(id),
             (None, None) => Target::Monitor(primary_monitor()?),
@@ -143,6 +145,7 @@ mod windows_bench {
             seconds: 10,
             monitor: None,
             region: None,
+            all_monitors: false,
             list: false,
             request: RecordingRequest {
                 target: Target::ActiveWindow,
@@ -154,6 +157,7 @@ mod windows_bench {
         while let Some(flag) = args.next() {
             match flag.as_str() {
                 "--list" => options.list = true,
+                "--all-monitors" => options.all_monitors = true,
                 "--layered" => {
                     options.request.settings.effects_mode = EffectsMode::SeparateLayer;
                 }

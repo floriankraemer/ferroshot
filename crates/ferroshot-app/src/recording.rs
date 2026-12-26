@@ -20,7 +20,7 @@ pub use files::name_preview;
 pub use open::{OpenError, Opened};
 pub use phase::RecordingState;
 use phase::{Countdown, Live, Phase};
-pub use target::target_of;
+pub use target::{Obstacle, obstacle, target_of};
 
 use crate::clock::{Clock, WallClock};
 use crate::workflow::HIDE_SETTLE;
