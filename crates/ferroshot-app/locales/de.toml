@@ -186,7 +186,7 @@ global = "Globale Tastenkürzel (funktionieren bei verstecktem Fenster)"
 window = "Fensterkürzel"
 invalid = "Kein gültiges Tastenkürzel. Beispiel: ctrl+shift+s"
 reset = "Zurücksetzen"
-wayland = "Globale Tastenkürzel sind unter Wayland nicht verfügbar. Lege sie in den Tastatureinstellungen deines Desktops fest und starte ferroshot-gui mit einer Aufnahme-Option, zum Beispiel --region."
+wayland = "Globale Tastenkürzel sind unter Wayland nicht verfügbar. Legen Sie sie in den Tastatureinstellungen Ihres Desktops fest und starten Sie ferroshot-gui mit einer Aufnahme-Option, zum Beispiel --region."
 
 [appearance]
 title = "Darstellung"
