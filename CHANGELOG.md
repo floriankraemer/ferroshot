@@ -16,7 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Current monitor** is the monitor the Ferroshot window is on, for recordings and screenshots.
   While the window is hidden or minimized, and where its position is unknown, it is the monitor under the pointer.
   It is settled when you start, not when the countdown ends.
-- Recordings with more pixels than H.264 level 5.2 allows (4096 x 2304) are scaled down; on Linux X11 so are those wider or higher than 4096 pixels.
+- Recordings with a larger frame than H.264 level 5.2 allows (36864 macroblocks of 16 x 16 pixels, as in 4096 x 2304) are scaled down; on Linux X11 so are those wider or higher than 4096 pixels.
 
 ## [0.3.1] - 2026-12-26
 

@@ -5,9 +5,9 @@ use crate::Rect;
 
 /// Hardware H.264 encoders take no longer side.
 const MAXIMUM_SIDE: u32 = 4096;
-/// The 36864 macroblocks of 16x16 pixels that H.264 level 5.2 allows, the highest level players and
-/// hardware encoders commonly know.
-const MAXIMUM_PIXELS: u32 = 36_864 * 16 * 16;
+/// The largest frame of H.264 level 5.2, the highest level players and hardware encoders commonly
+/// know, in macroblocks of 16x16 pixels. Its limit of macroblocks per second is not enforced.
+const MAXIMUM_MACROBLOCKS: u32 = 36_864;
 /// Encoders take no shorter side.
 pub const MINIMUM_SIDE: u32 = 64;
 
@@ -16,13 +16,22 @@ pub const MINIMUM_SIDE: u32 = 64;
 pub fn encodable(width: u32, height: u32) -> (u32, u32, f32) {
     let (w, h) = (f64::from(width.max(1)), f64::from(height.max(1)));
     let by_side = f64::from(MAXIMUM_SIDE) / w.max(h);
-    let by_area = (f64::from(MAXIMUM_PIXELS) / (w * h)).sqrt();
-    let zoom = by_side.min(by_area);
-    if zoom >= 1.0 {
+    let by_area = (f64::from(MAXIMUM_MACROBLOCKS * 256) / (w * h)).sqrt();
+    let mut zoom = by_side.min(by_area);
+    if zoom >= 1.0 && fits_level(width & !1, height & !1) {
         return (width & !1, height & !1, 1.0);
     }
-    let scaled = |side: f64| ((side * zoom) as u32 & !1).max(MINIMUM_SIDE);
-    (scaled(w), scaled(h), zoom as f32)
+    zoom = zoom.min(1.0);
+    let scaled = |side: f64, zoom: f64| ((side * zoom) as u32 & !1).max(MINIMUM_SIDE);
+    // A partly used macroblock counts as a whole one, so the pixel count alone is not enough.
+    while !fits_level(scaled(w, zoom), scaled(h, zoom)) {
+        zoom -= 1.0 / w.max(h);
+    }
+    (scaled(w, zoom), scaled(h, zoom), zoom as f32)
+}
+
+fn fits_level(width: u32, height: u32) -> bool {
+    width.div_ceil(16) * height.div_ceil(16) <= MAXIMUM_MACROBLOCKS
 }
 
 /// The parts of `bounds` that no monitor shows.
@@ -81,10 +90,23 @@ mod tests {
         assert_eq!(encodable(5120, 2880), (4096, 2304, 0.8));
         // Two 4K monitors on top of each other: the area is the limit, not the side.
         let (width, height, zoom) = encodable(3840, 4320);
-        assert!(width * height <= MAXIMUM_PIXELS && height < MAXIMUM_SIDE);
+        assert!(fits_level(width, height) && height < MAXIMUM_SIDE);
         assert!((width as f32 - 3840.0 * zoom).abs() <= 2.0);
         assert!((height as f32 - 4320.0 * zoom).abs() <= 2.0);
         assert_eq!(encodable(20_000, 100), (4096, 64, 0.2048));
+    }
+
+    #[test]
+    fn no_video_has_more_macroblocks_than_the_level_allows() {
+        let fits = |width: u32, height: u32| width.div_ceil(16) * height.div_ceil(16) <= 36_864;
+        for (width, height) in [(3840, 2160), (3840, 2400), (4096, 2304)] {
+            assert_eq!(encodable(width, height), (width, height, 1.0));
+        }
+        // Partial macroblocks count as whole ones, also below the pixel limit.
+        for (width, height) in [(3840, 4320), (3840, 2560), (3000, 3140), (5120, 2880)] {
+            let (w, h, _) = encodable(width, height);
+            assert!(fits(w, h), "{width}x{height} became {w}x{h}");
+        }
     }
 
     #[test]

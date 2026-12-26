@@ -61,7 +61,7 @@ The halo, the click ring and the keycaps have one size on all monitors, the one 
 On Wayland and macOS a video can show one monitor only, so with several monitors **Full screen** ends in an error message there; choose **Current monitor** instead.
 
 A picture that is larger than hardware encoders take is scaled down on Linux X11 and Windows, keeping its proportions.
-The limit is 4096 pixels per side and as many pixels in total as 4096 x 2304, so two 4K monitors side by side become 4096 x 1152.
+The limit is 4096 pixels per side and the frame size of H.264 level 5.2, 36864 blocks of 16 x 16 pixels (4096 x 2304), so two 4K monitors side by side become 4096 x 1152.
 
 Where a single window cannot be recorded, **Record** is greyed out in the two window modes.
 
