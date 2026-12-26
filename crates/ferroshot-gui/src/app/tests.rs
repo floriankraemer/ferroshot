@@ -292,6 +292,73 @@ fn ctrl_insert_copies_the_screenshot() {
     assert_eq!(images_copied_by(event), 1);
 }
 
+fn frame(rig: &mut Rig, events: Vec<egui::Event>) {
+    let input = egui::RawInput {
+        events,
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(960.0, 640.0),
+        )),
+        ..Default::default()
+    };
+    let Rig {
+        ctx, app, frame, ..
+    } = rig;
+    let mut output = ctx.run_ui(input, |ui| eframe::App::ui(app, ui, frame));
+    output.textures_delta.clear();
+}
+
+fn click(at: egui::Pos2, pressed: bool) -> egui::Event {
+    egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    }
+}
+
+#[test]
+fn the_copy_key_works_with_a_tool_active_but_not_while_typing() {
+    use ferroshot_app::editor::Tool;
+    let copied = CopiedImages::default();
+    let mut rig = rig_with(Box::new(copied.clone()), AfterCapture::OpenEditor, false);
+    rig.act(Action::TakeScreenshot);
+    rig.run_until_idle();
+    rig.act(Action::SelectTool(Tool::Pen));
+    frame(&mut rig, vec![egui::Event::Copy]);
+    assert_eq!(copied.0.load(Ordering::Relaxed), 1);
+
+    rig.act(Action::SelectTool(Tool::Text));
+    let canvas = egui::pos2(500.0, 320.0);
+    for events in [
+        vec![egui::Event::PointerMoved(canvas)],
+        vec![click(canvas, true)],
+        vec![click(canvas, false)],
+        Vec::new(),
+        Vec::new(),
+    ] {
+        frame(&mut rig, events);
+    }
+    assert!(rig.ctx.egui_wants_keyboard_input());
+    frame(&mut rig, vec![egui::Event::Copy]);
+    assert_eq!(copied.0.load(Ordering::Relaxed), 1);
+}
+
+#[test]
+fn coming_back_to_the_window_counts_the_monitors_again() {
+    let mut rig = rig(AfterCapture::OpenEditor, false);
+    rig.app.monitors = 3;
+    let mut input = egui::RawInput::default();
+    input
+        .viewports
+        .entry(egui::ViewportId::ROOT)
+        .or_default()
+        .focused = Some(true);
+    rig.ctx.run_ui(input, |_| {}).textures_delta.clear();
+    rig.logic();
+    assert_eq!(rig.app.monitors, 1);
+}
+
 #[test]
 fn copying_lets_the_button_say_so_for_a_moment() {
     let mut rig = rig(AfterCapture::OpenEditor, false);
@@ -358,10 +425,17 @@ fn recording_takes_the_window_out_of_the_way_until_it_is_saved() {
     rig.act(Action::Record(RecordAction::Toggle));
     run_until_recording_is(&mut rig, RecordingState::Recording);
     assert!(!rig.app.window.is_visible());
+    assert!(rig.app.recording_model().target.is_none());
     rig.act(Action::Record(RecordAction::Toggle));
+    let target = rig
+        .app
+        .recording_model()
+        .target
+        .expect("a file is being saved");
     run_until_recording_is(&mut rig, RecordingState::Idle);
     assert!(rig.app.window.is_visible());
-    assert!(rig.app.recording.last().unwrap().path.exists());
+    assert_eq!(rig.app.recording.last().unwrap().path, target);
+    assert!(target.exists());
 }
 
 #[test]

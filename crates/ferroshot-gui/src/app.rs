@@ -68,6 +68,17 @@ pub struct App {
     overlay_open: bool,
     cjk_font: Option<Language>,
     monitors: usize,
+    focused: bool,
+}
+
+/// Listing the monitors of a Wayland session takes a screenshot, and it can only ever report the one
+/// combined image anyway.
+fn count_monitors(flow: &Workflow) -> usize {
+    if hotkeys::unsupported_session() {
+        1
+    } else {
+        flow.monitor_count()
+    }
 }
 
 impl App {
@@ -80,13 +91,7 @@ impl App {
     ) -> Self {
         recording.refresh_capabilities();
         let keymap = Keymap::resolve(&flow.settings().keymap);
-        // Listing the monitors of a Wayland session takes a screenshot, and it can only ever
-        // report the one combined image anyway.
-        let monitors = if hotkeys::unsupported_session() {
-            1
-        } else {
-            flow.monitor_count()
-        };
+        let monitors = count_monitors(&flow);
         let mut app = Self {
             flow,
             recording,
@@ -110,6 +115,7 @@ impl App {
             overlay_open: false,
             cjk_font: None,
             monitors,
+            focused: false,
         };
         app.apply_language(ctx);
         app.apply_theme(ctx);
@@ -131,6 +137,15 @@ impl App {
                 notify::send(&notice);
             }
         }
+    }
+
+    /// A monitor plugged in or out is noticed when the user comes back to the window.
+    fn recount_monitors_on_focus(&mut self, ctx: &Context) {
+        let focused = ctx.input(|input| input.viewport().focused) == Some(true);
+        if focused && !self.focused {
+            self.monitors = count_monitors(&self.flow);
+        }
+        self.focused = focused;
     }
 
     fn follow_system_theme(&mut self, ctx: &Context) {
@@ -266,6 +281,7 @@ impl App {
 impl eframe::App for App {
     fn logic(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
         self.follow_system_theme(ctx);
+        self.recount_monitors_on_focus(ctx);
         for event in self.shell.poll() {
             self.on_shell_event(ctx, event);
         }
