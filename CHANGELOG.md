@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   It is settled when you start, not when the countdown ends.
 - Recordings with a larger frame than H.264 level 5.2 allows (36864 macroblocks of 16 x 16 pixels, as in 4096 x 2304) are scaled down; on Linux X11 so are those wider or higher than 4096 pixels.
 
+- The region overlay has **Confirm** and **Cancel** buttons next to the selection.
 - In German, the new capture button reads **Neuer Screenshot** instead of **Neue Aufnahme**, which sounded like a recording.
 
 ## [0.3.1] - 2026-12-26
