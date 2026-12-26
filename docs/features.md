@@ -30,7 +30,7 @@ It lives in `ferroshot-app/src/region.rs`; the overlay window in `ferroshot-gui/
 | Wait for Enter first (`--onclick`) | CLI only | Done |
 | Include the pointer | off | Done on X11, Windows, macOS |
 | Include window decorations | on | Done |
-| Include the window shadow | off | Stored, but no backend draws a shadow yet |
+| Include the window shadow | off | Done for the window modes: Ferroshot draws the shadow on a transparent margin |
 
 The capture session counts the delay down on a clock, can cancel it, runs the capture on a worker thread, drops the result of a superseded request, and keeps a history of captures.
 This is in `ferroshot-app/src/session.rs`.

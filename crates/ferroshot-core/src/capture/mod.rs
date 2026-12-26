@@ -5,6 +5,7 @@ pub mod cursor;
 pub mod region;
 pub mod scaling;
 pub mod screen;
+pub mod shadow;
 pub mod sys;
 
 use crate::geometry::{Monitor, Point, Rect};
@@ -26,6 +27,7 @@ pub enum CaptureMode {
 pub struct CaptureOptions {
     pub include_pointer: bool,
     pub include_decorations: bool,
+    /// Window modes only.
     pub include_shadow: bool,
     /// Applied by the caller before it invokes the backend; backends ignore it.
     pub delay_ms: u32,

@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Include window shadow** now works for window captures.
+  Ferroshot draws the shadow itself, on a transparent margin around the window.
+
+### Changed
+
+- In German, the new capture button reads **Neuer Screenshot** instead of **Neue Aufnahme**, which sounded like a recording.
+
 ## [0.3.1] - 2026-12-26
 
 ### Fixed

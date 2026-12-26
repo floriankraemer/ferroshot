@@ -154,6 +154,5 @@ The gates are listed in [Development](development.md#quality-gates).
 
 - The GUI covers a fraction of the library; see [Features](features.md).
 - No window or monitor capture on Wayland.
-- The window shadow option has no effect.
 - No recording backend has run on real hardware yet, see the [roadmap](recording-roadmap.md).
 - On Linux the tray icon needs a StatusNotifier host, and global shortcuts are not registered on Wayland.

@@ -29,7 +29,7 @@ The command line reads the same file.
 | `delay_ms` | `0` | 0 to 60000 |
 | `include_pointer` | `false` | Draw the mouse pointer into the capture |
 | `include_decorations` | `true` | Keep window title bars and borders in window captures |
-| `include_shadow` | `false` | Reserved, has no effect yet |
+| `include_shadow` | `false` | Draw a shadow around window captures, on a transparent margin. JPEG gets a white margin instead |
 | `theme` | `"dark"` | `"system"` or a theme id such as `"dark"`, `"light"` or `"nord-dark"`; see [Themes](themes.md) |
 | `language` | `"system"` | `"system"`, `"en"`, `"de"`, `"es"`, `"fr"`, `"uk"`, `"pl"`, `"zh-CN"` or `"ja"` |
 
