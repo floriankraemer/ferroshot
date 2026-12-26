@@ -33,9 +33,6 @@ confirm = "Confirmer"
 delete = "Supprimer"
 repeat_last_region = "Répéter la dernière région"
 
-[welcome]
-hint = "Choisissez un mode de capture pour prendre une capture d'écran."
-
 [notice]
 captured = "{w}×{h} pixels capturés"
 capture_failed = "Échec de la capture : {reason}"

@@ -33,9 +33,6 @@ confirm = "Підтвердити"
 delete = "Видалити"
 repeat_last_region = "Повторити останню область"
 
-[welcome]
-hint = "Оберіть режим знімка, щоб зробити знімок екрана."
-
 [notice]
 captured = "Знято {w}×{h} пікселів"
 capture_failed = "Не вдалося зробити знімок: {reason}"

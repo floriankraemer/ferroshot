@@ -35,9 +35,6 @@ confirm = "確定"
 delete = "削除"
 repeat_last_region = "前回の領域を繰り返す"
 
-[welcome]
-hint = "キャプチャモードを選んでスクリーンショットを撮影します。"
-
 [notice]
 captured = "{w}×{h} ピクセルをキャプチャしました"
 capture_failed = "キャプチャに失敗しました: {reason}"

@@ -33,9 +33,6 @@ confirm = "确认"
 delete = "删除"
 repeat_last_region = "重复上次区域"
 
-[welcome]
-hint = "选择一种截图模式开始截图。"
-
 [notice]
 captured = "已截取 {w}×{h} 像素"
 capture_failed = "截图失败：{reason}"

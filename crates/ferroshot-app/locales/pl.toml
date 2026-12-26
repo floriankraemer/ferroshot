@@ -35,9 +35,6 @@ confirm = "Potwierdź"
 delete = "Usuń"
 repeat_last_region = "Powtórz ostatni obszar"
 
-[welcome]
-hint = "Wybierz tryb przechwytywania, aby wykonać zrzut ekranu."
-
 [notice]
 captured = "Przechwycono {w}×{h} pikseli"
 capture_failed = "Przechwytywanie nie powiodło się: {reason}"

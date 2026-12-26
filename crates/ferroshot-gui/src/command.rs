@@ -409,6 +409,12 @@ impl Keymap {
         Some((shortcut?, def.command))
     }
 
+    /// The shortcut of `command` as the platform writes it, for tooltips and hints.
+    pub fn text(&self, ctx: &Context, command: Command) -> Option<String> {
+        let found = self.bindings.iter().find(|(_, bound)| *bound == command);
+        found.map(|(shortcut, _)| ctx.format_shortcut(shortcut))
+    }
+
     /// The command whose shortcut was pressed this frame; the key press is consumed.
     /// Nothing is pressed while a text field has the keyboard.
     pub fn pressed(&self, ctx: &Context) -> Option<Command> {

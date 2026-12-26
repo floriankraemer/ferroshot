@@ -4,8 +4,8 @@
 
 use egui::load::SizedTexture;
 use egui::{
-    Button, Color32, ColorImage, Context, Id, Image, Response, RichText, Role, Sense, Stroke,
-    StrokeKind, TextureHandle, TextureOptions, Ui, WidgetInfo, vec2,
+    Button, Color32, ColorImage, Context, Id, Image, Response, Role, Sense, StrokeKind,
+    TextureHandle, TextureOptions, Ui, WidgetInfo, vec2,
 };
 use ferroshot_app::editor::Tool;
 use std::collections::HashMap;
@@ -14,7 +14,6 @@ use std::sync::{Arc, Mutex};
 const ICON_PT: f32 = 16.0;
 const TOOL_ICON_PT: f32 = 20.0;
 const TOOL_BUTTON_PT: f32 = 32.0;
-const PRIMARY_HEIGHT: f32 = 36.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Icon {
@@ -246,16 +245,6 @@ pub fn button(ui: &mut Ui, icon: Icon, label: &str) -> Response {
 pub fn button_widget(ui: &Ui, icon: Icon, label: &str) -> Button<'static> {
     let image = tinted(ui, icon, ICON_PT);
     Button::image_and_text(image, label.to_owned())
-}
-
-/// The one call to action of a window: bigger, strong label, accent outline.
-pub fn primary_button(ui: &mut Ui, icon: Icon, label: &str) -> Response {
-    let image = tinted(ui, icon, ICON_PT);
-    let outline = Stroke::new(1.5, ui.visuals().selection.bg_fill);
-    let button = Button::image_and_text(image, RichText::new(label).strong())
-        .min_size(vec2(0.0, PRIMARY_HEIGHT))
-        .stroke(outline);
-    ui.add(button)
 }
 
 /// A square toggle button with only the icon. `label` names it for screen readers and the tooltip.

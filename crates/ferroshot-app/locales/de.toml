@@ -33,9 +33,6 @@ confirm = "Bestätigen"
 delete = "Löschen"
 repeat_last_region = "Letzten Bereich wiederholen"
 
-[welcome]
-hint = "Wähle einen Aufnahmemodus, um einen Screenshot zu erstellen."
-
 [notice]
 captured = "{w}×{h} Pixel aufgenommen"
 capture_failed = "Aufnahme fehlgeschlagen: {reason}"

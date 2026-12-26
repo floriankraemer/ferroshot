@@ -1,80 +1,48 @@
-//! The main window's body: the preview with its editor in the middle and the buttons for what to do with the capture below.
+//! The main window: the capture bar over the launcher or the editor with its action bar, or the
+//! stage of a countdown or a recording.
 
-use super::{CONTENT_PADDING, control_row, editor, welcome};
+use super::editor::{self, EditorViewState};
+use super::model::{Model, bar_frame};
+use super::{action_bar, capture_bar, launcher, stage};
 use crate::action::Action;
-use crate::icons::{self, Icon};
-use editor::EditorViewState;
-use egui::{Frame, Margin, Ui};
+use crate::theme;
+use egui::{CentralPanel, Frame, Panel, Ui};
 use ferroshot_app::editor::Editor;
-use ferroshot_app::i18n::t;
 
-/// What the buttons below the preview can act on.
-#[derive(Clone, Copy, Debug)]
-pub struct Targets {
-    pub capture: bool,
-    pub saved_file: bool,
-}
-
-pub fn central(
+pub fn show(
     ui: &mut Ui,
+    model: &Model<'_>,
     editor: Option<&mut Editor>,
     state: &mut EditorViewState,
 ) -> Vec<Action> {
-    match editor {
-        Some(editor) => editor::show(ui, editor, state),
-        None => {
-            welcome::show(ui);
-            Vec::new()
-        }
+    if let Some(stage) = stage::Stage::of(model) {
+        return stage::show(ui, stage, model);
     }
-}
-
-pub fn buttons(ui: &mut Ui, targets: Targets) -> Vec<Action> {
+    let colors = theme::colors(ui.ctx());
     let mut actions = Vec::new();
-    Frame::NONE
-        .inner_margin(Margin::same(CONTENT_PADDING))
-        .show(ui, |ui| {
-            control_row(ui, |ui| {
-                let clicked = entries(targets)
-                    .into_iter()
-                    .filter(|entry| button(ui, entry));
-                actions.extend(clicked.map(|(_, _, _, action)| action));
+    Panel::top("capture")
+        .frame(bar_frame(colors.panel))
+        .show(ui, |ui| capture_bar::show(ui, model, &mut actions));
+    if let Some(size) = model.capture {
+        Panel::bottom("actions")
+            .frame(bar_frame(colors.panel))
+            .show(ui, |ui| {
+                action_bar::show(ui, model, size, |_| {}, &mut actions)
             });
+    }
+    let fill = if editor.is_some() {
+        colors.panel
+    } else {
+        colors.bg
+    };
+    CentralPanel::default()
+        .frame(Frame::NONE.fill(fill))
+        .show(ui, |ui| match editor {
+            Some(editor) => actions.extend(editor::show(ui, editor, state)),
+            None => launcher::show(ui, model, &mut actions),
         });
     actions
 }
 
-type Entry = (Icon, &'static str, bool, Action);
-
-fn button(ui: &mut Ui, (icon, key, enabled, _): &Entry) -> bool {
-    let widget = icons::button_widget(ui, *icon, t(key));
-    ui.add_enabled(*enabled, widget).clicked()
-}
-
-fn entries(targets: Targets) -> [Entry; 9] {
-    let (capture, saved) = (targets.capture, targets.saved_file);
-    [
-        (Icon::Save, "cmd.save", capture, Action::Save),
-        (Icon::SaveAs, "cmd.save_as", capture, Action::SaveAs),
-        (Icon::Copy, "cmd.copy", capture, Action::CopyToClipboard),
-        (Icon::CopyPath, "cmd.copy_path", saved, Action::CopyPath),
-        (
-            Icon::OpenFolder,
-            "cmd.open_folder",
-            saved,
-            Action::OpenFolder,
-        ),
-        (Icon::OpenWith, "cmd.open_with", saved, Action::OpenWith),
-        (
-            Icon::Camera,
-            "cmd.new_capture",
-            true,
-            Action::TakeScreenshot,
-        ),
-        (Icon::Settings, "cmd.settings", true, Action::OpenSettings),
-        (Icon::Discard, "command.discard", capture, Action::Discard),
-    ]
-}
-
 #[cfg(test)]
-mod tests;
+pub mod tests;

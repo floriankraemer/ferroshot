@@ -7,18 +7,18 @@ mod window;
 
 pub use shell::Shell;
 
-use crate::action::{Action, Options};
-use crate::command::Keymap;
-use crate::system::notify;
+use crate::action::{Action, Kind, Options};
+use crate::command::{Command, Keymap, global_texts};
+use crate::system::{hotkeys, notify};
 use crate::theme;
 use crate::views::editor::EditorViewState;
 use crate::views::export::ExportView;
-use crate::views::main_window::{self, Targets};
 use crate::views::notifications::Toasts;
 use crate::views::overlay::{self, OverlayViewState};
 use crate::views::settings::{RecordingInfo, SettingsView};
-use crate::views::{click_catcher, toolbar};
-use eframe::egui::{CentralPanel, Color32, Context, Frame, Panel, Ui, ViewportCommand};
+use crate::views::{action_bar, click_catcher};
+use crate::views::{main_window, model};
+use eframe::egui::{Color32, Context, Popup, Ui, ViewportCommand};
 use ferroshot_app::i18n::{Language, t, tn};
 use ferroshot_app::mode::ModeChoice;
 use ferroshot_app::recording::{RecordingSession, RecordingState};
@@ -31,6 +31,8 @@ use window::Window;
 const PENDING_TICK: Duration = Duration::from_millis(50);
 /// How often a running recording is looked at, which is also how often the elapsed time moves.
 const RECORDING_TICK: Duration = Duration::from_millis(200);
+/// How long the copy button says that it copied.
+const COPIED_SECS: f64 = 1.5;
 /// A countdown at least this long is announced, because the hidden window shows nothing.
 const ANNOUNCE_COUNTDOWN_MS: u64 = 2000;
 
@@ -46,6 +48,8 @@ struct Views {
     settings: Option<SettingsView>,
     export: Option<ExportView>,
     toasts: Toasts,
+    kind: Kind,
+    copied_until: f64,
 }
 
 pub struct App {
@@ -63,6 +67,7 @@ pub struct App {
     last_progress: Progress,
     overlay_open: bool,
     cjk_font: Option<Language>,
+    monitors: usize,
 }
 
 impl App {
@@ -75,6 +80,13 @@ impl App {
     ) -> Self {
         recording.refresh_capabilities();
         let keymap = Keymap::resolve(&flow.settings().keymap);
+        // Listing the monitors of a Wayland session takes a screenshot, and it can only ever
+        // report the one combined image anyway.
+        let monitors = if hotkeys::unsupported_session() {
+            1
+        } else {
+            flow.monitor_count()
+        };
         let mut app = Self {
             flow,
             recording,
@@ -88,6 +100,8 @@ impl App {
                 settings: None,
                 export: None,
                 toasts: Toasts::default(),
+                kind: Kind::default(),
+                copied_until: 0.0,
             },
             settings_path: config.settings_path,
             system_theme: None,
@@ -95,6 +109,7 @@ impl App {
             last_progress: Progress::Idle,
             overlay_open: false,
             cjk_font: None,
+            monitors,
         };
         app.apply_language(ctx);
         app.apply_theme(ctx);
@@ -172,35 +187,32 @@ impl App {
     }
 
     fn draw_main(&mut self, ui: &mut Ui) -> Vec<Action> {
+        let now = ui.input(|input| input.time);
         let settings = self.flow.settings();
-        let bar = toolbar::Model {
+        let hotkeys = if self.shell.has_global_hotkeys() {
+            global_texts(&settings.keymap)
+        } else {
+            Default::default()
+        };
+        let countdown = match self.flow.progress() {
+            Progress::CountingDown { remaining_ms } => Some(remaining_ms.div_ceil(1000)),
+            _ => None,
+        };
+        let model = model::Model {
+            kind: self.views.kind,
             mode: ModeChoice::of(&self.flow.mode()),
+            monitors: self.monitors,
             options: Options::of(settings),
-            record: self.record_model(),
-        };
-        let targets = Targets {
-            capture: self.flow.editor().is_some(),
+            recording: self.recording_model(),
+            countdown,
+            capture: self.flow.editor().map(|editor| editor.base().dimensions()),
             saved_file: self.flow.saved_path().is_some(),
+            copied: now < self.views.copied_until,
+            keymap: &self.keymap,
+            hotkeys,
         };
-        let fill = ui.visuals().panel_fill;
-        let mut actions = Vec::new();
-        Panel::top("capture")
-            .frame(Frame::NONE.fill(fill))
-            .show(ui, |ui| {
-                actions.extend(toolbar::show(ui, &bar));
-            });
-        Panel::bottom("actions")
-            .frame(Frame::NONE.fill(fill))
-            .show(ui, |ui| {
-                actions.extend(main_window::buttons(ui, targets));
-            });
-        CentralPanel::default()
-            .frame(Frame::NONE.fill(fill))
-            .show(ui, |ui| {
-                let editor = self.flow.editor_mut();
-                actions.extend(main_window::central(ui, editor, &mut self.views.editor));
-            });
-        actions
+        let editor = self.flow.editor_mut();
+        main_window::show(ui, &model, editor, &mut self.views.editor)
     }
 
     fn draw_children(&mut self, ctx: &Context) -> Vec<Action> {
@@ -239,7 +251,11 @@ impl App {
     }
 
     fn draw_toasts(&mut self, ctx: &Context) {
-        let Some(folder) = self.views.toasts.show(ctx) else {
+        let lift = match self.flow.editor() {
+            Some(_) => action_bar::HEIGHT,
+            None => 0.0,
+        };
+        let Some(folder) = self.views.toasts.show(ctx, lift) else {
             return;
         };
         let notice = self.flow.open_dir(&folder);
@@ -278,9 +294,13 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        // Escape closes an open popup; it must not discard the capture as well.
+        let popup_open = Popup::is_any_open(&ctx);
         let mut actions = self.draw_main(ui);
         actions.extend(self.draw_children(&ctx));
-        actions.extend(self.keymap.pressed(&ctx).map(|command| command.action()));
+        let pressed = self.keymap.pressed(&ctx);
+        let pressed = pressed.filter(|command| !(popup_open && *command == Command::Cancel));
+        actions.extend(pressed.map(Command::action));
         self.draw_toasts(&ctx);
         for action in actions {
             self.execute(&ctx, action);

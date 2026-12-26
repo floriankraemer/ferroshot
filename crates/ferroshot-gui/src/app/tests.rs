@@ -293,6 +293,40 @@ fn ctrl_insert_copies_the_screenshot() {
 }
 
 #[test]
+fn copying_lets_the_button_say_so_for_a_moment() {
+    let mut rig = rig(AfterCapture::OpenEditor, false);
+    rig.act(Action::TakeScreenshot);
+    rig.run_until_idle();
+    rig.act(Action::CopyToClipboard);
+    assert!(rig.app.views.copied_until > rig.ctx.input(|input| input.time));
+}
+
+#[test]
+fn escape_that_closes_a_popup_keeps_the_capture() {
+    let mut rig = rig(AfterCapture::OpenEditor, false);
+    rig.act(Action::TakeScreenshot);
+    rig.run_until_idle();
+    egui::Popup::open_id(&rig.ctx, egui::Id::unique("some popup"));
+    let escape = egui::Event::Key {
+        key: egui::Key::Escape,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let input = egui::RawInput {
+        events: vec![escape],
+        ..Default::default()
+    };
+    let Rig {
+        ctx, app, frame, ..
+    } = &mut rig;
+    let mut output = ctx.run_ui(input, |ui| eframe::App::ui(app, ui, frame));
+    output.textures_delta.clear();
+    assert!(rig.app.flow.editor().is_some());
+}
+
+#[test]
 fn undo_and_tool_actions_reach_the_editor() {
     let mut rig = rig(AfterCapture::OpenEditor, false);
     rig.act(Action::TakeScreenshot);

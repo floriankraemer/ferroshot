@@ -1,80 +1,328 @@
 use super::*;
+use crate::action::{ExportAction, Kind, Options};
+use crate::command::Keymap;
+use crate::views::editor::EditorViewState;
+use crate::views::model::Recording;
+use crate::{fonts, theme};
+use egui::accesskit::Toggled;
 use egui_kittest::Harness;
-use egui_kittest::kittest::{NodeT, Queryable};
+use egui_kittest::kittest::{By, NodeT, Queryable};
+use ferroshot_app::i18n::{self, Language, t};
+use ferroshot_app::mode::ModeChoice;
+use ferroshot_app::recording::RecordingState;
+use image::RgbaImage;
+use std::time::Duration;
 
-fn harness(targets: Targets) -> Harness<'static, Vec<Action>> {
-    Harness::new_ui_state(
-        move |ui, raised: &mut Vec<Action>| raised.extend(buttons(ui, targets)),
-        Vec::new(),
-    )
+pub struct Window {
+    pub model: Model<'static>,
+    pub editor: Option<Editor>,
+    pub view: EditorViewState,
+    pub raised: Vec<Action>,
 }
 
-const NOTHING: Targets = Targets {
-    capture: false,
-    saved_file: false,
-};
+pub fn model() -> Model<'static> {
+    let keymap = Box::leak(Box::new(Keymap::resolve(&Default::default())));
+    Model {
+        kind: Kind::Screenshot,
+        mode: ModeChoice::Region,
+        monitors: 2,
+        options: Options::of(&Default::default()),
+        recording: Recording {
+            state: RecordingState::Idle,
+            window_targets: true,
+            elapsed: Duration::from_secs(65),
+            remaining: Duration::from_millis(2500),
+            keys_visible: Some(true),
+            export_progress: 0.4,
+            exportable: true,
+        },
+        countdown: None,
+        capture: None,
+        saved_file: false,
+        copied: false,
+        keymap,
+        hotkeys: crate::command::global_texts(&Default::default()),
+    }
+}
+
+pub fn harness(model: Model<'static>) -> Harness<'static, Window> {
+    let editor = model
+        .capture
+        .map(|(width, height)| Editor::new(RgbaImage::new(width, height)));
+    let window = Window {
+        model,
+        editor,
+        view: EditorViewState::new(),
+        raised: Vec::new(),
+    };
+    let mut harness = Harness::builder()
+        .with_size(egui::vec2(960.0, 640.0))
+        .build_ui_state(
+            |ui, w: &mut Window| {
+                let editor = w.editor.as_mut();
+                w.raised.extend(show(ui, &w.model, editor, &mut w.view));
+            },
+            window,
+        );
+    theme::apply(&harness.ctx, &theme::find(theme::DEFAULT_THEME));
+    harness.run();
+    harness
+}
+
+fn captured() -> Model<'static> {
+    Model {
+        capture: Some((320, 200)),
+        ..model()
+    }
+}
+
+fn click(harness: &mut Harness<'static, Window>, label: &str) {
+    harness.get_by_label(label).click();
+    harness.run();
+}
 
 #[test]
-fn without_a_capture_only_new_and_settings_work() {
-    let harness = harness(NOTHING);
-    for (_, key, enabled, _) in entries(NOTHING) {
-        let node = harness.get_by_label(t(key));
-        assert_eq!(!node.accesskit_node().is_disabled(), enabled, "{key}");
+fn a_card_click_captures_at_once_in_that_mode() {
+    for mode in ModeChoice::ALL {
+        let mut harness = harness(model());
+        click(&mut harness, t(mode.name_key(2)));
+        let expected = vec![Action::SetMode(mode), Action::TakeScreenshot];
+        assert_eq!(harness.state().raised, expected);
     }
+}
+
+#[test]
+fn a_recording_card_records_that_mode() {
+    for mode in ModeChoice::ALL {
+        let mut harness = harness(Model {
+            kind: Kind::Recording,
+            ..model()
+        });
+        click(&mut harness, t(mode.name_key(2)));
+        let record = Action::Record(crate::action::RecordAction::Toggle);
+        let expected = vec![Action::SetMode(mode), record];
+        assert_eq!(harness.state().raised, expected);
+    }
+}
+
+#[test]
+fn a_window_that_cannot_be_recorded_has_a_dead_card() {
+    let mut without = Model {
+        kind: Kind::Recording,
+        ..model()
+    };
+    without.recording.window_targets = false;
+    let harness = harness(without);
+    let card = harness.get_by_label(t("mode.active_window"));
+    assert!(card.accesskit_node().is_disabled());
+}
+
+#[test]
+fn one_monitor_offers_no_current_monitor() {
+    let one = Model {
+        monitors: 1,
+        ..model()
+    };
+    let launcher = harness(one);
+    assert!(launcher.query_by_label(t("mode.current_monitor")).is_none());
+    assert!(launcher.query_by_label(t("mode.all_monitors")).is_none());
+    launcher.get_by_label(t("mode.full_screen"));
+
+    let stored = Model {
+        monitors: 1,
+        mode: ModeChoice::CurrentMonitor,
+        ..captured()
+    };
+    let editor = harness(stored);
+    assert!(editor.query_by_label(t("mode.current_monitor")).is_none());
+    let full = editor.get_by_label(t("mode.full_screen"));
+    assert_eq!(full.accesskit_node().toggled(), Some(Toggled::True));
+    assert!(editor.state().raised.is_empty());
+}
+
+#[test]
+fn several_monitors_offer_all_and_the_current_one() {
+    let harness = harness(model());
+    harness.get_by_label(t("mode.all_monitors"));
+    harness.get_by_label(t("mode.current_monitor"));
+}
+
+#[test]
+fn picking_a_segment_of_an_open_capture_only_selects() {
+    let launcher = harness(model());
+    assert!(launcher.query_by_label(t("capture.take_new")).is_none());
+    let mut harness = harness(captured());
+    click(&mut harness, t("mode.active_window"));
+    let expected = vec![Action::SetMode(ModeChoice::ActiveWindow)];
+    assert_eq!(harness.state().raised, expected);
+}
+
+#[test]
+fn the_kind_switch_asks_for_recording() {
+    let mut harness = harness(model());
+    click(&mut harness, t("record.title"));
+    assert_eq!(
+        harness.state().raised,
+        vec![Action::SetKind(Kind::Recording)]
+    );
+}
+
+#[test]
+fn the_copy_button_says_that_it_copied() {
+    let mut before = harness(captured());
+    click(&mut before, t("ui.copy"));
+    assert_eq!(before.state().raised, vec![Action::CopyToClipboard]);
+    let after = harness(Model {
+        copied: true,
+        ..captured()
+    });
+    after.get_by_label(t("ui.copied"));
+    assert!(after.query_by_label(t("ui.copy")).is_none());
 }
 
 #[test]
 fn file_actions_wait_for_a_saved_file() {
-    let captured = Targets {
-        capture: true,
-        saved_file: false,
-    };
-    let harness = harness(captured);
-    assert!(
-        !harness
-            .get_by_label(t("cmd.save"))
-            .accesskit_node()
-            .is_disabled()
-    );
-    assert!(
-        harness
-            .get_by_label(t("cmd.copy_path"))
-            .accesskit_node()
-            .is_disabled()
-    );
+    let mut harness = harness(captured());
+    click(&mut harness, t("ui.save_more"));
+    for key in ["cmd.copy_path", "cmd.open_folder", "cmd.open_with"] {
+        assert!(harness.get_by_label(t(key)).accesskit_node().is_disabled());
+    }
+    harness.get_by_label(t("ui.after_saving"));
+    click(&mut harness, t("cmd.save_as"));
+    assert_eq!(harness.state().raised, vec![Action::SaveAs]);
 }
 
 #[test]
-fn a_click_raises_the_matching_action() {
-    let ready = Targets {
-        capture: true,
+fn a_saved_file_can_be_opened_with_another_program() {
+    let mut harness = harness(Model {
         saved_file: true,
-    };
-    let mut harness = harness(ready);
-    harness.get_by_label(t("cmd.open_with")).click();
-    harness.run();
-    assert_eq!(harness.state(), &vec![Action::OpenWith]);
+        ..captured()
+    });
+    click(&mut harness, t("ui.save_more"));
+    click(&mut harness, t("cmd.open_with"));
+    assert_eq!(harness.state().raised, vec![Action::OpenWith]);
 }
 
 #[test]
-fn every_button_is_an_icon_with_a_translated_label() {
-    for (_, key, _, _) in entries(NOTHING) {
-        assert_ne!(t(key), key);
+fn the_more_menu_reaches_projects_and_quit() {
+    let entries = [
+        ("record.open_project", Action::Export(ExportAction::Browse)),
+        ("record.open_export", Action::Export(ExportAction::Open)),
+        ("cmd.quit", Action::Quit),
+    ];
+    for (key, action) in entries {
+        let mut harness = harness(captured());
+        click(&mut harness, t("ui.more"));
+        click(&mut harness, t(key));
+        assert_eq!(harness.state().raised, vec![action]);
     }
 }
 
 #[test]
-fn a_narrow_window_moves_whole_buttons_to_the_next_line() {
-    let mut harness = harness(NOTHING);
-    harness.set_size(egui::vec2(300.0, 600.0));
+fn the_options_popover_changes_the_capture_options() {
+    let mut harness = harness(model());
+    click(&mut harness, t("ui.options"));
+    let switch = By::new()
+        .role(egui::Role::Switch)
+        .label(t("settings.include_pointer"));
+    harness.get(switch).click();
     harness.run();
-    let height = |key| harness.get_by_label(t(key)).rect().height();
-    let single_line = height("cmd.save");
-    for (_, key, _, _) in entries(NOTHING) {
-        assert_eq!(height(key), single_line, "{key}");
-        assert!(
-            harness.get_by_label(t(key)).rect().right() <= 300.0,
-            "{key}"
-        );
+    let expected = Options {
+        pointer: true,
+        ..model().options
+    };
+    assert_eq!(harness.state().raised, vec![Action::SetOptions(expected)]);
+}
+
+#[test]
+fn the_delay_popover_offers_the_capture_on_click() {
+    let mut harness = harness(model());
+    let name = format!("{}: {}", t("settings.delay"), t("ui.no_delay"));
+    click(&mut harness, &name);
+    let switch = By::new()
+        .role(egui::Role::Switch)
+        .label(t("capture.on_click"));
+    harness.get(switch).click();
+    harness.run();
+    let expected = Options {
+        on_click: true,
+        ..model().options
+    };
+    assert_eq!(harness.state().raised, vec![Action::SetOptions(expected)]);
+}
+
+/// Every state of the window, to look for text that runs out of it.
+pub fn scenes() -> Vec<(&'static str, Model<'static>)> {
+    let recording = |state| {
+        let mut model = model();
+        model.recording.state = state;
+        model
+    };
+    let kind = Kind::Recording;
+    vec![
+        ("launcher", model()),
+        ("launcher-record", Model { kind, ..model() }),
+        (
+            "editor",
+            Model {
+                saved_file: true,
+                ..captured()
+            },
+        ),
+        ("editor-record", Model { kind, ..captured() }),
+        (
+            "countdown",
+            Model {
+                countdown: Some(3),
+                ..model()
+            },
+        ),
+        ("rec-countdown", recording(RecordingState::CountingDown)),
+        ("starting", recording(RecordingState::Starting)),
+        ("recording", recording(RecordingState::Recording)),
+        ("paused", recording(RecordingState::Paused)),
+        ("saving", recording(RecordingState::Saving)),
+        ("exporting", recording(RecordingState::Exporting)),
+    ]
+}
+
+fn assert_nothing_is_clipped(language: Language, scene: &str, model: Model<'static>) {
+    i18n::set_language(Language::En);
+    let mut harness = harness(model);
+    harness.set_size(egui::vec2(720.0, 480.0));
+    // A machine without CJK fonts draws boxes of about the same width.
+    let policy = egui::MissingGlyphPolicy::Tofu;
+    harness.ctx.set_missing_glyph_policy(policy);
+    fonts::apply(&harness.ctx, language.cjk());
+    i18n::set_language(language);
+    harness.run();
+    let editor_scene = scene.starts_with("editor");
+    for node in harness.query_all(By::new().predicate(|n| n.bounding_box().is_some())) {
+        let (rect, name) = (node.rect(), node.accesskit_node().label());
+        // The editor's own rail and properties strip have their own tests.
+        let in_bars = !editor_scene || rect.top() < 56.0 || rect.bottom() > 424.0;
+        let inside = rect.left() >= -0.5 && rect.right() <= 720.5;
+        assert!(inside || !in_bars, "{language:?} {scene} {name:?} {rect:?}");
+    }
+}
+
+/// The language is global, so this one runs in a process of its own.
+#[test]
+fn nothing_is_clipped_at_720_in_any_language() {
+    const CHILD: &str = "FERROSHOT_ALL_LANGUAGES";
+    if std::env::var_os(CHILD).is_none() {
+        let name = "views::main_window::tests::nothing_is_clipped_at_720_in_any_language";
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([name, "--exact", "--nocapture"])
+            .env(CHILD, "1")
+            .status()
+            .unwrap();
+        assert!(status.success());
+        return;
+    }
+    for language in Language::ALL.into_iter().skip(1) {
+        for (scene, model) in scenes() {
+            assert_nothing_is_clipped(language, scene, model);
+        }
     }
 }
