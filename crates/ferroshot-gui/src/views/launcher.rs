@@ -73,10 +73,34 @@ fn keys(ui: &Ui, model: &Model<'_>, mode: ModeChoice) -> Vec<String> {
 }
 
 fn centred(ui: &Ui, text: &str, size: f32, color: Color32, width: f32) -> Arc<Galley> {
-    let font = FontId::proportional(size);
-    let mut job = LayoutJob::simple(text.to_owned(), font, color, width);
-    job.halign = Align::Center;
-    ui.painter().layout_job(job)
+    let wrapped = |width: f32| {
+        let font = FontId::proportional(size);
+        let mut job = LayoutJob::simple(text.to_owned(), font, color, width);
+        job.halign = Align::Center;
+        ui.painter().layout_job(job)
+    };
+    let full = wrapped(width);
+    // Text without spaces, such as Japanese, breaks anywhere and would leave one character alone.
+    if full.rows.len() < 2 || text.contains(' ') {
+        return full;
+    }
+    wrapped(narrowest(width, |w| {
+        wrapped(w).rows.len() <= full.rows.len()
+    }))
+}
+
+/// The smallest width up to `width` that still `fits`, to the point.
+fn narrowest(width: f32, fits: impl Fn(f32) -> bool) -> f32 {
+    let (mut low, mut high) = (0.0, width);
+    while high - low > 1.0 {
+        let middle = (low + high) / 2.0;
+        if fits(middle) {
+            high = middle;
+        } else {
+            low = middle;
+        }
+    }
+    high
 }
 
 pub fn show(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
