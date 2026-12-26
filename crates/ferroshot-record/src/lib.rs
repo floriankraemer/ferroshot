@@ -1,6 +1,7 @@
 //! Screen recording: the backend contract and the pure code the backends share. No UI.
 
 pub mod audio;
+pub mod desktop;
 pub mod effects;
 pub mod error;
 pub mod input;

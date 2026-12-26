@@ -3,7 +3,7 @@
 use super::sprite::Sprite;
 use crate::{Point, PointerImage};
 use std::sync::Arc;
-use tiny_skia::{ColorU8, Pixmap};
+use tiny_skia::{ColorU8, FilterQuality, Pixmap, PixmapPaint, Transform};
 
 const CACHE: usize = 16;
 
@@ -47,6 +47,40 @@ impl PointerFx {
     }
 }
 
+/// The pointer for a video that is `zoom` times as large as the screen.
+pub fn scaled(image: Arc<PointerImage>, zoom: f32) -> Arc<PointerImage> {
+    if zoom == 1.0 {
+        return image;
+    }
+    resized(&image, zoom).map_or(image, Arc::new)
+}
+
+fn resized(image: &PointerImage, zoom: f32) -> Option<PointerImage> {
+    let scale = |side: u32| ((side as f32 * zoom).round() as u32).max(1);
+    let mut target = Pixmap::new(scale(image.width), scale(image.height))?;
+    let paint = PixmapPaint {
+        quality: FilterQuality::Bilinear,
+        ..PixmapPaint::default()
+    };
+    let transform = Transform::from_scale(zoom, zoom);
+    let source = premultiplied(image)?;
+    target.draw_pixmap(0, 0, source.as_ref(), &paint, transform, None);
+    let straight = target.pixels().iter().flat_map(|pixel| {
+        let color = pixel.demultiply();
+        [color.red(), color.green(), color.blue(), color.alpha()]
+    });
+    let place = |at: i32| (at as f32 * zoom).round() as i32;
+    Some(PointerImage {
+        width: target.width(),
+        height: target.height(),
+        hotspot: Point {
+            x: place(image.hotspot.x),
+            y: place(image.hotspot.y),
+        },
+        rgba: straight.collect(),
+    })
+}
+
 fn premultiplied(image: &PointerImage) -> Option<Pixmap> {
     let mut pixmap = Pixmap::new(image.width, image.height)?;
     if image.rgba.len() != pixmap.data().len() {
@@ -57,4 +91,24 @@ fn premultiplied(image: &PointerImage) -> Option<Pixmap> {
         *target = ColorU8::from_rgba(r, g, b, a).premultiply();
     }
     Some(pixmap)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_scaled_pointer_keeps_its_colour_and_hotspot() {
+        let image = PointerImage {
+            width: 20,
+            height: 10,
+            hotspot: Point { x: 10, y: 4 },
+            rgba: [200, 100, 50, 255].repeat(200),
+        };
+        let half = scaled(Arc::new(image), 0.5);
+        assert_eq!((half.width, half.height), (10, 5));
+        assert_eq!(half.hotspot, Point { x: 5, y: 2 });
+        let center = (2 * 10 + 5) * 4;
+        assert_eq!(half.rgba[center..][..4], [200, 100, 50, 255]);
+    }
 }
