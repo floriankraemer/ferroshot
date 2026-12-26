@@ -273,6 +273,7 @@ missing_plugin = "The package {name} is missing. Install it and start Ferroshot 
 no_encoder = "No H.264 encoder works on this system."
 region_too_small = "The region is too small. It needs at least {size} × {size} pixels."
 region_spans = "The region reaches over more than one monitor. Pick a region on a single monitor."
+several_monitors = "This system cannot record several monitors in one video. Choose \"Current monitor\" instead."
 region_off_screen = "The region is not on the screen you picked. Pick the screen that shows it."
 no_window = "There is no window to record."
 screen_changed = "The size of the recorded screen changed."

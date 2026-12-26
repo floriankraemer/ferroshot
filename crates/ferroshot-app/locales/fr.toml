@@ -270,6 +270,7 @@ missing_plugin = "Le paquet {name} est absent. Installez-le, puis relancez Ferro
 no_encoder = "Aucun encodeur H.264 ne fonctionne sur ce système."
 region_too_small = "La région est trop petite. Il faut au moins {size} × {size} pixels."
 region_spans = "La région s’étend sur plusieurs écrans. Choisissez une région sur un seul écran."
+several_monitors = "Ce système ne peut pas enregistrer plusieurs écrans dans une seule vidéo. Choisissez plutôt « Écran actuel »."
 region_off_screen = "La région n’est pas sur l’écran choisi. Choisissez l’écran qui l’affiche."
 no_window = "Il n’y a pas de fenêtre à enregistrer."
 screen_changed = "La taille de l’écran enregistré a changé."

@@ -449,6 +449,7 @@ mod tests {
                 width: width - area.left - area.right,
                 height: height - area.top - area.bottom,
                 scale,
+                zoom: 1.0,
                 origin: crate::Point::default(),
             };
             sizing.apply(area, geometry).unwrap();

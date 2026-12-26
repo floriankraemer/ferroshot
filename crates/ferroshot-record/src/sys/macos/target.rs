@@ -37,9 +37,10 @@ pub struct Source {
 pub fn resolve(target: Target) -> Result<Source> {
     let content = shareable_content()?;
     match target {
+        Target::AllMonitors if active_displays().len() > 1 => Err(RecordError::SeveralMonitors),
+        Target::AllMonitors | Target::CurrentMonitor => monitor(&content, current_display()),
         Target::Monitor(id) => monitor(&content, id),
         Target::Region(rect) => region(&content, rect),
-        Target::CurrentMonitor => monitor(&content, current_display()),
         Target::ActiveWindow => window(&content, frontmost_window(None)),
         Target::WindowUnderCursor => {
             let under_pointer = pointer().and_then(|at| frontmost_window(Some(at)));

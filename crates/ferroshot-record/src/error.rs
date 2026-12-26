@@ -24,6 +24,8 @@ pub enum RecordError {
     /// Smallest width and height of a region in pixels.
     RegionTooSmall(u32),
     RegionSpansMonitors,
+    /// This recorder shows one monitor at a time only.
+    SeveralMonitors,
     /// The region is not on the screen that was picked in the dialog of the desktop.
     RegionOffScreen,
     NoWindow,
@@ -47,6 +49,7 @@ impl fmt::Display for RecordError {
             Self::NoEncoder => write!(f, "no H.264 encoder"),
             Self::RegionTooSmall(side) => write!(f, "a region smaller than {side} pixels"),
             Self::RegionSpansMonitors => write!(f, "a region on more than one monitor"),
+            Self::SeveralMonitors => write!(f, "recording more than one monitor at once"),
             Self::RegionOffScreen => write!(f, "the region is outside the recorded screen"),
             Self::NoWindow => write!(f, "there is no window to record"),
             Self::ScreenChanged => write!(f, "the size of the recorded screen changed"),

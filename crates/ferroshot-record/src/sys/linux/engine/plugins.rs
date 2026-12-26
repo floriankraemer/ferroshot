@@ -21,7 +21,7 @@ pub fn exists(element: &str) -> bool {
 /// The distribution package that ships `element`.
 fn package(element: &str) -> &'static str {
     match element {
-        "videoconvert" | "videorate" | "audioconvert" | "audioresample" => {
+        "videoconvert" | "videorate" | "videoscale" | "audioconvert" | "audioresample" => {
             "gstreamer1.0-plugins-base"
         }
         "mp4mux" | "qtdemux" | "aacparse" | "videocrop" => "gstreamer1.0-plugins-good",

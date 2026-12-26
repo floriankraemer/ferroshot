@@ -30,6 +30,7 @@ pub(super) struct Source {
 
 pub(super) fn resolve(target: Target) -> Result<Source> {
     match target {
+        Target::AllMonitors => Err(RecordError::SeveralMonitors),
         Target::Monitor(id) => {
             let (monitor, area) = monitors()?
                 .into_iter()

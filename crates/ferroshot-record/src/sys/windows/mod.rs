@@ -42,6 +42,7 @@ impl RecorderBackend for Platform {
         Capabilities {
             hardware_encoder: hardware.unwrap_or(false),
             window_target: true,
+            all_monitors: false,
             input_events: InputAccess::Available,
         }
     }

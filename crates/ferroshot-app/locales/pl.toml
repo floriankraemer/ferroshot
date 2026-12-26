@@ -284,6 +284,7 @@ missing_plugin = "Brakuje pakietu {name}. Zainstaluj go i uruchom Ferroshot pono
 no_encoder = "W tym systemie nie działa żaden koder H.264."
 region_too_small = "Obszar jest za mały. Potrzeba co najmniej {size} × {size} pikseli."
 region_spans = "Obszar obejmuje więcej niż jeden monitor. Wybierz obszar na jednym monitorze."
+several_monitors = "Ten system nie może nagrywać kilku monitorów w jednym filmie. Wybierz zamiast tego „Bieżący monitor”."
 region_off_screen = "Obszar nie leży na wybranym ekranie. Wybierz ekran, na którym jest widoczny."
 no_window = "Nie ma okna do nagrania."
 screen_changed = "Rozmiar nagrywanego ekranu się zmienił."
