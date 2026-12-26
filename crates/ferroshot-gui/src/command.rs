@@ -418,7 +418,7 @@ impl Keymap {
     /// The command whose shortcut was pressed this frame; the key press is consumed.
     /// Nothing is pressed while a text field has the keyboard.
     pub fn pressed(&self, ctx: &Context) -> Option<Command> {
-        if ctx.egui_wants_keyboard_input() {
+        if ctx.text_edit_focused() {
             return None;
         }
         ctx.input_mut(|input| {
