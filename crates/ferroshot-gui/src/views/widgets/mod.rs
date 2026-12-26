@@ -8,6 +8,7 @@ mod kbd;
 mod menu;
 mod segmented;
 mod setting_row;
+mod slider;
 mod swatch;
 mod toggle;
 
@@ -19,6 +20,7 @@ pub use kbd::kbd;
 pub use menu::{MenuItem, menu, popover};
 pub use segmented::{Segment, segmented};
 pub use setting_row::setting_row;
+pub use slider::slider;
 pub use swatch::swatch;
 pub use toggle::toggle;
 

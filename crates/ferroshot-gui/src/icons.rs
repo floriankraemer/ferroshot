@@ -4,16 +4,14 @@
 
 use egui::load::SizedTexture;
 use egui::{
-    Button, Color32, ColorImage, Context, Id, Image, Response, Role, Sense, StrokeKind,
-    TextureHandle, TextureOptions, Ui, WidgetInfo, vec2,
+    Button, Color32, ColorImage, Context, Id, Image, Response, TextureHandle, TextureOptions, Ui,
+    vec2,
 };
 use ferroshot_app::editor::Tool;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 const ICON_PT: f32 = 16.0;
-const TOOL_ICON_PT: f32 = 20.0;
-const TOOL_BUTTON_PT: f32 = 32.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Icon {
@@ -245,27 +243,6 @@ pub fn button(ui: &mut Ui, icon: Icon, label: &str) -> Response {
 pub fn button_widget(ui: &Ui, icon: Icon, label: &str) -> Button<'static> {
     let image = tinted(ui, icon, ICON_PT);
     Button::image_and_text(image, label.to_owned())
-}
-
-/// A square toggle button with only the icon. `label` names it for screen readers and the tooltip.
-pub fn tool_button(ui: &mut Ui, icon: Icon, selected: bool, label: &str) -> Response {
-    let size = vec2(TOOL_BUTTON_PT, TOOL_BUTTON_PT);
-    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-    let enabled = ui.is_enabled();
-    response.widget_info(|| WidgetInfo::selected(Role::Button, enabled, selected, label));
-    let visuals = ui.style().interact_selectable(&response, selected);
-    let frame = (
-        visuals.corner_radius,
-        visuals.weak_bg_fill,
-        visuals.bg_stroke,
-    );
-    ui.painter()
-        .rect(rect, frame.0, frame.1, frame.2, StrokeKind::Inside);
-    let area = egui::Rect::from_center_size(rect.center(), vec2(TOOL_ICON_PT, TOOL_ICON_PT));
-    image(ui.ctx(), icon, TOOL_ICON_PT)
-        .tint(visuals.fg_stroke.color)
-        .paint_at(ui, area);
-    response.on_hover_text(label)
 }
 
 fn tinted(ui: &Ui, icon: Icon, size_pt: f32) -> Image<'static> {

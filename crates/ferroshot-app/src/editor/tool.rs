@@ -62,7 +62,7 @@ pub struct Style {
 impl Default for Style {
     fn default() -> Self {
         Self {
-            color: [230, 30, 30, 255],
+            color: [229, 72, 77, 255],
             width: 4.0,
             fill: None,
             text_size: 24.0,

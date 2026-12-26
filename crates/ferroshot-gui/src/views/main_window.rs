@@ -27,7 +27,8 @@ pub fn show(
         Panel::bottom("actions")
             .frame(bar_frame(colors.panel))
             .show(ui, |ui| {
-                action_bar::show(ui, model, size, |_| {}, &mut actions)
+                let zoom = |ui: &mut Ui| editor::zoom::show(ui, state);
+                action_bar::show(ui, model, size, zoom, &mut actions)
             });
     }
     let fill = if editor.is_some() {
@@ -38,7 +39,7 @@ pub fn show(
     CentralPanel::default()
         .frame(Frame::NONE.fill(fill))
         .show(ui, |ui| match editor {
-            Some(editor) => actions.extend(editor::show(ui, editor, state)),
+            Some(editor) => actions.extend(editor::show(ui, editor, state, model.keymap)),
             None => launcher::show(ui, model, &mut actions),
         });
     actions

@@ -1,18 +1,22 @@
-//! The annotation editor view: tool bar, zoomable canvas, live preview of the tool gestures.
+//! The annotation editor view: tool rail, properties strip and zoomable canvas with the live preview
+//! of the tool gestures.
 //! All state that matters lives in `ferroshot_app::editor::Editor`; this module maps pointer, keyboard
 //! and wheel input onto it and draws the result.
 
 mod canvas;
 mod crop;
 mod paint;
+mod properties;
+mod rail;
+mod style_controls;
 mod text_entry;
 mod textures;
-mod toolbar;
 mod viewport;
+pub mod zoom;
 
-use super::CONTENT_PADDING;
 use crate::action::Action;
-use egui::{Frame, Margin, Pos2, Rect, Ui, Vec2};
+use crate::command::Keymap;
+use egui::{CentralPanel, Frame, Pos2, Rect, Ui, Vec2};
 use ferroshot_app::editor::Editor;
 use ferroshot_app::region::RegionSelector;
 use text_entry::TextEntry;
@@ -78,15 +82,20 @@ impl Default for EditorViewState {
 }
 
 /// Draws the editor into `ui` and returns what the user asked the app to do.
-pub fn show(ui: &mut Ui, editor: &mut Editor, state: &mut EditorViewState) -> Vec<Action> {
-    Frame::NONE
-        .inner_margin(Margin::same(CONTENT_PADDING))
-        .show(ui, |ui| {
-            let actions = toolbar::show(ui, editor, state);
-            canvas::show(ui, editor, state);
-            actions
-        })
-        .inner
+pub fn show(
+    ui: &mut Ui,
+    editor: &mut Editor,
+    state: &mut EditorViewState,
+    keymap: &Keymap,
+) -> Vec<Action> {
+    let mut actions = Vec::new();
+    rail::show(ui, editor, keymap);
+    properties::show(ui, editor, keymap, &mut actions);
+    let colors = crate::theme::colors(ui.ctx());
+    CentralPanel::default()
+        .frame(Frame::NONE.fill(colors.bg))
+        .show(ui, |ui| canvas::show(ui, editor, state));
+    actions
 }
 
 #[cfg(test)]

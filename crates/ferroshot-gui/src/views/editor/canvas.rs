@@ -5,7 +5,8 @@ use super::crop;
 use super::paint;
 use super::text_entry::{Outcome, TextEntry};
 use super::viewport::Projection;
-use crate::views::selection;
+use crate::theme;
+use crate::views::{CONTENT_PADDING, selection};
 use egui::{
     CursorIcon, Key, PointerButton, Pos2, Response, Sense, Stroke, StrokeKind, Ui, Vec2, vec2,
 };
@@ -15,14 +16,15 @@ use ferroshot_core::annotate::Point2;
 pub fn show(ui: &mut Ui, editor: &mut Editor, state: &mut EditorViewState) {
     let (rect, response) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
     let image = vec2(editor.base().width() as f32, editor.base().height() as f32);
-    state.view.layout(image, rect.size());
-    navigate(ui, &response, rect, state);
-    state.view.layout(image, rect.size());
+    let area = rect.shrink(f32::from(CONTENT_PADDING));
+    state.view.layout(image, area.size());
+    navigate(ui, &response, area, state);
+    state.view.layout(image, area.size());
     let proj = state
         .view
-        .projection(rect.min)
+        .projection(area.min)
         .snapped(ui.pixels_per_point());
-    state.remember(proj, rect.size());
+    state.remember(proj, area.size());
     settle_text(ui, editor, state, &proj);
     interact(ui, &response, editor, state, &proj);
     keys(ui, editor, state);
@@ -226,8 +228,8 @@ fn paint(
     proj: &Projection,
 ) {
     let painter = ui.painter_at(rect);
-    let accent = ui.visuals().selection.stroke.color;
-    painter.rect_filled(rect, 0.0, ui.visuals().extreme_bg_color);
+    let colors = theme::colors(ui.ctx());
+    let accent = colors.accent;
     let image = state.image_area(proj, editor);
     for tile in state.textures.tiles(ui.ctx(), editor, proj.zoom) {
         tile.paint(&painter, proj.rect_to_screen(&tile.area));
@@ -235,7 +237,7 @@ fn paint(
     painter.rect_stroke(
         image,
         0.0,
-        Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color),
+        Stroke::new(1.0, colors.border),
         StrokeKind::Outside,
     );
     if let Some(shape) = editor.preview() {
