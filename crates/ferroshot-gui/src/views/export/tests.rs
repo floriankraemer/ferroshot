@@ -1,4 +1,7 @@
 use super::*;
+use egui::accesskit::Role;
+mod window;
+
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 
@@ -16,9 +19,8 @@ fn harness(progress: Option<f32>) -> Harness<'static, State> {
 fn the_project_is_kept_unless_the_user_ticks_the_box() {
     let mut harness = harness(None);
     assert!(!harness.state().0.delete_project);
-    harness
-        .get_by_label(t("record.export.delete_project"))
-        .click();
+    let name = t("record.export.delete_project");
+    harness.get_by_role_and_label(Role::Switch, name).click();
     harness.run_steps(2);
     assert!(harness.state().0.delete_project);
     harness.get_by_label(t("record.export.export")).click();
@@ -57,9 +59,8 @@ fn the_footer_shrinks_again_when_the_export_ends() {
     );
     harness.run_steps(2);
     let checkbox = |harness: &Harness<'_, (ExportView, Option<f32>)>| {
-        harness
-            .get_by_label(t("record.export.delete_project"))
-            .rect()
+        let name = t("record.export.delete_project");
+        harness.get_by_role_and_label(Role::Switch, name).rect()
     };
     let before = checkbox(&harness);
     harness.state_mut().1 = Some(0.5);

@@ -2,7 +2,6 @@
 
 use super::tab::Tab;
 use crate::action::Action;
-use crate::views::effects_preview::EffectsPreview;
 use egui::Ui;
 use ferroshot_app::i18n::t;
 use ferroshot_core::settings::Settings;
@@ -27,15 +26,15 @@ pub struct Form<'a> {
     pub actions: &'a mut Vec<Action>,
     pub global_hotkeys: bool,
     pub recording: &'a RecordingInfo,
-    pub preview: &'a mut EffectsPreview,
 }
 
 pub struct Group {
     pub tab: Tab,
-    /// Catalog key of the group box title.
+    /// Catalog key of the group title.
     pub title: &'static str,
     /// Catalog keys of the texts search looks at besides the title.
     pub terms: fn() -> Vec<&'static str>,
+    /// Draws the rows inside the group box.
     pub show: fn(&mut Ui, &mut Form),
 }
 

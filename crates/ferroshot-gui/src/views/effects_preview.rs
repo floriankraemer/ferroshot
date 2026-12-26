@@ -12,7 +12,6 @@ use ferroshot_record::{InputEvent, InputKind, Modifiers, MouseButton};
 use std::sync::Arc;
 use std::time::Duration;
 
-const HEIGHT: f32 = 190.0;
 const CYCLE: Duration = Duration::from_secs(2);
 const FRAME: Duration = Duration::from_millis(50);
 const POINTER_PT: f32 = 18.0;
@@ -73,9 +72,10 @@ fn sample_events(size: [u32; 2]) -> [InputEvent; 5] {
 }
 
 impl EffectsPreview {
-    pub fn show(&mut self, ui: &mut Ui, cursor: CursorEffects, keys: KeyOverlay) {
+    /// As wide as the ui and `height` high.
+    pub fn show(&mut self, ui: &mut Ui, cursor: CursorEffects, keys: KeyOverlay, height: f32) {
         let width = ui.available_width();
-        let (area, _) = ui.allocate_exact_size(vec2(width, HEIGHT), Sense::hover());
+        let (area, _) = ui.allocate_exact_size(vec2(width, height), Sense::hover());
         if !ui.is_rect_visible(area) {
             return;
         }
@@ -85,7 +85,7 @@ impl EffectsPreview {
         let style = Style {
             cursor,
             keys,
-            size: [(width * scale) as u32, (HEIGHT * scale) as u32],
+            size: [(width * scale) as u32, (height * scale) as u32],
             scale,
             cycle: (time.as_millis() / CYCLE.as_millis()) as u64,
         };

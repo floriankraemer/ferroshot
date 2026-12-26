@@ -1,7 +1,7 @@
 //! Every option group; pages and search both derive from [`GROUPS`].
 
 use super::group::Group;
-use super::{appearance, audio, capture, general, recording, save, shortcuts};
+use super::{appearance, audio, capture, effects, general, recording, save, shortcuts};
 
 pub const GROUPS: [&Group; 14] = [
     &general::LAUNCH,
@@ -10,12 +10,12 @@ pub const GROUPS: [&Group; 14] = [
     &save::FORMAT,
     &capture::TRIGGER,
     &capture::CONTENT,
-    &recording::PREVIEW,
     &recording::VIDEO,
-    &recording::CURSOR,
-    &recording::KEYS,
     &audio::AUDIO,
+    &effects::CURSOR,
+    &effects::KEYS,
     &shortcuts::GLOBAL,
     &shortcuts::WINDOW,
     &appearance::INTERFACE,
+    &appearance::THEME,
 ];

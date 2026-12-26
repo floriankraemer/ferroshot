@@ -1,11 +1,12 @@
 //! The audio group of the recording tab: which devices to record, how loud, and into which tracks.
 
-use super::form::{choice, grid, row};
 use super::group::{Form, Group};
+use super::rows::{Row, choice_row, info, slider_row, toggle_row};
 use super::tab::Tab;
 use crate::action::Action;
-use crate::icons::{self, Icon};
-use egui::{Slider, Ui};
+use crate::icons::Icon;
+use crate::views::widgets::{Button, ValueSlider};
+use egui::Ui;
 use ferroshot_app::i18n::{t, tr};
 use ferroshot_core::settings::recording::{AudioSettings, AudioSource, TrackLayout};
 use ferroshot_record::{AudioDevice, AudioKind};
@@ -24,9 +25,10 @@ pub const AUDIO: Group = Group {
 };
 
 fn audio(ui: &mut Ui, f: &mut Form) {
-    ui.horizontal_wrapped(|ui| {
-        ui.label(t("record.settings.devices"));
-        if icons::button(ui, Icon::Refresh, t("record.settings.refresh")).clicked() {
+    let width = ui.spacing().combo_width;
+    Row::new(t("record.settings.devices")).show(ui, width, |ui, _| {
+        let refresh = Button::new(t("record.settings.refresh")).icon(Icon::Refresh);
+        if ui.add(refresh).clicked() {
             f.actions.push(Action::RefreshDevices);
         }
     });
@@ -34,9 +36,7 @@ fn audio(ui: &mut Ui, f: &mut Form) {
     let settings = &mut f.settings.recording.audio;
     match &f.recording.devices {
         Some(devices) => device_list(ui, settings, devices),
-        None => {
-            ui.weak(t("record.settings.searching"));
-        }
+        None => info(ui, t("record.settings.searching")),
     }
     tracks(ui, settings, click_sound);
 }
@@ -58,11 +58,11 @@ fn device_list(ui: &mut Ui, settings: &mut AudioSettings, devices: &[AudioDevice
     let only_system = systems.count() == 1;
     for device in devices {
         let label = device_label(device, only_system);
-        let name = match device.kind {
-            AudioKind::Microphone => &device.name,
-            AudioKind::System => &label,
+        let (name, icon) = match device.kind {
+            AudioKind::Microphone => (&device.name, Icon::Mic),
+            AudioKind::System => (&label, Icon::Volume),
         };
-        device_row(ui, settings, &device.id, &label, name);
+        device_rows(ui, settings, &device.id, Row::new(&label).icon(icon), name);
     }
     let missing: Vec<String> = settings
         .devices
@@ -72,34 +72,32 @@ fn device_list(ui: &mut Ui, settings: &mut AudioSettings, devices: &[AudioDevice
         .collect();
     for id in &missing {
         let label = tr("record.settings.missing_device", &[("name", id)]);
-        device_row(ui, settings, id, &label, id);
+        device_rows(ui, settings, id, Row::new(&label), id);
     }
     if devices.is_empty() {
-        ui.weak(t("record.settings.no_devices"));
+        info(ui, t("record.settings.no_devices"));
     }
 }
 
-/// A checkbox that selects the device and, while selected, its volume.
-fn device_row(ui: &mut Ui, settings: &mut AudioSettings, id: &str, label: &str, name: &str) {
+/// The switch that selects the device and, while selected, its volume.
+fn device_rows(ui: &mut Ui, settings: &mut AudioSettings, id: &str, row: Row, name: &str) {
     let position = settings.devices.iter().position(|chosen| chosen.id == id);
     let mut selected = position.is_some();
-    if ui.checkbox(&mut selected, label).changed() {
-        toggle(settings, id, selected);
+    toggle_row(ui, row, &mut selected);
+    if selected != position.is_some() {
+        select(settings, id, selected);
         return;
     }
     let Some(chosen) = position.and_then(|i| settings.devices.get_mut(i)) else {
         return;
     };
-    ui.indent(id, |ui| {
-        ui.horizontal(|ui| {
-            let text = ui.label(tr("record.settings.volume", &[("name", name)]));
-            ui.add(Slider::new(&mut chosen.volume, 0..=100).suffix(" %"))
-                .labelled_by(text.id);
-        });
-    });
+    let label = tr("record.settings.volume", &[("name", name)]);
+    let slider = ValueSlider::new(&mut chosen.volume, 0..=100, &label)
+        .format(|volume| format!("{volume} %"));
+    slider_row(ui, Row::new(&label).sub(), slider);
 }
 
-fn toggle(settings: &mut AudioSettings, id: &str, selected: bool) {
+fn select(settings: &mut AudioSettings, id: &str, selected: bool) {
     settings.devices.retain(|chosen| chosen.id != id);
     if selected {
         settings.devices.push(AudioSource {
@@ -117,18 +115,12 @@ fn tracks(ui: &mut Ui, settings: &mut AudioSettings, click_sound: bool) {
             t("record.settings.per_device").to_owned(),
         ),
     ];
-    grid(ui, "record-tracks", |ui| {
-        row(ui, t("record.settings.track_layout"), |ui| {
-            choice(ui, "record-layout", &mut settings.track_layout, &layouts)
-        });
-    });
-    ui.add_enabled_ui(click_sound, |ui| {
-        ui.checkbox(
-            &mut settings.separate_click_track,
-            t("record.settings.click_track"),
-        );
-    });
-    if !click_sound {
-        ui.weak(t("record.settings.needs_click_sound"));
-    }
+    let row = Row::new(t("record.settings.track_layout"));
+    let layout = &mut settings.track_layout;
+    choice_row(ui, row, "record-layout", layout, &layouts);
+    let needs = (!click_sound).then(|| t("record.settings.needs_click_sound"));
+    let row = Row::new(t("record.settings.click_track"))
+        .help(needs)
+        .enabled(click_sound);
+    toggle_row(ui, row, &mut settings.separate_click_track);
 }
