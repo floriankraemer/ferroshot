@@ -170,7 +170,7 @@ already_running = "Ferroshot is already running"
 [capture]
 on_click = "On click"
 quit_after = "Quit after saving or copying"
-take_new = "Take a New Screenshot"
+take_new = "Take a new screenshot"
 
 [command]
 open_project = "Open recording project"
