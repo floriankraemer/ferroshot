@@ -104,6 +104,11 @@ impl Session {
         }
     }
 
+    /// At least one, also when the system cannot list them.
+    pub fn monitor_count(&self) -> usize {
+        self.backend.monitors().map_or(1, |all| all.len().max(1))
+    }
+
     pub fn state(&self) -> State {
         self.state
     }
