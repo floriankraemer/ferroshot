@@ -96,7 +96,7 @@ Six crates with downward dependencies; see [Architecture](architecture.md).
 | `ferroshot-core` | Domain without UI: geometry, capture backends, annotation engine, encoders, naming, settings |
 | `ferroshot-record` | Screen recording: backends, effects, audio mixer, project file, MP4 writer |
 | `ferroshot-app` | Session and recording state machines, editor model, output, i18n, hotkey specs |
-| `ferroshot-gui` | egui presentation, binary `ferroshot-gui` |
+| `ferroshot-gui` | egui presentation, binary `ferroshot-gui`; its library target is the design system (theme, icons, `views/widgets`) |
 | `ferroshot-cli` | Console front end, binary `ferroshot` |
 | `icon-theme` | Embedded Material icon theme |
 

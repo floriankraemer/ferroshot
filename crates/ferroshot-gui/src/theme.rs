@@ -1,7 +1,12 @@
 //! Themes are TOML files in `themes/`, embedded at build time. A theme is a base (dark or light) plus a palette.
 
+mod colors;
+
+pub use colors::{Colors, colors, contrast, mix};
+
 use eframe::egui::{
     self, Color32, Context, CornerRadius, FontId, Stroke, TextStyle, Theme as SystemTheme, Visuals,
+    vec2,
 };
 use ferroshot_app::i18n::t;
 use serde::{Deserialize, Deserializer, de};
@@ -179,76 +184,53 @@ fn display_name(id: &str) -> String {
     }
 }
 
-/// Text color for a fill painted in the accent color (primary buttons).
-pub fn on_accent(visuals: &Visuals) -> Color32 {
-    let accent = visuals.selection.stroke.color;
-    let text = visuals.text_color();
-    ink_on(accent, visuals.extreme_bg_color, text)
-}
+/// Height of every control.
+pub const CONTROL_HEIGHT: f32 = 32.0;
+pub const CONTROL_RADIUS: u8 = 6;
+pub const BOX_RADIUS: u8 = 8;
+pub const GAP: f32 = 8.0;
+pub const TEXT_SIZE: f32 = 14.0;
+pub const SMALL_TEXT_SIZE: f32 = 12.0;
+const HEADING_SIZE: f32 = 18.0;
+const DISABLED_ALPHA: f32 = 0.45;
 
-/// Whichever of the theme's text, its background, black and white contrasts most with `fill`.
-fn ink_on(fill: Color32, bg: Color32, text: Color32) -> Color32 {
-    [bg, text, Color32::BLACK, Color32::WHITE]
-        .into_iter()
-        .max_by(|a, b| contrast(fill, *a).total_cmp(&contrast(fill, *b)))
-        .unwrap_or(text)
-}
-
-fn luminance(c: Color32) -> f64 {
-    let lin = |v: u8| {
-        let v = f64::from(v) / 255.0;
-        if v <= 0.03928 {
-            v / 12.92
-        } else {
-            ((v + 0.055) / 1.055).powf(2.4)
-        }
-    };
-    0.2126 * lin(c.r()) + 0.7152 * lin(c.g()) + 0.0722 * lin(c.b())
-}
-
-/// WCAG contrast ratio of two colors.
-fn contrast(a: Color32, b: Color32) -> f64 {
-    let (x, y) = (luminance(a), luminance(b));
-    (x.max(y) + 0.05) / (x.min(y) + 0.05)
-}
-
-/// egui's oranges are hard to read on light panels and on the lighter dark ones.
-const LIGHT_WARNING: Color32 = Color32::from_rgb(0x9A, 0x34, 0x12);
-const DARK_WARNING: Color32 = Color32::from_rgb(0xFF, 0xB4, 0x54);
-
-fn set_text_styles(style: &mut egui::Style) {
+fn set_metrics(style: &mut egui::Style) {
     let sizes = [
-        (TextStyle::Small, 11.0),
-        (TextStyle::Body, 13.5),
-        (TextStyle::Button, 13.5),
-        (TextStyle::Heading, 16.0),
+        (TextStyle::Small, SMALL_TEXT_SIZE),
+        (TextStyle::Body, TEXT_SIZE),
+        (TextStyle::Button, TEXT_SIZE),
+        (TextStyle::Heading, HEADING_SIZE),
     ];
     for (text_style, size) in sizes {
         style
             .text_styles
             .insert(text_style, FontId::proportional(size));
     }
+    style.spacing.item_spacing = vec2(GAP, GAP);
+    style.spacing.button_padding = vec2(12.0, 6.0);
+    style.spacing.interact_size.y = CONTROL_HEIGHT;
+    style.spacing.menu_margin = egui::Margin::same(4);
 }
 
-fn set_visuals(visuals: &mut Visuals, p: &Palette) {
-    visuals.panel_fill = p.panel;
-    visuals.window_fill = p.panel;
-    visuals.extreme_bg_color = p.bg;
-    visuals.faint_bg_color = p.faint;
-    visuals.override_text_color = Some(p.text);
-    visuals.weak_text_color = Some(p.dim);
-    visuals.hyperlink_color = p.accent;
-    visuals.error_fg_color = p.error;
-    visuals.selection.bg_fill = p.selection_bg;
-    visuals.selection.stroke = Stroke::new(1.0, p.accent);
-    visuals.window_stroke = Stroke::new(1.0, p.border);
-    visuals.window_corner_radius = CornerRadius::same(8);
-    visuals.menu_corner_radius = CornerRadius::same(6);
-    set_widgets(&mut visuals.widgets, p);
+fn set_visuals(visuals: &mut Visuals, c: &Colors) {
+    visuals.panel_fill = c.panel;
+    visuals.window_fill = c.panel;
+    visuals.extreme_bg_color = c.bg;
+    visuals.override_text_color = Some(c.text);
+    visuals.weak_text_color = Some(c.dim);
+    visuals.hyperlink_color = c.accent_text;
+    visuals.error_fg_color = c.error_text;
+    visuals.warn_fg_color = c.warning;
+    visuals.disabled_alpha = DISABLED_ALPHA;
+    visuals.selection.bg_fill = c.selected_bg;
+    visuals.selection.stroke = Stroke::new(1.0, c.accent);
+    visuals.window_stroke = Stroke::new(1.0, c.control);
+    visuals.window_corner_radius = CornerRadius::same(BOX_RADIUS);
+    visuals.menu_corner_radius = CornerRadius::same(BOX_RADIUS);
+    set_widgets(&mut visuals.widgets, c);
 }
 
-fn set_widgets(widgets: &mut egui::style::Widgets, p: &Palette) {
-    let radius = CornerRadius::same(6);
+fn set_widgets(widgets: &mut egui::style::Widgets, c: &Colors) {
     for w in [
         &mut widgets.noninteractive,
         &mut widgets.inactive,
@@ -256,15 +238,18 @@ fn set_widgets(widgets: &mut egui::style::Widgets, p: &Palette) {
         &mut widgets.active,
         &mut widgets.open,
     ] {
-        w.corner_radius = radius;
+        w.corner_radius = CornerRadius::same(CONTROL_RADIUS);
+        w.expansion = 0.0;
+        w.weak_bg_fill = c.hi;
+        w.bg_fill = c.hi;
+        w.bg_stroke = Stroke::new(1.0, c.border);
     }
-    widgets.noninteractive.bg_stroke = Stroke::new(1.0, p.separator);
-    widgets.inactive.weak_bg_fill = p.panel_hi;
-    widgets.inactive.bg_fill = p.panel_hi;
-    widgets.hovered.weak_bg_fill = p.border;
-    widgets.hovered.bg_stroke = Stroke::new(1.0, p.accent);
-    widgets.active.weak_bg_fill = p.border;
-    widgets.open.weak_bg_fill = p.border;
+    widgets.noninteractive.bg_stroke = Stroke::new(1.0, c.separator);
+    widgets.hovered.bg_stroke = Stroke::new(1.0, c.control);
+    // egui paints the focused widget as active, so this stroke is its focus ring.
+    widgets.active.bg_stroke = Stroke::new(2.0, c.accent);
+    widgets.active.weak_bg_fill = c.border;
+    widgets.open.weak_bg_fill = c.border;
 }
 
 pub fn apply(ctx: &Context, theme: &Theme) {
@@ -272,15 +257,13 @@ pub fn apply(ctx: &Context, theme: &Theme) {
         Base::Light => (SystemTheme::Light, Visuals::light()),
         Base::Dark => (SystemTheme::Dark, Visuals::dark()),
     };
+    let derived = Colors::derive(theme);
     let mut style = (*ctx.style_of(kind)).clone();
-    set_text_styles(&mut style);
-    style.spacing.button_padding = egui::vec2(12.0, 4.0);
+    set_metrics(&mut style);
     style.visuals = base;
-    set_visuals(&mut style.visuals, &theme.palette);
-    style.visuals.warn_fg_color = match theme.base {
-        Base::Light => LIGHT_WARNING,
-        Base::Dark => DARK_WARNING,
-    };
+    style.visuals.faint_bg_color = theme.palette.faint;
+    set_visuals(&mut style.visuals, &derived);
+    colors::store(ctx, derived);
     ctx.set_theme(kind);
     ctx.set_style_of(kind, style);
 }
@@ -335,23 +318,6 @@ mod tests {
         assert_eq!(choices.len(), BUILTIN.len() + 1);
         assert_eq!(choices[0].0, SYSTEM);
         assert!(choices.iter().all(|(_, name)| !name.is_empty()));
-    }
-
-    #[test]
-    fn built_in_themes_are_readable() {
-        for theme in all() {
-            let p = theme.palette;
-            let id = &theme.id;
-            assert!(contrast(p.text, p.bg) >= 4.5, "{id} text/bg");
-            assert!(contrast(p.text, p.panel) >= 4.5, "{id} text/panel");
-            assert!(contrast(p.dim, p.bg) >= 3.0, "{id} dim/bg");
-            assert!(
-                contrast(p.selection_text, p.selection_bg) >= 4.5,
-                "{id} selection"
-            );
-            let ink = ink_on(p.accent, p.bg, p.text);
-            assert!(contrast(ink, p.accent) >= 4.5, "{id} primary button");
-        }
     }
 
     #[test]

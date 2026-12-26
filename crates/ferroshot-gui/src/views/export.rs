@@ -4,10 +4,10 @@ use super::CONTENT_PADDING;
 use super::effects_preview::EffectsPreview;
 use super::settings::style;
 use crate::action::{Action, ExportAction};
-use crate::theme;
+use crate::views::widgets;
 use egui::{
-    Align, Button, CentralPanel, Context, Frame, Layout, Margin, Panel, ProgressBar, RichText,
-    ScrollArea, Ui, ViewportBuilder, ViewportId,
+    Align, CentralPanel, Context, Frame, Layout, Margin, Panel, ProgressBar, ScrollArea, Ui,
+    ViewportBuilder, ViewportId,
 };
 use ferroshot_app::i18n::t;
 use ferroshot_core::settings::recording::RecordingSettings;
@@ -101,8 +101,7 @@ fn buttons(ui: &mut Ui, ready: bool, actions: &mut Vec<Action>) {
     if ui.button(t("button.close")).clicked() {
         actions.push(Action::Export(ExportAction::Close));
     }
-    let text = RichText::new(t("record.export.export")).color(theme::on_accent(ui.visuals()));
-    let export = Button::new(text).fill(ui.visuals().selection.stroke.color);
+    let export = widgets::Button::new(t("record.export.export")).kind(widgets::Kind::Primary);
     if ui.add_enabled(ready, export).clicked() {
         actions.push(Action::Export(ExportAction::Start));
     }

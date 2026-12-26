@@ -1,10 +1,9 @@
 //! One module per screen region. Each renders state and returns the `Action`s the user raised.
 
-/// Space around the content of every window and dialog.
-pub const CONTENT_PADDING: i8 = 12;
+pub use ferroshot_gui::views::widgets::{self, CONTENT_PADDING};
 
 /// The height of a button with an icon.
-const CONTROL_ROW_HEIGHT: f32 = 22.0;
+const CONTROL_ROW_HEIGHT: f32 = 32.0;
 
 /// A row of controls that moves whole controls to the next line when they do not fit, and never
 /// wraps a label inside one. Add disabled widgets with `add_enabled`: a child ui does not wrap.

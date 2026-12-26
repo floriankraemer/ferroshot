@@ -5,9 +5,7 @@ mod action;
 mod app;
 mod command;
 mod fonts;
-mod icons;
 mod system;
-mod theme;
 mod views;
 
 use app::{App, Config};
@@ -21,6 +19,7 @@ use ferroshot_app::session::CaptureRequest;
 use ferroshot_app::workflow::Workflow;
 use ferroshot_core::capture::default_backend;
 use ferroshot_core::settings::{OnLaunch, Settings, config_path};
+use ferroshot_gui::{icons, theme};
 use std::sync::Arc;
 use system::clipboard::SystemClipboard;
 

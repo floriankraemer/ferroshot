@@ -16,11 +16,11 @@ mod tab;
 
 use super::CONTENT_PADDING;
 use crate::action::Action;
-use crate::theme;
 use crate::views::effects_preview::EffectsPreview;
+use crate::views::widgets;
 use egui::{
-    Align, Align2, Button, CentralPanel, Context, Frame, Key, Layout, Margin, Modifiers, Panel,
-    RichText, ScrollArea, TextEdit, Ui, ViewportBuilder, ViewportId, vec2,
+    Align, Align2, CentralPanel, Context, Frame, Key, Layout, Margin, Modifiers, Panel, RichText,
+    ScrollArea, TextEdit, Ui, ViewportBuilder, ViewportId, vec2,
 };
 use ferroshot_app::i18n::{t, tr};
 use ferroshot_core::settings::Settings;
@@ -45,7 +45,6 @@ const COLUMN_GAP: f32 = 16.0;
 const LABEL_WIDTH: f32 = 190.0;
 const FIELD_WIDTH: f32 = 260.0;
 const COMBO_WIDTH: f32 = 240.0;
-const BUTTON_MIN_WIDTH: f32 = 84.0;
 /// Room kept free on the right of a page for the scroll bar.
 const SEARCH_GAP: f32 = 6.0;
 const SCROLL_BAR_ROOM: f32 = 12.0;
@@ -221,10 +220,7 @@ fn heading(group: &Group, searching: bool) -> String {
 /// The footer: the primary Close button, right-aligned. Every change is already applied.
 fn footer(ui: &mut Ui, actions: &mut Vec<Action>) {
     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-        let text = RichText::new(t("button.close")).color(theme::on_accent(ui.visuals()));
-        let close = Button::new(text)
-            .fill(ui.visuals().selection.stroke.color)
-            .min_size(vec2(BUTTON_MIN_WIDTH, CONTROL_HEIGHT));
+        let close = widgets::Button::new(t("button.close")).kind(widgets::Kind::Primary);
         if ui.add(close).clicked() {
             actions.push(Action::CloseSettings);
         }
