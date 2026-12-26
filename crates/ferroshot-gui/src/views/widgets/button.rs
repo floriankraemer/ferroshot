@@ -32,6 +32,7 @@ pub struct Button<'a> {
     text: Option<&'a str>,
     icon: Option<Icon>,
     icon_pt: f32,
+    trailing: Option<Icon>,
     kind: Kind,
     shortcut: Option<&'a str>,
     hint: Option<&'a str>,
@@ -46,6 +47,7 @@ impl<'a> Button<'a> {
             text: Some(label),
             icon: None,
             icon_pt: ICON_PT,
+            trailing: None,
             kind: Kind::Normal,
             shortcut: None,
             hint: None,
@@ -67,6 +69,23 @@ impl<'a> Button<'a> {
     pub fn icon(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
         self
+    }
+
+    /// An icon after the label, such as the chevron of a button that opens something.
+    pub fn trailing(mut self, icon: Icon) -> Self {
+        self.trailing = Some(icon);
+        self
+    }
+
+    /// What is written on the button, when that is not its name; `None` leaves only the icon.
+    pub fn text(mut self, text: Option<&'a str>) -> Self {
+        self.text = text;
+        self
+    }
+
+    /// The width it will take, for centring a row.
+    pub fn width(&self, ui: &Ui) -> f32 {
+        self.size(self.galley(ui).as_deref()).x
     }
 
     /// The 20 px icon of the tool rail.
@@ -114,11 +133,20 @@ impl<'a> Button<'a> {
 
     fn size(&self, galley: Option<&Galley>) -> Vec2 {
         let icon = self.icon.map_or(0.0, |_| self.icon_pt);
-        let Some(galley) = galley else {
+        if galley.is_none() && self.trailing.is_none() {
             return vec2(CONTROL_HEIGHT, CONTROL_HEIGHT);
-        };
-        let gap = if self.icon.is_some() { GAP } else { 0.0 };
-        vec2(2.0 * PADDING + icon + gap + galley.size().x, CONTROL_HEIGHT)
+        }
+        let content = self.content_width(icon, galley);
+        vec2(2.0 * PADDING + content, CONTROL_HEIGHT)
+    }
+
+    fn content_width(&self, icon: f32, galley: Option<&Galley>) -> f32 {
+        let text = galley.map(|g| g.size().x);
+        let trailing = self.trailing.map(|_| self.icon_pt);
+        let parts = [Some(icon).filter(|w| *w > 0.0), text, trailing];
+        let parts = parts.into_iter().flatten();
+        let gaps = GAP * parts.clone().count().saturating_sub(1) as f32;
+        parts.sum::<f32>() + gaps
     }
 
     fn paint(&self, ui: &Ui, response: &Response, galley: Option<Arc<Galley>>) {
@@ -131,15 +159,9 @@ impl<'a> Button<'a> {
             look.stroke,
             StrokeKind::Inside,
         );
-        let text_width = galley.as_ref().map_or(0.0, |g| g.size().x);
-        let gap = if self.icon.is_some() && galley.is_some() {
-            GAP
-        } else {
-            0.0
-        };
         let icon_width = self.icon.map_or(0.0, |_| self.icon_pt);
-        let mut x = rect.center().x - (icon_width + gap + text_width) / 2.0;
-        if let Some(icon) = self.icon {
+        let mut x = rect.center().x - self.content_width(icon_width, galley.as_deref()) / 2.0;
+        let paint_icon = |icon: Icon, x: f32| {
             let area = Rect::from_min_size(
                 pos2(x, rect.center().y - self.icon_pt / 2.0),
                 Vec2::splat(self.icon_pt),
@@ -147,12 +169,20 @@ impl<'a> Button<'a> {
             icons::image(ui.ctx(), icon, self.icon_pt)
                 .tint(look.text)
                 .paint_at(ui, area);
-            x += self.icon_pt + gap;
+        };
+        if let Some(icon) = self.icon {
+            paint_icon(icon, x);
+            x += self.icon_pt + GAP;
         }
         if let Some(galley) = galley {
             let y = rect.center().y - galley.size().y / 2.0;
+            let width = galley.size().x;
             ui.painter()
                 .galley_with_override_text_color(pos2(x, y), galley, look.text);
+            x += width + GAP;
+        }
+        if let Some(icon) = self.trailing {
+            paint_icon(icon, x);
         }
     }
 }
