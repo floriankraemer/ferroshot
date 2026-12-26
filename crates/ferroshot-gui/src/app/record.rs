@@ -52,8 +52,9 @@ impl App {
     /// `None` as well while the capabilities are not known yet.
     fn obstacle(&self) -> Option<Obstacle> {
         let capabilities = self.recording.capabilities()?;
-        let monitors = self.flow.monitor_count();
-        obstacle(&self.flow.mode(), capabilities, monitors)
+        obstacle(&self.flow.mode(), capabilities, || {
+            self.flow.monitor_count()
+        })
     }
 
     /// The other windows would end up in the video, so they close.

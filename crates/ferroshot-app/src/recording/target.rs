@@ -35,11 +35,12 @@ impl Obstacle {
     }
 }
 
-/// Tells before a recording starts that it would fail. `monitors` is their number, if known.
+/// Tells before a recording starts that it would fail. `monitors` gives their number, if known, and
+/// is only asked when it matters, because listing them is not free.
 pub fn obstacle(
     mode: &CaptureMode,
     capabilities: Capabilities,
-    monitors: Option<usize>,
+    monitors: impl FnOnce() -> Option<usize>,
 ) -> Option<Obstacle> {
     match mode {
         CaptureMode::ActiveWindow | CaptureMode::WindowUnderCursor
@@ -47,8 +48,8 @@ pub fn obstacle(
         {
             Some(Obstacle::NoSingleWindow)
         }
-        CaptureMode::FullScreen if !capabilities.all_monitors && monitors > Some(1) => {
-            Some(Obstacle::SeveralMonitors)
+        CaptureMode::FullScreen if !capabilities.all_monitors => {
+            (monitors() > Some(1)).then_some(Obstacle::SeveralMonitors)
         }
         _ => None,
     }
@@ -85,13 +86,14 @@ mod tests {
     #[test]
     fn a_recorder_of_single_monitors_is_stopped_only_by_several() {
         let limited = Capabilities::default();
-        let full = |monitors| obstacle(&CaptureMode::FullScreen, limited, monitors);
+        let full = |monitors| obstacle(&CaptureMode::FullScreen, limited, || monitors);
         assert_eq!(full(Some(2)), Some(Obstacle::SeveralMonitors));
         assert_eq!(full(Some(1)), None);
         assert_eq!(full(None), None);
-        let current = obstacle(&CaptureMode::CurrentMonitor, limited, Some(2));
+        let unasked = || panic!("the monitors are listed for nothing");
+        let current = obstacle(&CaptureMode::CurrentMonitor, limited, unasked);
         assert_eq!(current, None);
-        let window = obstacle(&CaptureMode::ActiveWindow, limited, Some(1));
+        let window = obstacle(&CaptureMode::ActiveWindow, limited, unasked);
         assert_eq!(window, Some(Obstacle::NoSingleWindow));
     }
 
@@ -103,7 +105,8 @@ mod tests {
             ..Capabilities::default()
         };
         for choice in ModeChoice::ALL {
-            assert_eq!(obstacle(&choice.mode(), able, Some(3)), None);
+            let unasked = || panic!("the monitors are listed for nothing");
+            assert_eq!(obstacle(&choice.mode(), able, unasked), None);
         }
     }
 
