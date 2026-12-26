@@ -86,6 +86,28 @@ fn a_picked_folder_becomes_the_save_folder() {
     assert_eq!(harness.state().1, vec![Action::ApplySettings]);
 }
 
+fn offers_current_monitor(stored: ferroshot_core::capture::CaptureMode) -> bool {
+    let mut harness = harness();
+    harness.state_mut().0.draft.default_mode = stored;
+    harness.state_mut().0.set_monitors(1);
+    open(&mut harness, Tab::Capture);
+    harness
+        .get_by_role_and_label(Role::ComboBox, t("settings.default_mode"))
+        .click();
+    harness.run();
+    harness
+        .query_all_by_label(t("mode.current_monitor"))
+        .next()
+        .is_some()
+}
+
+#[test]
+fn one_monitor_offers_current_monitor_only_while_it_is_stored() {
+    use ferroshot_core::capture::CaptureMode;
+    assert!(!offers_current_monitor(CaptureMode::FullScreen));
+    assert!(offers_current_monitor(CaptureMode::CurrentMonitor));
+}
+
 #[test]
 fn a_waiting_click_disables_the_delay() {
     let mut harness = harness();

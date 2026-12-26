@@ -53,7 +53,11 @@ fn content(ui: &mut Ui, f: &mut Form) {
 fn mode(ui: &mut Ui, settings: &mut Settings, monitors: usize) {
     let current = ModeChoice::of(&settings.default_mode);
     let mut picked = current;
-    let options = ModeChoice::ALL.map(|c| (c, t(c.name_key(monitors)).to_owned()));
+    let options: Vec<_> = ModeChoice::ALL
+        .into_iter()
+        .filter(|c| c.shown(monitors) == *c || *c == current)
+        .map(|c| (c, t(c.name_key(monitors)).to_owned()))
+        .collect();
     let row = Row::new(t("settings.default_mode"));
     choice_row(ui, row, "default-mode", &mut picked, &options);
     if picked != current {
