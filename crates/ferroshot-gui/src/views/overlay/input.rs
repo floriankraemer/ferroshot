@@ -57,18 +57,13 @@ pub fn arrow_for(key: Key, modifiers: Modifiers) -> Option<Arrow> {
 }
 
 impl Snapshot {
-    /// Reads this frame's input of one overlay window. Presses inside `ignore` (the hint panel) are
-    /// not meant for the selection.
-    pub fn read(
-        ctx: &Context,
-        monitor: &PixelRect,
-        origin: egui::Pos2,
-        ignore: Option<Rect>,
-    ) -> Self {
+    /// Reads this frame's input of one overlay window. Presses inside `ignore` (the controls over
+    /// the snapshot) are not meant for the selection.
+    pub fn read(ctx: &Context, monitor: &PixelRect, origin: egui::Pos2, ignore: &[Rect]) -> Self {
         let ppp = ctx.pixels_per_point();
         ctx.input(|i| {
             let pos = i.pointer.interact_pos();
-            let over_ignored = pos.zip(ignore).is_some_and(|(p, r)| r.contains(p));
+            let over_ignored = pos.is_some_and(|p| ignore.iter().any(|r| r.contains(p)));
             let arrow = ARROWS
                 .into_iter()
                 .find(|(key, ..)| i.key_pressed(*key))

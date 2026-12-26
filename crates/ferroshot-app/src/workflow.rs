@@ -189,6 +189,11 @@ impl Workflow {
         self.editor.as_mut()
     }
 
+    /// Whether the running selection asks for an area to record.
+    pub fn is_picking(&self) -> bool {
+        self.picking
+    }
+
     /// The region selector and the desktop snapshot it selects from.
     pub fn selection(&mut self) -> Option<(&mut RegionSelector, &Capture)> {
         let Phase::Selecting(selector) = &mut self.phase else {

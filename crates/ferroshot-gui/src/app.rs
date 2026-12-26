@@ -210,12 +210,14 @@ impl App {
         let mut actions = Vec::new();
         match self.flow.progress() {
             Progress::Selecting => {
+                let recording = self.flow.is_picking();
                 if let Some((selector, desktop)) = self.flow.selection() {
                     actions.extend(overlay::show(
                         ctx,
                         selector,
                         desktop,
                         &mut self.views.overlay,
+                        recording,
                     ));
                 }
             }
