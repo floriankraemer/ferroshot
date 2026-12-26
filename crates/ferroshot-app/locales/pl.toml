@@ -66,6 +66,7 @@ current_monitor = "Bieżący monitor"
 active_window = "Aktywne okno"
 window_under_cursor = "Okno pod kursorem"
 region = "Prostokątny obszar"
+all_monitors = "Wszystkie monitory"
 
 [state]
 idle = "Gotowe"
@@ -111,6 +112,7 @@ zoom_actual = "Rzeczywisty rozmiar (100%)"
 zoom_in = "Powiększ"
 zoom_out = "Pomniejsz"
 zoom_percent = "{n}%"
+custom_color = "Własny kolor"
 
 [region]
 hint = "Przeciągnij, aby zaznaczyć obszar. Enter zatwierdza, Esc anuluje."
@@ -147,6 +149,7 @@ delay_value.one = "{n} sekunda"
 delay_value.few = "{n} sekundy"
 delay_value.many = "{n} sekund"
 delay_value.other = "{n} sekundy"
+autosave = "Zmiany działają od razu."
 
 [error]
 unsupported = "Przechwytywanie ekranu nie jest obsługiwane w tym systemie"
@@ -362,3 +365,50 @@ title = "Eksport nagrania"
 hint = "Eksport tworzy nowe wideo z tymi efektami. Nagranie pozostaje bez zmian."
 delete_project = "Usuń plik projektu po eksporcie"
 export = "Eksportuj"
+
+[ui]
+screenshot = "Zrzut ekranu"
+options = "Opcje"
+more = "Więcej"
+copy = "Kopiuj"
+save_more = "Więcej opcji zapisu i otwierania"
+after_saving = "Dostępne po zapisaniu"
+no_delay = "Bez opóźnienia"
+dismiss = "Zamknij powiadomienie"
+clear_search = "Wyczyść wyszukiwanie"
+copied = "Skopiowano"
+
+[launcher]
+title_screenshot = "Co chcesz przechwycić?"
+title_record = "Co chcesz nagrać?"
+full_screen = "Cały ekran"
+current_monitor = "Tylko monitor z tym oknem"
+active_window = "Okno na pierwszym planie"
+window_under_cursor = "Okno, które wskazujesz"
+region = "Zaznacz prostokąt na ekranie"
+all_monitors = "Wszystkie monitory na jednym obrazie"
+all_monitors_record = "Wszystkie monitory w jednym filmie"
+
+[hint]
+select = "Kliknij kształt i przeciągnij, aby go przesunąć."
+blur = "Przeciągnij po obszarze do rozmycia."
+pixelate = "Przeciągnij po obszarze do pikselizacji."
+
+[color]
+red = "Czerwony"
+orange = "Pomarańczowy"
+yellow = "Żółty"
+green = "Zielony"
+blue = "Niebieski"
+purple = "Fioletowy"
+black = "Czarny"
+white = "Biały"
+
+[help]
+remember_mode = "Zaczyna od ostatnio użytego trybu zamiast domyślnego."
+quality = "Dla JPEG i WebP. Wyższa wartość wygląda lepiej, ale daje większy plik."
+delay = "To także odliczanie przed nagraniem."
+on_click = "Robi zrzut przy następnym kliknięciu zamiast po opóźnieniu."
+decorations = "Pasek tytułu i ramki na zrzutach okien."
+shadow = "Tylko dla zrzutów okien. JPEG dostaje biały margines."
+effects_mode = "Osobna warstwa nie zmienia wideo, więc efekty możesz zmienić przy eksporcie."

@@ -60,6 +60,7 @@ current_monitor = "Monitor actual"
 active_window = "Ventana activa"
 window_under_cursor = "Ventana bajo el cursor"
 region = "Región rectangular"
+all_monitors = "Todos los monitores"
 
 [state]
 idle = "Listo"
@@ -103,6 +104,7 @@ zoom_actual = "Tamaño real (100 %)"
 zoom_in = "Acercar"
 zoom_out = "Alejar"
 zoom_percent = "{n}%"
+custom_color = "Color personalizado"
 
 [region]
 hint = "Arrastra para seleccionar un área. Intro confirma, Esc cancela."
@@ -137,6 +139,7 @@ theme = "Tema"
 language = "Idioma"
 delay_value.one = "{n} segundo"
 delay_value.other = "{n} segundos"
+autosave = "Los cambios se aplican al instante."
 
 [error]
 unsupported = "La captura de pantalla no es compatible con este sistema"
@@ -348,3 +351,50 @@ title = "Exportar grabación"
 hint = "La exportación crea un vídeo nuevo con estos efectos. La grabación no cambia."
 delete_project = "Eliminar el archivo de proyecto tras exportar"
 export = "Exportar"
+
+[ui]
+screenshot = "Captura de pantalla"
+options = "Opciones"
+more = "Más"
+copy = "Copiar"
+save_more = "Más opciones para guardar o abrir"
+after_saving = "Disponible después de guardar"
+no_delay = "Sin retardo"
+dismiss = "Descartar el aviso"
+clear_search = "Borrar la búsqueda"
+copied = "Copiado"
+
+[launcher]
+title_screenshot = "¿Qué quieres capturar?"
+title_record = "¿Qué quieres grabar?"
+full_screen = "Toda la pantalla"
+current_monitor = "Solo el monitor con esta ventana"
+active_window = "La ventana en primer plano"
+window_under_cursor = "La ventana a la que apuntas"
+region = "Arrastra un rectángulo en la pantalla"
+all_monitors = "Todos los monitores en una imagen"
+all_monitors_record = "Todos los monitores en un vídeo"
+
+[hint]
+select = "Haz clic en una forma y arrástrala para moverla."
+blur = "Arrastra sobre la zona que quieres desenfocar."
+pixelate = "Arrastra sobre la zona que quieres pixelar."
+
+[color]
+red = "Rojo"
+orange = "Naranja"
+yellow = "Amarillo"
+green = "Verde"
+blue = "Azul"
+purple = "Morado"
+black = "Negro"
+white = "Blanco"
+
+[help]
+remember_mode = "Empieza con el último modo usado en lugar del predeterminado."
+quality = "Para JPEG y WebP. Un valor más alto se ve mejor y ocupa más."
+delay = "También es la cuenta atrás antes de grabar."
+on_click = "Hace la captura con el siguiente clic, sin retardo."
+decorations = "Barra de título y bordes en capturas de ventana."
+shadow = "Solo en capturas de ventana. JPEG lleva un margen blanco."
+effects_mode = "Una capa aparte deja el vídeo limpio para cambiar los efectos al exportar."

@@ -60,6 +60,7 @@ current_monitor = "Aktueller Monitor"
 active_window = "Aktives Fenster"
 window_under_cursor = "Fenster unter dem Mauszeiger"
 region = "Rechteckiger Bereich"
+all_monitors = "Alle Monitore"
 
 [state]
 idle = "Bereit"
@@ -103,6 +104,7 @@ zoom_actual = "Originalgröße (100 %)"
 zoom_in = "Vergrößern"
 zoom_out = "Verkleinern"
 zoom_percent = "{n}%"
+custom_color = "Eigene Farbe"
 
 [region]
 hint = "Ziehen, um einen Bereich zu wählen. Eingabe bestätigt, Esc bricht ab."
@@ -137,6 +139,7 @@ theme = "Design"
 language = "Sprache"
 delay_value.one = "{n} Sekunde"
 delay_value.other = "{n} Sekunden"
+autosave = "Änderungen gelten sofort."
 
 [error]
 unsupported = "Bildschirmaufnahmen werden auf diesem System nicht unterstützt"
@@ -167,7 +170,7 @@ already_running = "Ferroshot läuft bereits"
 [capture]
 on_click = "Bei Klick"
 quit_after = "Nach dem Speichern oder Kopieren beenden"
-take_new = "Neuen Screenshot aufnehmen"
+take_new = "Neuer Screenshot"
 
 [command]
 open_project = "Aufnahmeprojekt öffnen"
@@ -348,3 +351,50 @@ title = "Aufnahme exportieren"
 hint = "Der Export schreibt ein neues Video mit diesen Effekten. Die Aufnahme bleibt unverändert."
 delete_project = "Projektdatei nach dem Export löschen"
 export = "Exportieren"
+
+[ui]
+screenshot = "Screenshot"
+options = "Optionen"
+more = "Mehr"
+copy = "Kopieren"
+save_more = "Weitere Optionen zum Speichern und Öffnen"
+after_saving = "Nach dem Speichern verfügbar"
+no_delay = "Keine Verzögerung"
+dismiss = "Ausblenden"
+clear_search = "Suche leeren"
+copied = "Kopiert"
+
+[launcher]
+title_screenshot = "Was möchtest du aufnehmen?"
+title_record = "Was möchtest du als Video aufnehmen?"
+full_screen = "Der ganze Bildschirm"
+current_monitor = "Nur der Monitor mit diesem Fenster"
+active_window = "Das Fenster im Vordergrund"
+window_under_cursor = "Das Fenster, auf das du zeigst"
+region = "Ein Rechteck auf dem Bildschirm aufziehen"
+all_monitors = "Alle Monitore in einem Bild"
+all_monitors_record = "Alle Monitore in einem Video"
+
+[hint]
+select = "Klicke eine Form an und ziehe sie, um sie zu verschieben."
+blur = "Ziehe über den Bereich, der unscharf werden soll."
+pixelate = "Ziehe über den Bereich, der verpixelt werden soll."
+
+[color]
+red = "Rot"
+orange = "Orange"
+yellow = "Gelb"
+green = "Grün"
+blue = "Blau"
+purple = "Violett"
+black = "Schwarz"
+white = "Weiß"
+
+[help]
+remember_mode = "Startet mit dem zuletzt benutzten Modus statt mit dem Standardmodus."
+quality = "Für JPEG und WebP. Höhere Werte sehen besser aus und ergeben größere Dateien."
+delay = "Gilt auch als Countdown vor einer Bildschirmaufnahme."
+on_click = "Nimmt den Screenshot beim nächsten Klick auf statt nach einer Verzögerung."
+decorations = "Titelleiste und Rahmen bei Fensteraufnahmen."
+shadow = "Nur bei Fensteraufnahmen. JPEG erhält einen weißen Rand."
+effects_mode = "Eine separate Ebene lässt das Video sauber, sodass du die Effekte beim Export ändern kannst."

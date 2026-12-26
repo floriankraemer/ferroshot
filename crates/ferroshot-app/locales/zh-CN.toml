@@ -58,6 +58,7 @@ current_monitor = "当前显示器"
 active_window = "活动窗口"
 window_under_cursor = "光标下的窗口"
 region = "矩形区域"
+all_monitors = "所有显示器"
 
 [state]
 idle = "就绪"
@@ -100,6 +101,7 @@ zoom_actual = "实际大小（100%）"
 zoom_in = "放大"
 zoom_out = "缩小"
 zoom_percent = "{n}%"
+custom_color = "自定义颜色"
 
 [region]
 hint = "拖动以选择区域。按 Enter 确认，按 Esc 取消。"
@@ -133,6 +135,7 @@ include_shadow = "包含窗口阴影"
 theme = "主题"
 language = "语言"
 delay_value.other = "{n} 秒"
+autosave = "更改立即生效。"
 
 [error]
 unsupported = "此系统不支持截图"
@@ -342,3 +345,50 @@ title = "导出录制"
 hint = "导出会生成带这些效果的新视频，原录制保持不变。"
 delete_project = "导出后删除项目文件"
 export = "导出"
+
+[ui]
+screenshot = "截图"
+options = "选项"
+more = "更多"
+copy = "复制"
+save_more = "更多保存和打开方式"
+after_saving = "保存后可用"
+no_delay = "无延迟"
+dismiss = "关闭通知"
+clear_search = "清除搜索"
+copied = "已复制"
+
+[launcher]
+title_screenshot = "要截取什么？"
+title_record = "要录制什么？"
+full_screen = "整个屏幕"
+current_monitor = "仅此窗口所在的显示器"
+active_window = "最前面的窗口"
+window_under_cursor = "鼠标指向的窗口"
+region = "在屏幕上拖出一个矩形"
+all_monitors = "所有显示器合成一张图"
+all_monitors_record = "所有显示器合成一个视频"
+
+[hint]
+select = "单击形状以选中，然后拖动以移动。"
+blur = "拖过要模糊的区域。"
+pixelate = "拖过要打马赛克的区域。"
+
+[color]
+red = "红色"
+orange = "橙色"
+yellow = "黄色"
+green = "绿色"
+blue = "蓝色"
+purple = "紫色"
+black = "黑色"
+white = "白色"
+
+[help]
+remember_mode = "启动时使用上次的模式，而不是默认模式。"
+quality = "适用于 JPEG 和 WebP。数值越高，画质越好，文件越大。"
+delay = "也用作录制前的倒计时。"
+on_click = "在下次点击时截图，而不是延迟后截图。"
+decorations = "窗口截图中的标题栏和边框。"
+shadow = "仅适用于窗口截图。JPEG 会带白色边距。"
+effects_mode = "单独图层保持视频干净，可在导出时更改效果。"

@@ -60,6 +60,7 @@ current_monitor = "Écran actuel"
 active_window = "Fenêtre active"
 window_under_cursor = "Fenêtre sous le curseur"
 region = "Région rectangulaire"
+all_monitors = "Tous les écrans"
 
 [state]
 idle = "Prêt"
@@ -103,6 +104,7 @@ zoom_actual = "Taille réelle (100 %)"
 zoom_in = "Zoom avant"
 zoom_out = "Zoom arrière"
 zoom_percent = "{n}%"
+custom_color = "Couleur personnalisée"
 
 [region]
 hint = "Faites glisser pour choisir une zone. Entrée valide, Échap annule."
@@ -137,6 +139,7 @@ theme = "Thème"
 language = "Langue"
 delay_value.one = "{n} seconde"
 delay_value.other = "{n} secondes"
+autosave = "Les changements s’appliquent aussitôt."
 
 [error]
 unsupported = "La capture d’écran n’est pas prise en charge sur ce système"
@@ -348,3 +351,50 @@ title = "Exporter l’enregistrement"
 hint = "L’exportation crée une nouvelle vidéo avec ces effets. L’enregistrement reste inchangé."
 delete_project = "Supprimer le fichier de projet après l’exportation"
 export = "Exporter"
+
+[ui]
+screenshot = "Capture d’écran"
+options = "Options"
+more = "Plus"
+copy = "Copier"
+save_more = "Autres options pour enregistrer ou ouvrir"
+after_saving = "Disponible après l’enregistrement"
+no_delay = "Sans délai"
+dismiss = "Fermer le message"
+clear_search = "Effacer la recherche"
+copied = "Copié"
+
+[launcher]
+title_screenshot = "Que voulez-vous capturer ?"
+title_record = "Que voulez-vous enregistrer ?"
+full_screen = "Tout l’écran"
+current_monitor = "Seulement l’écran de cette fenêtre"
+active_window = "La fenêtre au premier plan"
+window_under_cursor = "La fenêtre que vous pointez"
+region = "Tracez un rectangle à l’écran"
+all_monitors = "Tous les écrans dans une image"
+all_monitors_record = "Tous les écrans dans une vidéo"
+
+[hint]
+select = "Cliquez sur une forme, puis faites-la glisser."
+blur = "Faites glisser sur la zone à flouter."
+pixelate = "Faites glisser sur la zone à pixelliser."
+
+[color]
+red = "Rouge"
+orange = "Orange"
+yellow = "Jaune"
+green = "Vert"
+blue = "Bleu"
+purple = "Violet"
+black = "Noir"
+white = "Blanc"
+
+[help]
+remember_mode = "Démarre avec le dernier mode utilisé au lieu du mode par défaut."
+quality = "Pour JPEG et WebP. Une valeur élevée est plus nette, mais plus lourde."
+delay = "Sert aussi de compte à rebours avant un enregistrement."
+on_click = "Prend la capture au prochain clic, sans délai."
+decorations = "Barre de titre et bordures dans les captures de fenêtre."
+shadow = "Captures de fenêtre uniquement. JPEG reçoit une marge blanche."
+effects_mode = "Un calque séparé garde la vidéo intacte : vous modifiez les effets à l’export."

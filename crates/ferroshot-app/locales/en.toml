@@ -63,6 +63,7 @@ current_monitor = "Current monitor"
 active_window = "Active window"
 window_under_cursor = "Window under cursor"
 region = "Rectangular region"
+all_monitors = "All monitors"
 
 [state]
 idle = "Ready"
@@ -106,6 +107,7 @@ zoom_actual = "Actual size (100%)"
 zoom_in = "Zoom in"
 zoom_out = "Zoom out"
 zoom_percent = "{n}%"
+custom_color = "Custom color"
 
 [region]
 hint = "Drag to select an area. Enter confirms, Esc cancels."
@@ -140,6 +142,7 @@ theme = "Theme"
 language = "Language"
 delay_value.one = "{n} second"
 delay_value.other = "{n} seconds"
+autosave = "Changes apply immediately."
 
 [error]
 unsupported = "Screen capture is not supported on this system"
@@ -351,3 +354,50 @@ title = "Export recording"
 hint = "The export writes a new video with these effects. The recording stays unchanged."
 delete_project = "Delete the project file after exporting"
 export = "Export"
+
+[ui]
+screenshot = "Screenshot"
+options = "Options"
+more = "More"
+copy = "Copy"
+save_more = "More ways to save or open"
+after_saving = "Available after saving"
+no_delay = "No delay"
+dismiss = "Dismiss"
+clear_search = "Clear search"
+copied = "Copied"
+
+[launcher]
+title_screenshot = "What do you want to capture?"
+title_record = "What do you want to record?"
+full_screen = "The whole screen"
+current_monitor = "Only the monitor with this window"
+active_window = "The window in front"
+window_under_cursor = "The window the pointer is on"
+region = "Drag a rectangle on the screen"
+all_monitors = "Every monitor in one image"
+all_monitors_record = "Every monitor in one video"
+
+[hint]
+select = "Click a shape to select it, then drag to move it."
+blur = "Drag over the area to blur."
+pixelate = "Drag over the area to pixelate."
+
+[color]
+red = "Red"
+orange = "Orange"
+yellow = "Yellow"
+green = "Green"
+blue = "Blue"
+purple = "Purple"
+black = "Black"
+white = "White"
+
+[help]
+remember_mode = "Starts with the mode you used last instead of the default mode."
+quality = "For JPEG and WebP. Higher looks better and makes larger files."
+delay = "Also the countdown before a recording."
+on_click = "Takes the screenshot at your next click instead of after a delay."
+decorations = "Title bar and borders in window captures."
+shadow = "Window captures only. JPEG gets a white margin."
+effects_mode = "A separate layer keeps the video clean, so you can change the effects on export."
