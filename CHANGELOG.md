@@ -14,12 +14,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The interface is redesigned.
+- The start screen has one card per capture mode; a click takes the screenshot or starts the recording.
+- A bar at the top switches between **Screenshot** and **Recording** and holds the delay, the options and the menus.
+- The editor has a tool rail on the left, the tool's style above the image, and zoom, **Discard**, **Copy** and **Save** below it.
+- Each editor tool has a one-letter shortcut, `Ctrl+N` takes a new screenshot and `Ctrl+Shift+S` is **Save as**.
+- **Copy** is a main button next to **Save** and confirms with a check mark.
+- A delayed screenshot keeps the window on screen with the seconds left and a **Cancel** button.
+- The settings window has a tab list with a new **Effects** tab for pointer, click and key effects, and themes are picked from colour tiles.
+- The export window has the preview on the left and the effect settings on the right.
+- With one monitor, **Current monitor** is no longer offered; with several, **Full screen** is called **All monitors**.
+- Theme colours that are too faint are adjusted so that text and controls stay readable.
 - **Full screen** records all monitors, as it does for screenshots, instead of the current one.
 - **Current monitor** is the monitor the Ferroshot window is on, for recordings and screenshots.
   While the window is hidden or minimized, and where its position is unknown, it is the monitor under the pointer.
   It is settled when you start, not when the countdown ends.
 - Recordings with a larger frame than H.264 level 5.2 allows (36864 macroblocks of 16 x 16 pixels, as in 4096 x 2304) are scaled down; on Linux X11 so are those wider or higher than 4096 pixels.
-
 - The region overlay has **Confirm** and **Cancel** buttons next to the selection.
 - In German, the new capture button reads **Neuer Screenshot** instead of **Neue Aufnahme**, which sounded like a recording.
 

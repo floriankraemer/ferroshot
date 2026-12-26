@@ -9,6 +9,7 @@ This page lists what each one can and cannot do.
 | Current monitor | yes | no, see below | yes | yes |
 | Active window | yes | no | yes | yes |
 | Window under cursor | yes | no | yes | yes |
+| Window shadow | yes | no | yes | yes |
 | Region | yes | yes | yes | yes |
 | Pointer in capture | yes | no | yes | yes |
 | Mechanism | x11rb (RandR, XFixes) | xdg-desktop-portal | xcap | xcap |
@@ -55,7 +56,7 @@ On X11 the recorded area is grabbed into main memory once per frame, and a singl
 The desktop's **screen sharing** dialog picks what is recorded.
 A region is cut out of whatever you pick there, so pick the screen you drew it on.
 The dialog remembers your choice.
-To be asked again, open the settings, **Recording**, and untick **Record the last picked screen without asking (Wayland)**.
+To be asked again, open the settings, **Recording**, and switch off **Record the last picked screen without asking (Wayland)**.
 A window that is resized during a recording is scaled into the size it had at the start.
 All monitors in one video is not supported; with one monitor, **Full screen** works.
 
@@ -82,13 +83,13 @@ To turn it on:
 
 1. Run `sudo usermod -aG input "$USER"`.
 2. Log out and log in again.
-3. In Ferroshot, open the settings, **Recording**, and tick **Read input devices directly (Wayland)**.
-   The box stays greyed out until your account can read the devices.
+3. In Ferroshot, open the settings, **Effects**, and switch on **Read input devices directly (Wayland)**.
+   The switch stays greyed out until your account can read the devices.
 
-To undo it, run `sudo gpasswd -d "$USER" input`, log out and log in, and untick the box.
+To undo it, run `sudo gpasswd -d "$USER" input`, log out and log in, and switch the option off.
 
 Ferroshot opens keyboards only while the key display is on.
-With the box unticked, the recording runs without clicks and keys, and a notice says so.
+With the option off, the recording runs without clicks and keys, and a notice says so.
 Keycap labels follow the system keyboard layout, which may differ from the layout your desktop uses.
 A keyboard or mouse plugged in during a recording is not noticed.
 
@@ -110,7 +111,7 @@ Allow these under System Settings, Privacy & Security, then restart Ferroshot:
 | Permission | When it is needed |
 | --- | --- |
 | Screen Recording | Always |
-| Microphone | Only when a microphone is ticked |
+| Microphone | Only when a microphone is selected |
 | Input Monitoring | Only when pressed keys are shown |
 
 Without Input Monitoring, the recording runs without keys, and a notice says so.

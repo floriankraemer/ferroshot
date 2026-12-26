@@ -1,7 +1,7 @@
 # Themes
 
 A theme is a TOML file with a name, a base and a palette of twelve colours.
-Choose one in the settings window or with `theme = "<id>"` in [settings.toml](settings.md).
+Choose one in the **Appearance** tab of the settings window, where each theme is a tile painted in its own colours, or with `theme = "<id>"` in [settings.toml](settings.md).
 `system` follows the light or dark mode of the operating system and uses `dark` or `light`.
 An unknown id falls back to `dark`.
 
@@ -61,6 +61,14 @@ selection_text = "#F1F5F9"
 ```
 
 Colours are `#RRGGBB`.
+
+## Derived colours
+
+The window does not paint all palette colours as they are.
+It darkens or lightens `text`, `dim` and `selection_text` until they reach a contrast of 4.5:1 on their background, and `accent`, `error` and control outlines (from `border`) until they reach 3:1.
+The text on accent and error buttons is whichever of `bg`, `text`, black and white contrasts most.
+The warning colour and the tints behind a countdown or a recording are computed from the base and the palette, so a theme file cannot set them.
+
 A malformed colour makes the whole theme invalid.
 
 Loading themes from the config folder is Planned.

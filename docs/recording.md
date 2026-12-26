@@ -13,15 +13,20 @@ Linux needs GStreamer, see [Platforms](platforms.md#recording-on-linux).
 ## Start and stop
 
 1. Open the main window of `ferroshot-gui`.
-2. Choose what to record in **Capture mode**, the same setting that screenshots use.
-3. Click **Record**.
+2. Switch from **Screenshot** to **Recording** at the top left.
+3. Click the card of what you want to record.
+   If a screenshot is open in the editor, pick the mode in the row of icons and click **Record** instead.
 4. Click **Stop** when you are done.
 
+The mode is the same setting that screenshots use.
 The countdown uses the delay of your screenshot settings (`delay_ms`), and **Cancel** calls it off.
 With a delay of zero there is still a short pause while the window gets out of the way.
 The main window is then minimized, and the settings and export windows close.
+Bring it back from the task bar or the tray to see the elapsed time and the buttons.
 
-![The main window during a recording: the elapsed time and the Pause, Stop and Hide keys buttons above the preview area](assets/screenshots/main-recording.png)
+![The main window during a recording: the elapsed time and the Hide keys, Pause and Stop buttons in a red bar, above the recorded mode and the global shortcuts](assets/screenshots/main-recording.png)
+
+Below the bar, the window names what is recorded and lists the global shortcuts, where there are any.
 
 Notices arrive as system notifications while a recording runs, so that they do not end up in the video.
 
@@ -33,6 +38,9 @@ You can control a running recording in these ways:
 | Pause or resume | `Ctrl+P` | `Ctrl+Alt+P` | **Pause or resume recording** |
 | Show or hide pressed keys | `Ctrl+H` | `Ctrl+Alt+H` | |
 
+The window of a running recording has **Hide keys** (**Show keys**), **Pause** (**Resume**) and **Stop**.
+The keys button appears only while the key display is on.
+
 Window shortcuts work while a Ferroshot window has the focus, and `Ctrl` means Command there on macOS.
 Global shortcuts also work from other programs, except on Wayland.
 You can change all of them in [`[keymap]`](settings.md#keymap) or in the settings window.
@@ -42,12 +50,12 @@ If you quit Ferroshot during a recording, it finishes the file first.
 
 ## What you can record
 
-The **Capture mode** decides, whether you start with the button, a shortcut or the tray icon.
+The capture mode decides, whether you start with the button, a shortcut or the tray icon.
 
 | Capture mode | What ends up in the video |
 | --- | --- |
-| Full screen | All monitors in one video, placed as in your display settings |
-| Current monitor | Only the monitor the Ferroshot window is on |
+| Full screen (**All monitors** with several monitors) | All monitors in one video, placed as in your display settings |
+| Current monitor (several monitors only) | Only the monitor the Ferroshot window is on |
 | Active window | The window in front when the countdown ends |
 | Window under cursor | The window under the pointer when the countdown ends |
 | Rectangular region | A region you drag on the screen first |
@@ -58,12 +66,13 @@ Screenshots use the same rule.
 
 With several monitors, space that no monitor covers is black.
 The halo, the click ring and the keycaps have one size on all monitors, the one that fits the primary monitor.
-On Wayland and macOS a video can show one monitor only, so with several monitors **Full screen** ends in an error message there; choose **Current monitor** instead.
+On Wayland and macOS a video can show one monitor only, so with several monitors the **All monitors** card and **Record** are greyed out there and say why; choose **Current monitor** instead.
+Starting it with a shortcut or from the tray ends in an error message.
 
 A picture that is larger than hardware encoders take is scaled down on Linux X11 and Windows, keeping its proportions.
 The limit is 4096 pixels per side and the frame size of H.264 level 5.2, 36864 blocks of 16 x 16 pixels (4096 x 2304), so two 4K monitors side by side become 4096 x 1152.
 
-Where a single window cannot be recorded, **Record** is greyed out in the two window modes.
+Where a single window cannot be recorded, the two window modes and **Record** are greyed out in the same way.
 
 Each system has its own rules for regions and windows, listed in [Platforms](platforms.md#recording).
 On Wayland the system dialog decides what is shared, see [Recording on Wayland](platforms.md#recording-on-wayland).
@@ -71,7 +80,9 @@ On Wayland the system dialog decides what is shared, see [Recording on Wayland](
 ## Where files go
 
 Recordings are saved to your Videos folder as `Recording_%Y%M%D_%H%m%S.mp4`.
-The folder and the [file name template](features.md#file-name-template) are in the **Recording** tab of the settings.
+The folder and the [file name template](features.md#file-name-template) are in the **Recording** tab of the settings, with the frame rate and the choice of how effects get into the video.
+
+![The Recording tab of the settings: recording folder, file name, frames per second, the Effects choice and the Audio group](assets/screenshots/settings-recording.png)
 Ferroshot never overwrites a file; it appends `-2`, `-3` and so on.
 
 Frame rate is 30 or 60 frames per second.
@@ -81,7 +92,10 @@ If none works, it tells you and uses a software encoder, which costs much more p
 
 ## Pointer and click effects
 
-![The Recording tab of the settings: a preview of the pointer effects above the recording folder, frame rate, effects mode and file name](assets/screenshots/settings-recording.png)
+The pointer, click and key settings are in the **Effects** tab of the settings, under a preview.
+The Options button of the start screen switches the four most used ones on and off.
+
+![The Effects tab of the settings: a preview of the pointer halo above the switches and sliders for highlight, click animation and click sound](assets/screenshots/settings-effects.png)
 
 | Setting | What you see or hear |
 | --- | --- |
@@ -94,7 +108,7 @@ The click sound is added to the recording only; you do not hear it from your spe
 
 ## Pressed keys
 
-Turn on **Show pressed keys in the video** to draw the keys as keycaps.
+Turn on **Show pressed keys in the video** in the **Effects** tab to draw the keys as keycaps.
 It is off by default.
 
 **Which keys** has two values:
@@ -118,9 +132,9 @@ With **Only shortcuts**, plain typing is left out, including characters typed wi
 
 ## Audio
 
-In the **Audio** group of the **Recording** tab, tick the devices to record and set the volume of each.
+In the **Audio** group of the **Recording** tab, switch on the devices to record and set the volume of each.
 Devices can be microphones or the sound your computer plays (system audio).
-No device is ticked by default, so a new installation records no sound.
+No device is selected by default, so a new installation records no sound.
 
 | Setting | Effect |
 | --- | --- |
@@ -136,7 +150,7 @@ Only the first two channels of a device with more channels are recorded.
 
 ## Separate layer and export
 
-The **Effects** setting decides how effects get into the video.
+The **Effects** choice in the **Recording** tab of the settings decides how effects get into the video.
 
 | Value | What happens |
 | --- | --- |
@@ -148,9 +162,10 @@ Keep them in the same folder with the same name, or the project cannot find its 
 
 After such a recording the **Export recording** window opens.
 You can also open it later with **Export with effects…** (last recording) or **Open recording project…** (`Ctrl+O`, any project file).
+Both are in the **More** menu and below the cards of the **Recording** start screen.
 The window shows a preview and the pointer and key settings; changes apply to this export only.
 
-![The Export recording window: a preview with halo, click ring and the keys Ctrl and S above the effect settings, the Export and Close buttons at the bottom](assets/screenshots/export-recording.png)
+![The Export recording window: on the left a preview with the pointer halo and the keys Ctrl and S, on the right the pointer and key settings, at the bottom the switch to delete the project file and the Close and Export buttons](assets/screenshots/export-recording.png)
 
 **Export** writes `<name>_export.mp4` next to the recording and leaves the recording untouched.
 
@@ -163,8 +178,8 @@ It cannot:
 
 The project file holds pointer positions, clicks and the keys that passed the filter.
 Only your user can read it, and on Windows administrators of the computer cannot open it without taking ownership.
-Delete it, or tick **Delete the project file after exporting**, when you no longer need it.
-The box is off by default, and the file is deleted only after a successful export.
+Delete it, or switch on **Delete the project file after exporting**, when you no longer need it.
+The switch is off by default, and the file is deleted only after a successful export.
 
 ## Troubleshooting
 
@@ -176,7 +191,7 @@ The box is off by default, and the file is deleted only after a successful expor
 | No clicks or keys on Wayland; the recording runs without them and a notice says so | See [Recording on Wayland](platforms.md#recording-on-wayland) |
 | "This system cannot record several monitors in one video" | Choose **Current monitor**, or a region on one monitor |
 | Permission denied on macOS | See [macOS permissions](platforms.md#recording-on-macos) |
-| Wayland no longer asks which screen to share | Untick **Record the last picked screen without asking (Wayland)** in the **Video** group of the **Recording** tab |
+| Wayland no longer asks which screen to share | Switch off **Record the last picked screen without asking (Wayland)** in the **Video** group of the **Recording** tab |
 | "The size of the recorded screen changed" | The resolution changed or the screen was turned, or, with all monitors on Windows, a monitor was moved, plugged in or unplugged; what was recorded until then is kept |
 | "Audio device … was lost" | Reconnect it; it is used again from the next recording |
 | Frames were dropped | The computer was too busy; try 30 frames per second |

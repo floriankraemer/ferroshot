@@ -16,6 +16,8 @@
 A screenshot, annotation and screen recording tool written in Rust with egui, modelled on KDE Spectacle.
 It runs on Linux (X11 and Wayland), Windows and macOS.
 
+![The Ferroshot editor with a screenshot of a web page marked up with a red rectangle, a red arrow, a text label, step markers, a yellow highlighter stroke and a pixelated token; tool rail on the left, Copy and Save at the bottom right](docs/assets/screenshots/editor.png)
+
 > Ferroshot is under construction.
 > The capture backends, annotation engine, settings, command line and application layer are done and tested.
 > Screen recording is new: tried on one Windows machine, experimental on Linux and macOS.
@@ -23,11 +25,11 @@ It runs on Linux (X11 and Wayland), Windows and macOS.
 
 ## Features
 
-- Capture modes: full screen, current monitor, active window, window under cursor, rectangular region.
-- Delay, pointer, window decoration options.
+- Capture modes: full screen (all monitors), current monitor, active window, window under cursor, rectangular region. A start screen shows one card per mode.
+- Delay or wait for a click; options for pointer, window decorations and window shadow.
 - Annotation tools: pen, highlighter, line, arrow, rectangle, ellipse, text, step markers, blur, pixelate, crop, with undo and redo.
-- Save as PNG, JPEG, WebP or BMP with a Spectacle style file name template, or copy to the clipboard.
-- Screen recording to MP4 with pointer highlight, click animation and sound, pressed keys on screen, and audio from several devices. See [docs/recording.md](docs/recording.md).
+- Copy to the clipboard, or save as PNG, JPEG, WebP or BMP with a Spectacle style file name template.
+- Screen recording of all monitors, one monitor, a window or a region to MP4, with pointer highlight, click animation and sound, pressed keys on screen, and audio from several devices. See [docs/recording.md](docs/recording.md).
 - Spectacle compatible command line (`ferroshot`).
 - Light and dark theme, eight languages, remappable shortcuts.
 
@@ -61,6 +63,7 @@ make check   # fmt, clippy, tests, coupling, audit
 
 ## Documentation
 
+- [A first tour](docs/interface.md)
 - [Features](docs/features.md)
 - [Screen recording](docs/recording.md)
 - [Settings](docs/settings.md)
