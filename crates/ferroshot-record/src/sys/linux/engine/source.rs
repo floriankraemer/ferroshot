@@ -3,7 +3,8 @@
 use super::area::{Crop, Mapping, crop};
 use super::shared::{Geometry, Shared};
 use super::{plugins, portal, x11_capture};
-use crate::{Point, RecordError, RecordingRequest, Result};
+use crate::{Point, RecordError, RecordingRequest, Result, Target};
+use ferroshot_core::capture::default_backend;
 use std::sync::Arc;
 use std::thread::JoinHandle;
 
@@ -30,6 +31,16 @@ impl Session {
     }
 }
 
+/// The portal can share several monitors, but as streams of their own with the pointer reported in
+/// only one of them. Putting those together is untested, so it is refused.
+fn refuse_several_monitors(target: Target) -> Result<()> {
+    let several = || default_backend().monitor_count().is_some_and(|n| n > 1);
+    if target == Target::AllMonitors && several() {
+        return Err(RecordError::SeveralMonitors);
+    }
+    Ok(())
+}
+
 pub enum Source {
     X11(x11_capture::Grab),
     Wayland(portal::Cast),
@@ -40,6 +51,7 @@ impl Source {
         match session {
             Session::X11 => x11_capture::Grab::open(request.target).map(Self::X11),
             Session::Wayland => {
+                refuse_several_monitors(request.target)?;
                 plugins::require(&["pipewiresrc", "videorate", "videocrop", "videoscale"])?;
                 portal::Cast::open(request).map(Self::Wayland)
             }
@@ -68,7 +80,7 @@ impl Source {
     ) -> impl Fn((u32, u32)) -> Result<(Crop, Geometry)> + Send + Sync + use<> {
         // Already cropped by the grab, whose origin is in root window coordinates.
         let grabbed = match self {
-            Self::X11(grab) => Some((grab.scale(), grab.origin())),
+            Self::X11(grab) => Some((grab.scale(), grab.zoom(), grab.origin())),
             Self::Wayland(_) => None,
         };
         let mapping = match self {
@@ -76,21 +88,22 @@ impl Source {
             Self::Wayland(cast) => cast.mapping(),
         };
         move |captured| {
-            let (crop, scale, origin) = match grabbed {
-                Some((scale, origin)) => (Crop::default(), scale, origin),
+            let (crop, scale, zoom, origin) = match grabbed {
+                Some((scale, zoom, origin)) => (Crop::default(), scale, zoom, origin),
                 None => {
                     let (crop, scale) = crop(captured, mapping.logical, mapping.region)?;
                     let origin = Point {
                         x: crop.left as i32,
                         y: crop.top as i32,
                     };
-                    (crop, scale, origin)
+                    (crop, scale, 1.0, origin)
                 }
             };
             let geometry = Geometry {
                 width: captured.0 - crop.left - crop.right,
                 height: captured.1 - crop.top - crop.bottom,
                 scale,
+                zoom,
                 origin,
             };
             Ok((crop, geometry))

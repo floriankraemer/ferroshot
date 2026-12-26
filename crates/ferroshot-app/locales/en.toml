@@ -36,9 +36,6 @@ confirm = "Confirm"
 delete = "Delete"
 repeat_last_region = "Repeat last region"
 
-[welcome]
-hint = "Choose a capture mode to take a screenshot."
-
 [notice]
 captured = "Captured {w}×{h} pixels"
 capture_failed = "Capture failed: {reason}"
@@ -57,12 +54,12 @@ history.one = "{n} capture in history"
 history.other = "{n} captures in history"
 
 [mode]
-title = "Capture mode"
 full_screen = "Full screen"
 current_monitor = "Current monitor"
 active_window = "Active window"
 window_under_cursor = "Window under cursor"
 region = "Rectangular region"
+all_monitors = "All monitors"
 
 [state]
 idle = "Ready"
@@ -93,7 +90,6 @@ pixelate = "Pixelate"
 crop = "Crop"
 
 [editor]
-color = "Color"
 width = "Line width"
 fill = "Fill"
 text_size = "Text size"
@@ -106,6 +102,7 @@ zoom_actual = "Actual size (100%)"
 zoom_in = "Zoom in"
 zoom_out = "Zoom out"
 zoom_percent = "{n}%"
+custom_color = "Custom color"
 
 [region]
 hint = "Drag to select an area. Enter confirms, Esc cancels."
@@ -140,6 +137,7 @@ theme = "Theme"
 language = "Language"
 delay_value.one = "{n} second"
 delay_value.other = "{n} seconds"
+autosave = "Changes apply immediately."
 
 [error]
 unsupported = "Screen capture is not supported on this system"
@@ -170,7 +168,7 @@ already_running = "Ferroshot is already running"
 [capture]
 on_click = "On click"
 quit_after = "Quit after saving or copying"
-take_new = "Take a New Screenshot"
+take_new = "Take a new screenshot"
 
 [command]
 open_project = "Open recording project"
@@ -273,9 +271,10 @@ missing_plugin = "The package {name} is missing. Install it and start Ferroshot 
 no_encoder = "No H.264 encoder works on this system."
 region_too_small = "The region is too small. It needs at least {size} × {size} pixels."
 region_spans = "The region reaches over more than one monitor. Pick a region on a single monitor."
+several_monitors = "This system cannot record several monitors in one video. Choose \"Current monitor\" instead."
 region_off_screen = "The region is not on the screen you picked. Pick the screen that shows it."
 no_window = "There is no window to record."
-screen_changed = "The size of the recorded screen changed."
+screen_changed = "The recorded screens changed."
 window_closed = "The recorded window was closed."
 device_lost = "Device lost: {name}"
 io = "Cannot read or write a file: {reason}"
@@ -287,7 +286,6 @@ video = "Video"
 cursor = "Mouse pointer and clicks"
 keys = "Pressed keys"
 audio = "Audio"
-preview = "Preview of the effects"
 save_dir = "Recording folder"
 filename_template = "Recording file name"
 fps = "Frames per second"
@@ -351,3 +349,50 @@ title = "Export recording"
 hint = "The export writes a new video with these effects. The recording stays unchanged."
 delete_project = "Delete the project file after exporting"
 export = "Export"
+
+[ui]
+screenshot = "Screenshot"
+options = "Options"
+more = "More"
+copy = "Copy"
+save_more = "More ways to save or open"
+after_saving = "Available after saving"
+no_delay = "No delay"
+dismiss = "Dismiss"
+clear_search = "Clear search"
+copied = "Copied"
+
+[launcher]
+title_screenshot = "What do you want to capture?"
+title_record = "What do you want to record?"
+full_screen = "The whole screen"
+current_monitor = "Only the monitor with this window"
+active_window = "The window in front"
+window_under_cursor = "The window the pointer is on"
+region = "Drag a rectangle on the screen"
+all_monitors = "Every monitor in one image"
+all_monitors_record = "Every monitor in one video"
+
+[hint]
+select = "Click a shape to select it, then drag to move it."
+blur = "Drag over the area to blur."
+pixelate = "Drag over the area to pixelate."
+
+[color]
+red = "Red"
+orange = "Orange"
+yellow = "Yellow"
+green = "Green"
+blue = "Blue"
+purple = "Purple"
+black = "Black"
+white = "White"
+
+[help]
+remember_mode = "Starts with the mode you used last instead of the default mode."
+quality = "For JPEG and WebP. Higher looks better and makes larger files."
+delay = "Also the countdown before a recording."
+on_click = "Takes the screenshot at your next click instead of after a delay."
+decorations = "Title bar and borders in window captures."
+shadow = "Window captures only. JPEG gets a white margin."
+effects_mode = "A separate layer keeps the video clean, so you can change the effects on export."

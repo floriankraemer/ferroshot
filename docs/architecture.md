@@ -86,17 +86,19 @@ sequenceDiagram
     participant G as ferroshot-gui App
     participant S as Session
     participant B as CaptureBackend
-    U->>G: Ctrl+1
+    U->>G: Ctrl+1 or a card
     G->>S: request_capture(mode)
     S->>S: CountingDown until the delay is over
     S->>B: capture(mode, options) on a worker
     B-->>S: Capture
     S-->>G: SessionEvent::Captured
-    G->>U: status text
+    G->>U: editor
 ```
 
 `Session` moves through `Idle`, `CountingDown`, `Capturing` and `Captured`.
 A newer request replaces an older one, and the old result is dropped.
+"Current monitor" is resolved to a monitor when the request is made, in `ferroshot-app/src/monitor.rs`: the monitor with the Ferroshot window, else the one under the pointer.
+Which modes the window offers for the number of monitors is decided in `ferroshot-app/src/mode.rs`.
 
 ### Recording
 
@@ -135,6 +137,7 @@ See [Development](development.md#releases).
 - **i18n**: TOML catalogs in `crates/ferroshot-app/locales/`, English is the fallback, a test checks every catalog against English.
 - **Errors**: backend errors map to a small set (unsupported, permission denied, no window, invalid region) that the CLI turns into exit codes and the GUI into translated notices.
 - **Settings**: one `settings.toml`, shared by GUI and CLI. Recording uses its `[recording]` table.
+- **Design system**: the shared widgets are in `ferroshot-gui/src/views/widgets`, and `theme/colors.rs` derives readable colours from each theme.
 - **Privacy**: key display is off by default, keys pass a filter before they are stored, and no log or error message contains a key.
 
 ## 9. Decisions
@@ -154,6 +157,5 @@ The gates are listed in [Development](development.md#quality-gates).
 
 - The GUI covers a fraction of the library; see [Features](features.md).
 - No window or monitor capture on Wayland.
-- The window shadow option has no effect.
 - No recording backend has run on real hardware yet, see the [roadmap](recording-roadmap.md).
 - On Linux the tray icon needs a StatusNotifier host, and global shortcuts are not registered on Wayland.

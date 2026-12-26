@@ -1,6 +1,6 @@
-//! Records an X server for a few seconds and exports the result. It captures whatever `DISPLAY`
-//! shows, so it is ignored and needs `FERROSHOT_E2E=1`; run it under `xvfb-run` only. Needs
-//! `xdotool`.
+//! Record an X server for a few seconds and export the result. They capture whatever `DISPLAY`
+//! shows and change its monitors, so they are ignored and need `FERROSHOT_E2E=1`; run them under
+//! `xvfb-run` only. Need `xdotool`, `xrandr` and `xsetroot`.
 
 use super::{export, plugins, recording};
 use crate::project::{Entry, Project};
@@ -12,11 +12,15 @@ use ferroshot_core::settings::recording::{AudioSource, EffectsMode, KeyFilter};
 use gstreamer as gst;
 use gstreamer::prelude::*;
 use gstreamer_app::AppSink;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::mpsc;
+use std::sync::{Mutex, PoisonError, mpsc};
 use std::thread;
 use std::time::Duration;
+use x11rb::connection::Connection as _;
+
+/// The tests share one screen and one pointer.
+static SCREEN: Mutex<()> = Mutex::new(());
 
 /// Decodes a stream of a finished file into the sink named `out`.
 fn decode(path: &Path, branch: &str) -> Vec<gst::Sample> {
@@ -80,10 +84,18 @@ fn pause(millis: u64) {
     thread::sleep(Duration::from_millis(millis));
 }
 
-fn xdotool(args: &[&str]) {
-    let status = Command::new("xdotool").args(args).status().unwrap();
-    assert!(status.success());
+fn tool(name: &str, args: &[&str]) {
+    let status = Command::new(name).args(args).status().unwrap();
+    assert!(status.success(), "{name} {args:?}");
     pause(150);
+}
+
+fn xdotool(args: &[&str]) {
+    tool("xdotool", args);
+}
+
+fn output_dir() -> PathBuf {
+    std::env::var_os("FERROSHOT_E2E_DIR").map_or_else(std::env::temp_dir, Into::into)
 }
 
 fn record(output: &Path, settings: RecordingSettings) -> crate::Summary {
@@ -119,9 +131,10 @@ fn records_and_exports_an_x_display() {
     if std::env::var_os("FERROSHOT_E2E").is_none() {
         return;
     }
+    let _screen = SCREEN.lock().unwrap_or_else(PoisonError::into_inner);
     // Xvfb resets itself whenever its last client leaves.
     let _connection = x11rb::connect(None).unwrap();
-    let dir = std::env::var_os("FERROSHOT_E2E_DIR").map_or_else(std::env::temp_dir, Into::into);
+    let dir = output_dir();
     println!("capabilities: {:?}", super::capabilities());
     println!("devices: {:?}", super::audio_devices());
     let mut settings = RecordingSettings::default();
@@ -179,4 +192,77 @@ fn records_and_exports_an_x_display() {
     assert!(last_corner(&request.output) < 32);
     let late = first_sound(&request.output) - first_click(&request.project);
     assert!(late.abs() < 0.01, "the exported click is {late} s late");
+}
+
+/// The brightness of the last frame around a point.
+fn brightness(frame: &gst::Sample, (x, y): (u32, u32)) -> u32 {
+    let shape = frame.caps().unwrap().structure(0).unwrap();
+    let stride = (shape.get::<i32>("width").unwrap() as usize).next_multiple_of(4);
+    let picture = frame.buffer().unwrap().map_readable().unwrap();
+    let row = |dy: usize| {
+        let start = (y as usize - 4 + dy) * stride + x as usize - 4;
+        picture[start..start + 8].iter().map(|v| u32::from(*v))
+    };
+    (0..8).flat_map(row).sum::<u32>() / 64
+}
+
+/// The left monitor is as high as the screen, the right one covers its lower two thirds.
+#[test]
+#[ignore = "captures the X display; see the module comment"]
+fn records_all_monitors_of_an_x_display() {
+    if std::env::var_os("FERROSHOT_E2E").is_none() {
+        return;
+    }
+    let _screen = SCREEN.lock().unwrap_or_else(PoisonError::into_inner);
+    let (connection, number) = x11rb::connect(None).unwrap();
+    let root = &connection.setup().roots[number];
+    let (width, height) = (root.width_in_pixels, root.height_in_pixels);
+    let (half, third) = (width / 2, height / 3);
+    let left = format!("{half}/300x{height}/200+0+0");
+    let right = format!("{half}/300x{}/200+{half}+{third}", height - third);
+    tool("xrandr", &["--setmonitor", "left", &left, "screen"]);
+    tool("xrandr", &["--setmonitor", "right", &right, "none"]);
+    tool("xsetroot", &["-solid", "white"]);
+    let pointer = (u32::from(half + half / 2), u32::from(height - third));
+    xdotool(&["mousemove", &pointer.0.to_string(), &pointer.1.to_string()]);
+
+    let output = output_dir().join("all-monitors.mp4");
+    let mut settings = RecordingSettings::default();
+    settings.cursor.highlight = true;
+    let request = RecordingRequest {
+        target: Target::AllMonitors,
+        output: output.clone(),
+        settings,
+        include_pointer: true,
+    };
+    let running = recording::start(request, mpsc::channel().0).unwrap();
+    pause(1500);
+    let summary = Box::new(running).stop().unwrap();
+    println!("all monitors: {summary:?}");
+    tool("xsetroot", &["-solid", "black"]);
+    tool("xrandr", &["--delmonitor", "left"]);
+    tool("xrandr", &["--delmonitor", "right"]);
+
+    let gray = "demux.video_0 ! h264parse ! avdec_h264 ! videoconvert ! video/x-raw,format=GRAY8";
+    let frames = decode(&output, gray);
+    let frame = frames.last().unwrap();
+    let (w, h, zoom) = crate::desktop::encodable(width.into(), height.into());
+    let shape = frame.caps().unwrap().structure(0).unwrap();
+    assert_eq!(shape.get::<i32>("width"), Ok(w as i32));
+    assert_eq!(shape.get::<i32>("height"), Ok(h as i32));
+    let at = |(x, y): (u32, u32)| {
+        let place = |v: u32| (v as f32 * zoom) as u32;
+        brightness(frame, (place(x), place(y)))
+    };
+    let mirrored = (u32::from(half / 2), pointer.1);
+    assert!(at(mirrored) > 240, "the left monitor is white");
+    assert!(
+        at((pointer.0, u32::from(third) + 40)) > 240,
+        "so is the right one"
+    );
+    assert!(
+        at((pointer.0, u32::from(third) / 2)) < 16,
+        "the gap is black"
+    );
+    assert!(at(pointer) < 240, "the pointer is where it was put");
 }

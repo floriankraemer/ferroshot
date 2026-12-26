@@ -66,7 +66,7 @@ fn token_path(target: Target) -> Option<PathBuf> {
     let key = match target {
         Target::Monitor(id) => format!("monitor-{id}"),
         Target::Region(_) => "region".into(),
-        Target::CurrentMonitor => "monitor".into(),
+        Target::AllMonitors | Target::CurrentMonitor => "monitor".into(),
         Target::ActiveWindow | Target::WindowUnderCursor => "window".into(),
     };
     Some(

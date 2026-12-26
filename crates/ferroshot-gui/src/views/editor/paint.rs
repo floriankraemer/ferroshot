@@ -126,7 +126,7 @@ pub fn selection_frame(painter: &Painter, proj: &Projection, editor: &Editor, ac
 pub fn crop(painter: &Painter, proj: &Projection, image: Rect, crop: &PixelRect, accent: Color32) {
     let area = proj.rect_to_screen(crop);
     selection::paint_dim(painter, image, Some(area));
-    selection::paint_frame(painter, area, Color32::WHITE);
+    selection::paint_frame(painter, area, accent);
     let centers = Handle::ALL.map(|handle| {
         let at = handle.position(crop);
         proj.to_screen(ferroshot_core::annotate::Point2 {

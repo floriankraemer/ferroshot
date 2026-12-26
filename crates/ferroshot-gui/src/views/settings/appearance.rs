@@ -1,15 +1,22 @@
-use super::form::{choice, grid, row};
 use super::group::{Form, Group};
+use super::rows::{Row, choice_row, line};
 use super::tab::Tab;
-use crate::theme;
+use super::themes::theme_tiles;
 use egui::Ui;
 use ferroshot_app::i18n::{Language, t};
 
 pub const INTERFACE: Group = Group {
     tab: Tab::Appearance,
     title: "settings.group.interface",
-    terms: || vec!["settings.theme", "settings.language"],
+    terms: || vec!["settings.language"],
     show: interface,
+};
+
+pub const THEME: Group = Group {
+    tab: Tab::Appearance,
+    title: "settings.theme",
+    terms: Vec::new,
+    show: theme,
 };
 
 fn language_label(language: Language) -> String {
@@ -21,24 +28,13 @@ fn language_label(language: Language) -> String {
 
 fn interface(ui: &mut Ui, f: &mut Form) {
     let settings = &mut *f.settings;
-    grid(ui, "appearance", |ui| {
-        row(ui, t("settings.theme"), |ui| {
-            let themes = theme::choices();
-            let mut id = themes
-                .iter()
-                .map(|(id, _)| *id)
-                .find(|id| *id == settings.theme)
-                .unwrap_or(theme::DEFAULT_THEME);
-            let response = choice(ui, "theme", &mut id, &themes);
-            settings.theme = id.to_owned();
-            response
-        });
-        row(ui, t("settings.language"), |ui| {
-            let languages = Language::ALL.map(|l| (l, language_label(l)));
-            let mut language = Language::from_code(&settings.language).unwrap_or_default();
-            let response = choice(ui, "language", &mut language, &languages);
-            settings.language = language.code().to_owned();
-            response
-        });
-    });
+    let languages = Language::ALL.map(|l| (l, language_label(l)));
+    let mut language = Language::from_code(&settings.language).unwrap_or_default();
+    let row = Row::new(t("settings.language"));
+    choice_row(ui, row, "language", &mut language, &languages);
+    settings.language = language.code().to_owned();
+}
+
+fn theme(ui: &mut Ui, f: &mut Form) {
+    line(ui, |ui| theme_tiles(ui, &mut f.settings.theme));
 }

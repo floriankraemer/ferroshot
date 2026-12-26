@@ -4,17 +4,14 @@
 
 use egui::load::SizedTexture;
 use egui::{
-    Button, Color32, ColorImage, Context, Id, Image, Response, RichText, Role, Sense, Stroke,
-    StrokeKind, TextureHandle, TextureOptions, Ui, WidgetInfo, vec2,
+    Button, Color32, ColorImage, Context, Id, Image, Response, TextureHandle, TextureOptions, Ui,
+    vec2,
 };
 use ferroshot_app::editor::Tool;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 const ICON_PT: f32 = 16.0;
-const TOOL_ICON_PT: f32 = 20.0;
-const TOOL_BUTTON_PT: f32 = 32.0;
-const PRIMARY_HEIGHT: f32 = 36.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Icon {
@@ -47,9 +44,36 @@ pub enum Icon {
     Apply,
     Cancel,
     Revert,
-    Record,
-    Stop,
     Refresh,
+    Video,
+    Options,
+    Timer,
+    OnClick,
+    More,
+    ChevronDown,
+    ChevronUp,
+    FullScreen,
+    Monitor,
+    AppWindow,
+    WindowPointer,
+    Region,
+    RecordDot,
+    Film,
+    Palette,
+    Loading,
+    Pause,
+    Play,
+    StopCircle,
+    Keyboard,
+    Info,
+    Warning,
+    Error,
+    Success,
+    Mic,
+    Volume,
+    Power,
+    History,
+    Search,
 }
 
 impl Icon {
@@ -71,7 +95,7 @@ impl Icon {
     }
 
     #[cfg(test)]
-    const ALL: [Icon; 32] = [
+    const ALL: [Icon; 59] = [
         Self::Camera,
         Self::Save,
         Self::SaveAs,
@@ -101,9 +125,36 @@ impl Icon {
         Self::Apply,
         Self::Cancel,
         Self::Revert,
-        Self::Record,
-        Self::Stop,
         Self::Refresh,
+        Self::Video,
+        Self::Options,
+        Self::Timer,
+        Self::OnClick,
+        Self::More,
+        Self::ChevronDown,
+        Self::ChevronUp,
+        Self::FullScreen,
+        Self::Monitor,
+        Self::AppWindow,
+        Self::WindowPointer,
+        Self::Region,
+        Self::RecordDot,
+        Self::Film,
+        Self::Palette,
+        Self::Loading,
+        Self::Pause,
+        Self::Play,
+        Self::StopCircle,
+        Self::Keyboard,
+        Self::Info,
+        Self::Warning,
+        Self::Error,
+        Self::Success,
+        Self::Mic,
+        Self::Volume,
+        Self::Power,
+        Self::History,
+        Self::Search,
     ];
 
     fn svg(self) -> &'static str {
@@ -142,9 +193,36 @@ impl Icon {
             Self::Apply => lucide!("check"),
             Self::Cancel => lucide!("x"),
             Self::Revert => lucide!("rotate-ccw"),
-            Self::Record => lucide!("circle"),
-            Self::Stop => lucide!("square"),
             Self::Refresh => lucide!("refresh-cw"),
+            Self::Video => lucide!("video"),
+            Self::Options => lucide!("sliders-horizontal"),
+            Self::Timer => lucide!("timer"),
+            Self::OnClick => lucide!("mouse-pointer-click"),
+            Self::More => lucide!("ellipsis"),
+            Self::ChevronDown => lucide!("chevron-down"),
+            Self::ChevronUp => lucide!("chevron-up"),
+            Self::FullScreen => lucide!("fullscreen"),
+            Self::Monitor => lucide!("monitor"),
+            Self::AppWindow => lucide!("app-window"),
+            Self::WindowPointer => lucide!("square-mouse-pointer"),
+            Self::Region => lucide!("square-dashed"),
+            Self::RecordDot => lucide!("circle-dot"),
+            Self::Film => lucide!("film"),
+            Self::Palette => lucide!("palette"),
+            Self::Loading => lucide!("loader-circle"),
+            Self::Pause => lucide!("pause"),
+            Self::Play => lucide!("play"),
+            Self::StopCircle => lucide!("circle-stop"),
+            Self::Keyboard => lucide!("keyboard"),
+            Self::Info => lucide!("info"),
+            Self::Warning => lucide!("triangle-alert"),
+            Self::Error => lucide!("circle-alert"),
+            Self::Success => lucide!("circle-check"),
+            Self::Mic => lucide!("mic"),
+            Self::Volume => lucide!("volume-2"),
+            Self::Power => lucide!("power"),
+            Self::History => lucide!("history"),
+            Self::Search => lucide!("search"),
         }
     }
 }
@@ -159,37 +237,6 @@ pub fn button(ui: &mut Ui, icon: Icon, label: &str) -> Response {
 pub fn button_widget(ui: &Ui, icon: Icon, label: &str) -> Button<'static> {
     let image = tinted(ui, icon, ICON_PT);
     Button::image_and_text(image, label.to_owned())
-}
-
-/// The one call to action of a window: bigger, strong label, accent outline.
-pub fn primary_button(ui: &mut Ui, icon: Icon, label: &str) -> Response {
-    let image = tinted(ui, icon, ICON_PT);
-    let outline = Stroke::new(1.5, ui.visuals().selection.bg_fill);
-    let button = Button::image_and_text(image, RichText::new(label).strong())
-        .min_size(vec2(0.0, PRIMARY_HEIGHT))
-        .stroke(outline);
-    ui.add(button)
-}
-
-/// A square toggle button with only the icon. `label` names it for screen readers and the tooltip.
-pub fn tool_button(ui: &mut Ui, icon: Icon, selected: bool, label: &str) -> Response {
-    let size = vec2(TOOL_BUTTON_PT, TOOL_BUTTON_PT);
-    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-    let enabled = ui.is_enabled();
-    response.widget_info(|| WidgetInfo::selected(Role::Button, enabled, selected, label));
-    let visuals = ui.style().interact_selectable(&response, selected);
-    let frame = (
-        visuals.corner_radius,
-        visuals.weak_bg_fill,
-        visuals.bg_stroke,
-    );
-    ui.painter()
-        .rect(rect, frame.0, frame.1, frame.2, StrokeKind::Inside);
-    let area = egui::Rect::from_center_size(rect.center(), vec2(TOOL_ICON_PT, TOOL_ICON_PT));
-    image(ui.ctx(), icon, TOOL_ICON_PT)
-        .tint(visuals.fg_stroke.color)
-        .paint_at(ui, area);
-    response.on_hover_text(label)
 }
 
 fn tinted(ui: &Ui, icon: Icon, size_pt: f32) -> Image<'static> {

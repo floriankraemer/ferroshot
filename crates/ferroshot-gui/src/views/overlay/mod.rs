@@ -1,18 +1,21 @@
 //! The region overlay: one borderless, always-on-top window per monitor showing the dimmed desktop
 //! snapshot. All windows share one `RegionSelector`; this module maps pointer and keys to it.
 
+mod chrome;
 mod geometry;
 mod input;
 mod loupe;
 mod paint;
+mod place;
 
-use super::CONTENT_PADDING;
 use super::selection::handle_cursor;
 use crate::action::Action;
+use crate::theme;
 use crate::views::tiles::{self, Tile};
+use chrome::{ActionBar, Choice};
 use egui::{
-    Align2, Area, Context, CursorIcon, Frame, Id, Margin, Order, Rect, Sense, TextureOptions, Ui,
-    ViewportBuilder, ViewportCommand, ViewportId, vec2,
+    Context, CursorIcon, Pos2, Rect, Sense, Stroke, TextureOptions, Ui, ViewportBuilder,
+    ViewportCommand, ViewportId,
 };
 use ferroshot_app::i18n::t;
 use ferroshot_app::region::RegionSelector;
@@ -92,15 +95,22 @@ pub fn show(
     selector: &mut RegionSelector,
     desktop: &Capture,
     state: &mut OverlayViewState,
+    recording: bool,
 ) -> Vec<Action> {
     let mut actions = Vec::new();
     state.follow(desktop);
-    for monitor in geometry::monitors_of(desktop) {
+    let monitors = geometry::monitors_of(desktop);
+    for monitor in &monitors {
+        let session = Session {
+            desktop,
+            monitors: &monitors,
+            bar: ActionBar { recording },
+        };
         let id = ViewportId::from_hash_of(("region-overlay", monitor.id));
-        let window_scale = state.window_scale(&monitor);
+        let window_scale = state.window_scale(monitor);
         let raised =
-            ctx.show_viewport_immediate(id, builder(&monitor, window_scale), |ui, _class| {
-                window(ui, &monitor, selector, desktop, state)
+            ctx.show_viewport_immediate(id, builder(monitor, window_scale), |ui, _class| {
+                window(ui, monitor, &session, selector, state)
             });
         actions.extend(raised);
     }
@@ -119,11 +129,18 @@ fn builder(monitor: &Monitor, pixels_per_point: f32) -> ViewportBuilder {
         .with_inner_size(size)
 }
 
+/// What every overlay window of one selection shares.
+struct Session<'a> {
+    desktop: &'a Capture,
+    monitors: &'a [Monitor],
+    bar: ActionBar,
+}
+
 fn window(
     ui: &mut Ui,
     monitor: &Monitor,
+    session: &Session<'_>,
     selector: &mut RegionSelector,
-    desktop: &Capture,
     state: &mut OverlayViewState,
 ) -> Option<Action> {
     let ctx = ui.ctx().clone();
@@ -141,15 +158,140 @@ fn window(
     ui.allocate_rect(bounds, Sense::click_and_drag());
     #[cfg(test)]
     state.bounds.insert(monitor.id, bounds);
-    let ppp = ctx.pixels_per_point();
-    paint_snapshot(ui, monitor, desktop, state, bounds);
-    let hint = hint_panel(&ctx, monitor, selector);
-    let snapshot = Snapshot::read(&ctx, &monitor.rect, bounds.min, Some(hint));
-    let outcome = input::apply(selector, &snapshot);
-    paint_selection(ui, monitor, selector, bounds, ppp);
-    paint_loupe(ui, selector, desktop, &snapshot, bounds);
-    ctx.set_cursor_icon(cursor(selector, snapshot.pointer));
+    paint_snapshot(ui, monitor, session.desktop, state, bounds);
+    let hint = chrome::hint_bar(&ctx, monitor, selector);
+    let view = View {
+        monitor,
+        session,
+        bounds,
+        hint,
+    };
+    let (bar, choice) = view.actions(ui, selector);
+    let controls: Vec<Rect> = [Some(hint), bar].into_iter().flatten().collect();
+    let snapshot = Snapshot::read(&ctx, &monitor.rect, bounds.min, &controls);
+    let outcome = match choice {
+        Some(Choice::Cancel) => input::apply(selector, &escape()),
+        Some(Choice::Confirm) => input::apply(selector, &enter()),
+        None => input::apply(selector, &snapshot),
+    };
+    view.paint(ui, selector, &snapshot, &controls);
+    let at = ctx.input(|i| i.pointer.interact_pos());
+    let over_control = at.is_some_and(|p| controls.iter().any(|r| r.contains(p)));
+    ctx.set_cursor_icon(if over_control {
+        CursorIcon::Default
+    } else {
+        cursor(selector, snapshot.pointer)
+    });
     action_for(outcome)
+}
+
+/// The buttons do what their keys do.
+fn escape() -> Snapshot {
+    Snapshot {
+        escape: true,
+        ..Snapshot::default()
+    }
+}
+
+fn enter() -> Snapshot {
+    Snapshot {
+        confirm_key: true,
+        ..Snapshot::default()
+    }
+}
+
+/// One overlay window in one frame.
+struct View<'a> {
+    monitor: &'a Monitor,
+    session: &'a Session<'a>,
+    bounds: Rect,
+    hint: Rect,
+}
+
+impl View<'_> {
+    fn scene<'u>(&self, ui: &'u Ui) -> paint::Scene<'u> {
+        let colors = theme::colors(ui.ctx());
+        paint::Scene {
+            painter: ui.painter(),
+            bounds: self.bounds,
+            monitor: self.monitor.rect,
+            pixels_per_point: ui.ctx().pixels_per_point(),
+            tone: if self.session.bar.recording {
+                colors.error
+            } else {
+                colors.accent
+            },
+        }
+    }
+
+    /// The selection and its size badge, on the one window that shows most of it.
+    fn badge(&self, ui: &Ui, selector: &RegionSelector) -> Option<(Rect, paint::Badge)> {
+        let region = selector.rect().filter(|r| !r.is_empty())?;
+        if host(self.session.monitors, &region) != Some(self.monitor.id) {
+            return None;
+        }
+        let area = self.scene(ui).area(&region);
+        let visible = area.intersect(self.bounds);
+        let badge = paint::Badge::lay_out(ui.painter(), &region);
+        Some((visible, badge.placed(visible, self.bounds, self.hint)))
+    }
+
+    /// The buttons stay away while the pointer is dragging.
+    fn actions(&self, ui: &Ui, selector: &RegionSelector) -> (Option<Rect>, Option<Choice>) {
+        let placed = self.badge(ui, selector).filter(|_| !selector.is_dragging());
+        let Some((area, badge)) = placed else {
+            return (None, None);
+        };
+        let size = self.session.bar.size(ui);
+        let at = chrome::bar_origin(area, badge.rect, size, self.bounds, self.hint);
+        let choice = self.session.bar.show(ui.ctx(), self.monitor, at);
+        (Some(Rect::from_min_size(at, size)), choice)
+    }
+
+    fn paint(&self, ui: &Ui, selector: &RegionSelector, snapshot: &Snapshot, controls: &[Rect]) {
+        let scene = self.scene(ui);
+        scene.paint(selector.rect());
+        let badge = self.badge(ui, selector).map(|(_, badge)| badge);
+        let mut taken = controls.to_vec();
+        taken.extend(badge.as_ref().map(|badge| badge.rect));
+        if let Some(badge) = badge {
+            badge.paint(ui.painter(), &theme::colors(ui.ctx()));
+        }
+        let at = ui.input(|i| i.pointer.interact_pos());
+        let pointer = at.zip(snapshot.pointer);
+        let Some((at, cursor)) =
+            pointer.filter(|(at, _)| !controls.iter().any(|r| r.contains(*at)))
+        else {
+            return;
+        };
+        if selector.rect().is_none() {
+            guides(ui, self.bounds, at, scene.tone);
+        }
+        let loupe = loupe::Loupe {
+            capture: self.session.desktop,
+            selector,
+            bounds: self.bounds,
+            tone: scene.tone,
+            taken: &taken,
+        };
+        loupe.paint(ui.painter(), at, cursor);
+    }
+}
+
+/// The monitor showing the largest part of `region`.
+fn host(monitors: &[Monitor], region: &PixelRect) -> Option<u32> {
+    let shown = |m: &Monitor| {
+        let part = m.rect.intersect(region)?;
+        Some((u64::from(part.w) * u64::from(part.h), m.id))
+    };
+    monitors.iter().filter_map(shown).max().map(|(_, id)| id)
+}
+
+/// Lines through the pointer that help to aim before anything is selected.
+fn guides(ui: &Ui, bounds: Rect, at: Pos2, tone: egui::Color32) {
+    let stroke = Stroke::new(1.0, tone);
+    ui.painter().vline(at.x, bounds.y_range(), stroke);
+    ui.painter().hline(bounds.x_range(), at.y, stroke);
 }
 
 fn action_for(outcome: Outcome) -> Option<Action> {
@@ -179,57 +321,6 @@ fn paint_snapshot(
             .translate(bounds.min.to_vec2());
         tile.paint(ui.painter(), area);
     }
-}
-
-fn paint_selection(ui: &Ui, monitor: &Monitor, selector: &RegionSelector, bounds: Rect, ppp: f32) {
-    let scene = paint::Scene {
-        painter: ui.painter(),
-        bounds,
-        monitor: monitor.rect,
-        pixels_per_point: ppp,
-        accent: ui.visuals().selection.stroke.color,
-    };
-    scene.paint(selector.rect());
-}
-
-fn paint_loupe(
-    ui: &Ui,
-    selector: &RegionSelector,
-    desktop: &Capture,
-    snapshot: &Snapshot,
-    bounds: Rect,
-) {
-    let Some(cursor) = snapshot.pointer else {
-        return;
-    };
-    let Some(pointer_at) = ui.input(|i| i.pointer.interact_pos()) else {
-        return;
-    };
-    let loupe = loupe::Loupe {
-        capture: desktop,
-        selector,
-        bounds,
-    };
-    loupe.paint(ui.painter(), pointer_at, cursor);
-}
-
-/// The instructions at the top of the window; returns the area it covers.
-fn hint_panel(ctx: &Context, monitor: &Monitor, selector: &mut RegionSelector) -> Rect {
-    let offer_last = selector.rect().is_none() && selector.last().is_some();
-    let area = Area::new(Id::unique(("region-hint", monitor.id)))
-        .order(Order::Foreground)
-        .anchor(Align2::CENTER_TOP, vec2(0.0, f32::from(CONTENT_PADDING)));
-    let shown = area.show(ctx, |ui| {
-        Frame::popup(ui.style())
-            .inner_margin(Margin::same(CONTENT_PADDING))
-            .show(ui, |ui| {
-                ui.label(t("region.hint"));
-                if offer_last && ui.button(t("region.use_last")).clicked() {
-                    selector.restore_last();
-                }
-            });
-    });
-    shown.response.rect
 }
 
 fn cursor(selector: &RegionSelector, pointer: Option<Point>) -> CursorIcon {

@@ -1,7 +1,8 @@
 use super::*;
+use crate::command::Keymap;
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, vec2};
 use egui_kittest::Harness;
-use egui_kittest::kittest::Queryable;
+use egui_kittest::kittest::{By, NodeT, Queryable};
 use ferroshot_app::editor::Tool;
 use ferroshot_app::i18n::t;
 use ferroshot_core::annotate::Shape;
@@ -12,6 +13,7 @@ struct Fixture {
     editor: Editor,
     state: EditorViewState,
     actions: Vec<Action>,
+    keymap: Keymap,
 }
 
 fn harness() -> Harness<'static, Fixture> {
@@ -19,12 +21,14 @@ fn harness() -> Harness<'static, Fixture> {
         editor: Editor::new(RgbaImage::from_pixel(200, 100, Rgba([20, 40, 60, 255]))),
         state: EditorViewState::new(),
         actions: Vec::new(),
+        keymap: Keymap::resolve(&Default::default()),
     };
     let mut harness = Harness::builder()
         .with_size(vec2(900.0, 600.0))
         .build_ui_state(
             |ui, f: &mut Fixture| {
-                let raised = show(ui, &mut f.editor, &mut f.state);
+                ui.horizontal(|ui| zoom::show(ui, &mut f.state));
+                let raised = show(ui, &mut f.editor, &mut f.state, &f.keymap);
                 f.actions.extend(raised);
             },
             fixture,
@@ -57,7 +61,10 @@ fn on_image(harness: &Harness<'_, Fixture>, x: f32, y: f32) -> Pos2 {
 }
 
 fn use_tool(harness: &mut Harness<'_, Fixture>, tool: Tool) {
-    harness.get_by_label(t(tool.label_key())).click();
+    let button = By::new()
+        .role(egui::Role::Button)
+        .label(t(tool.label_key()));
+    harness.get(button).click();
     harness.run_steps(3);
 }
 
@@ -251,20 +258,6 @@ fn a_crop_is_dragged_adjusted_by_its_handles_and_applied_with_the_button() {
 }
 
 #[test]
-fn escape_drops_the_pending_crop() {
-    let mut harness = harness();
-    use_tool(&mut harness, Tool::Crop);
-    let (from, to) = (
-        on_image(&harness, 20.0, 20.0),
-        on_image(&harness, 120.0, 70.0),
-    );
-    drag(&mut harness, from, to);
-    harness.key_press(Key::Escape);
-    harness.run_steps(3);
-    assert_eq!(harness.state().editor.pending_crop(), None);
-}
-
-#[test]
 fn the_texture_is_uploaded_again_only_after_the_document_changes() {
     let mut harness = harness();
     let id = |h: &Harness<'_, Fixture>| h.state().state.first_texture_id();
@@ -307,4 +300,71 @@ fn the_history_buttons_raise_actions_only_when_there_is_something_to_undo() {
     harness.get_by_label(t("cmd.undo")).click();
     harness.run_steps(3);
     assert_eq!(harness.state().actions, vec![Action::Undo]);
+}
+
+fn canvas(harness: &Harness<'_, Fixture>) -> (Pos2, egui::Vec2) {
+    let state = &harness.state().state;
+    (state.projection.origin, state.canvas_size())
+}
+
+#[test]
+fn every_tool_shows_its_properties_and_leaves_the_canvas_where_it_is() {
+    let mut harness = harness();
+    let before = canvas(&harness);
+    for tool in Tool::ALL {
+        use_tool(&mut harness, tool);
+        assert_eq!(canvas(&harness), before, "{tool:?}");
+        let wanted = style_controls::options_for(tool);
+        let red = harness.query_by_label(t("color.red")).is_some();
+        assert_eq!(red, wanted.color, "{tool:?}");
+        let switch = By::new().role(egui::Role::Switch).label(t("editor.fill"));
+        let fill = harness.query(switch).is_some();
+        assert_eq!(fill, wanted.fill, "{tool:?}");
+        if let Some(hint) = wanted.hint {
+            harness.get_by_label(t(hint));
+        }
+    }
+}
+
+#[test]
+fn the_colours_the_slider_and_the_switch_change_the_style() {
+    let mut harness = harness();
+    use_tool(&mut harness, Tool::Rect);
+    harness.get_by_label(t("color.blue")).click();
+    harness.run_steps(3);
+    assert_eq!(harness.state().editor.style().color, [0, 144, 255, 255]);
+    let switch = By::new().role(egui::Role::Switch).label(t("editor.fill"));
+    harness.get(switch).click();
+    harness.run_steps(3);
+    assert_eq!(
+        harness.state().editor.style().fill,
+        Some([0, 144, 255, 255])
+    );
+    harness.get_by_label(t("color.black")).click();
+    harness.run_steps(3);
+    assert_eq!(harness.state().editor.style().fill, Some([17, 17, 17, 255]));
+    let slider = By::new().role(egui::Role::Slider).label(t("editor.width"));
+    harness.get(slider).focus();
+    harness.run_steps(3);
+    harness.key_press(Key::ArrowRight);
+    harness.run_steps(3);
+    assert!((harness.state().editor.style().width - 5.0).abs() < f32::EPSILON);
+}
+
+#[test]
+fn undo_and_redo_are_enabled_only_with_something_to_take_back() {
+    let disabled =
+        |h: &Harness<'_, Fixture>, key| h.get_by_label(t(key)).accesskit_node().is_disabled();
+    let mut harness = harness();
+    assert!(disabled(&harness, "cmd.undo") && disabled(&harness, "cmd.redo"));
+    use_tool(&mut harness, Tool::Rect);
+    let (from, to) = (
+        on_image(&harness, 20.0, 20.0),
+        on_image(&harness, 80.0, 60.0),
+    );
+    drag(&mut harness, from, to);
+    assert!(!disabled(&harness, "cmd.undo") && disabled(&harness, "cmd.redo"));
+    assert!(harness.state_mut().editor.undo());
+    harness.run_steps(3);
+    assert!(disabled(&harness, "cmd.undo") && !disabled(&harness, "cmd.redo"));
 }

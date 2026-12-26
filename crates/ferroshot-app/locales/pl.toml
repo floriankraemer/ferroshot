@@ -35,9 +35,6 @@ confirm = "Potwierdź"
 delete = "Usuń"
 repeat_last_region = "Powtórz ostatni obszar"
 
-[welcome]
-hint = "Wybierz tryb przechwytywania, aby wykonać zrzut ekranu."
-
 [notice]
 captured = "Przechwycono {w}×{h} pikseli"
 capture_failed = "Przechwytywanie nie powiodło się: {reason}"
@@ -60,12 +57,12 @@ history.many = "{n} zrzutów w historii"
 history.other = "{n} zrzutu w historii"
 
 [mode]
-title = "Tryb przechwytywania"
 full_screen = "Pełny ekran"
 current_monitor = "Bieżący monitor"
 active_window = "Aktywne okno"
 window_under_cursor = "Okno pod kursorem"
 region = "Prostokątny obszar"
+all_monitors = "Wszystkie monitory"
 
 [state]
 idle = "Gotowe"
@@ -98,7 +95,6 @@ pixelate = "Pikselizacja"
 crop = "Przytnij"
 
 [editor]
-color = "Kolor"
 width = "Grubość linii"
 fill = "Wypełnienie"
 text_size = "Rozmiar tekstu"
@@ -111,6 +107,7 @@ zoom_actual = "Rzeczywisty rozmiar (100%)"
 zoom_in = "Powiększ"
 zoom_out = "Pomniejsz"
 zoom_percent = "{n}%"
+custom_color = "Własny kolor"
 
 [region]
 hint = "Przeciągnij, aby zaznaczyć obszar. Enter zatwierdza, Esc anuluje."
@@ -147,6 +144,7 @@ delay_value.one = "{n} sekunda"
 delay_value.few = "{n} sekundy"
 delay_value.many = "{n} sekund"
 delay_value.other = "{n} sekundy"
+autosave = "Zmiany działają od razu."
 
 [error]
 unsupported = "Przechwytywanie ekranu nie jest obsługiwane w tym systemie"
@@ -284,9 +282,10 @@ missing_plugin = "Brakuje pakietu {name}. Zainstaluj go i uruchom Ferroshot pono
 no_encoder = "W tym systemie nie działa żaden koder H.264."
 region_too_small = "Obszar jest za mały. Potrzeba co najmniej {size} × {size} pikseli."
 region_spans = "Obszar obejmuje więcej niż jeden monitor. Wybierz obszar na jednym monitorze."
+several_monitors = "Ten system nie może nagrywać kilku monitorów w jednym filmie. Wybierz zamiast tego „Bieżący monitor”."
 region_off_screen = "Obszar nie leży na wybranym ekranie. Wybierz ekran, na którym jest widoczny."
 no_window = "Nie ma okna do nagrania."
-screen_changed = "Rozmiar nagrywanego ekranu się zmienił."
+screen_changed = "Nagrywane ekrany się zmieniły."
 window_closed = "Nagrywane okno zostało zamknięte."
 device_lost = "Utracono urządzenie: {name}"
 io = "Nie można odczytać lub zapisać pliku: {reason}"
@@ -298,7 +297,6 @@ video = "Wideo"
 cursor = "Wskaźnik i kliknięcia"
 keys = "Naciśnięte klawisze"
 audio = "Dźwięk"
-preview = "Podgląd efektów"
 save_dir = "Folder nagrań"
 filename_template = "Nazwa pliku nagrania"
 fps = "Klatki na sekundę"
@@ -362,3 +360,50 @@ title = "Eksport nagrania"
 hint = "Eksport tworzy nowe wideo z tymi efektami. Nagranie pozostaje bez zmian."
 delete_project = "Usuń plik projektu po eksporcie"
 export = "Eksportuj"
+
+[ui]
+screenshot = "Zrzut ekranu"
+options = "Opcje"
+more = "Więcej"
+copy = "Kopiuj"
+save_more = "Więcej opcji zapisu i otwierania"
+after_saving = "Dostępne po zapisaniu"
+no_delay = "Bez opóźnienia"
+dismiss = "Zamknij powiadomienie"
+clear_search = "Wyczyść wyszukiwanie"
+copied = "Skopiowano"
+
+[launcher]
+title_screenshot = "Co chcesz przechwycić?"
+title_record = "Co chcesz nagrać?"
+full_screen = "Cały ekran"
+current_monitor = "Tylko monitor z tym oknem"
+active_window = "Okno na pierwszym planie"
+window_under_cursor = "Okno, które wskazujesz"
+region = "Zaznacz prostokąt na ekranie"
+all_monitors = "Wszystkie monitory na jednym obrazie"
+all_monitors_record = "Wszystkie monitory w jednym filmie"
+
+[hint]
+select = "Kliknij kształt i przeciągnij, aby go przesunąć."
+blur = "Przeciągnij po obszarze do rozmycia."
+pixelate = "Przeciągnij po obszarze do pikselizacji."
+
+[color]
+red = "Czerwony"
+orange = "Pomarańczowy"
+yellow = "Żółty"
+green = "Zielony"
+blue = "Niebieski"
+purple = "Fioletowy"
+black = "Czarny"
+white = "Biały"
+
+[help]
+remember_mode = "Zaczyna od ostatnio użytego trybu zamiast domyślnego."
+quality = "Dla JPEG i WebP. Wyższa wartość wygląda lepiej, ale daje większy plik."
+delay = "To także odliczanie przed nagraniem."
+on_click = "Robi zrzut przy następnym kliknięciu zamiast po opóźnieniu."
+decorations = "Pasek tytułu i ramki na zrzutach okien."
+shadow = "Tylko dla zrzutów okien. JPEG dostaje biały margines."
+effects_mode = "Osobna warstwa nie zmienia wideo, więc efekty możesz zmienić przy eksporcie."

@@ -48,6 +48,7 @@ pub fn error_message(err: &RecordError) -> String {
             &[("size", &side.to_string())],
         ),
         RecordError::RegionSpansMonitors => tr("record.error.region_spans", &[]),
+        RecordError::SeveralMonitors => tr("record.error.several_monitors", &[]),
         RecordError::RegionOffScreen => tr("record.error.region_off_screen", &[]),
         RecordError::NoWindow => tr("record.error.no_window", &[]),
         RecordError::ScreenChanged => tr("record.error.screen_changed", &[]),

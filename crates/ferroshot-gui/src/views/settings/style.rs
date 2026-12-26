@@ -1,20 +1,15 @@
-//! The rows that style the pointer effects and the key display, shared by the recording settings and
-//! the export dialog.
+//! The rows that style the pointer effects and the key display, shared by the effects page and the
+//! export window.
 
-use super::form::{choice, grid, row};
-use super::{CONTROL_HEIGHT, ROW_GAP};
-use egui::{Checkbox, Slider, Ui, vec2};
+use super::anchor::anchor_row;
+use super::rows::{Row, choice_row, slider_row, toggle_row, warning};
+use crate::views::widgets::ValueSlider;
+use egui::Ui;
 use ferroshot_app::i18n::t;
-use ferroshot_core::settings::recording::{Anchor, CursorEffects, KeyFilter, KeyOverlay, KeyStyle};
+use ferroshot_core::settings::recording::{CursorEffects, KeyFilter, KeyOverlay, KeyStyle};
 use ferroshot_record::InputAccess;
 
-/// The control sizes of an option page, so that labels and controls line up.
-pub fn page_metrics(ui: &mut Ui) {
-    let spacing = ui.spacing_mut();
-    spacing.item_spacing = vec2(8.0, ROW_GAP);
-    spacing.interact_size.y = CONTROL_HEIGHT;
-    spacing.icon_spacing = 6.0;
-}
+const COLOR_SIZE: [f32; 2] = [48.0, 24.0];
 
 /// Why clicks and keys cannot be recorded, as a catalog key; `None` when they can, or when that is
 /// not known yet.
@@ -27,79 +22,92 @@ pub fn input_blocked(access: Option<InputAccess>, opted_in: bool) -> Option<&'st
     }
 }
 
-fn percent(ui: &mut Ui, value: &mut u32, min: u32, enabled: bool) -> egui::Response {
-    ui.add_enabled(enabled, Slider::new(value, min..=100).suffix(" %"))
+fn percent(value: f64) -> String {
+    format!("{value} %")
 }
 
 /// The pointer effects that are drawn into the video.
 pub fn cursor_rows(ui: &mut Ui, cursor: &mut CursorEffects, clicks_available: bool) {
-    ui.checkbox(&mut cursor.highlight, t("record.settings.highlight"));
-    grid(ui, "cursor-highlight", |ui| highlight_rows(ui, cursor));
+    let row = Row::new(t("record.settings.highlight"));
+    toggle_row(ui, row, &mut cursor.highlight);
+    highlight_rows(ui, cursor);
     click_rows(ui, cursor, clicks_available);
 }
 
 fn highlight_rows(ui: &mut Ui, cursor: &mut CursorEffects) {
     let on = cursor.highlight;
-    row(ui, t("record.settings.highlight_colour"), |ui| {
-        ui.add_enabled_ui(on, |ui| ui.color_edit_button_srgb(&mut cursor.colour.0))
-            .inner
-    });
-    row(ui, t("record.settings.highlight_opacity"), |ui| {
-        percent(ui, &mut cursor.opacity, 0, on)
-    });
-    row(ui, t("record.settings.highlight_radius"), |ui| {
-        ui.add_enabled(on, Slider::new(&mut cursor.radius, 8..=200))
+    let sub = |key| Row::new(t(key)).sub().enabled(on);
+    let row = sub("record.settings.highlight_colour");
+    color_row(ui, row, &mut cursor.colour.0);
+    let key = "record.settings.highlight_opacity";
+    let slider = ValueSlider::new(&mut cursor.opacity, 0..=100, t(key)).format(percent);
+    slider_row(ui, sub(key), slider);
+    let key = "record.settings.highlight_radius";
+    let slider = ValueSlider::new(&mut cursor.radius, 8..=200, t(key));
+    slider_row(ui, sub(key), slider);
+}
+
+fn color_row(ui: &mut Ui, row: Row, colour: &mut [u8; 3]) {
+    row.show(ui, COLOR_SIZE[0], |ui, name| {
+        ui.spacing_mut().interact_size = COLOR_SIZE.into();
+        ui.color_edit_button_srgb(colour).labelled_by(name);
     });
 }
 
 /// A switch that needs input events. One already on can still be turned off without them.
 fn input_switch(ui: &mut Ui, value: &mut bool, label: &str, available: bool) {
-    let enabled = available || *value;
-    ui.add_enabled(enabled, Checkbox::new(value, label));
+    let row = Row::new(label).enabled(available || *value);
+    toggle_row(ui, row, value);
 }
 
 fn click_rows(ui: &mut Ui, cursor: &mut CursorEffects, available: bool) {
     let animation = t("record.settings.click_animation");
     input_switch(ui, &mut cursor.click_animation, animation, available);
-    grid(ui, "cursor-click", |ui| {
-        row(ui, t("record.settings.click_colour"), |ui| {
-            let response = ui.add_enabled_ui(cursor.click_animation, |ui| {
-                ui.color_edit_button_srgb(&mut cursor.click_colour.0)
-            });
-            response.inner
-        });
-    });
+    let row = Row::new(t("record.settings.click_colour"))
+        .sub()
+        .enabled(cursor.click_animation);
+    color_row(ui, row, &mut cursor.click_colour.0);
 }
 
 /// The click sound, which goes into the audio while recording.
 pub fn sound_rows(ui: &mut Ui, cursor: &mut CursorEffects, clicks_available: bool) {
     let sound = t("record.settings.click_sound");
     input_switch(ui, &mut cursor.click_sound, sound, clicks_available);
-    grid(ui, "cursor-sound", |ui| {
-        row(ui, t("record.settings.click_volume"), |ui| {
-            percent(ui, &mut cursor.click_volume, 0, cursor.click_sound)
-        });
-    });
+    let key = "record.settings.click_volume";
+    let row = Row::new(t(key)).sub().enabled(cursor.click_sound);
+    let slider = ValueSlider::new(&mut cursor.click_volume, 0..=100, t(key)).format(percent);
+    slider_row(ui, row, slider);
 }
 
-/// The switch that shows keys, with the privacy warning next to it.
+/// The switch that shows keys, with the privacy warning below it.
 pub fn show_keys(ui: &mut Ui, keys: &mut KeyOverlay, available: bool) {
     let label = t("record.settings.show_keys");
     input_switch(ui, &mut keys.show, label, available);
-    ui.colored_label(ui.visuals().warn_fg_color, t("record.settings.privacy"));
+    warning(ui, t("record.settings.privacy"));
 }
 
-pub fn key_rows(ui: &mut Ui, keys: &mut KeyOverlay) {
-    let on = keys.show;
-    ui.add_enabled_ui(on, |ui| {
-        grid(ui, "keys", |ui| {
-            key_choices(ui, keys);
-            key_sliders(ui, keys);
-        });
-    });
+/// How the keys look; `available` is false where they cannot be recorded.
+pub fn key_rows(ui: &mut Ui, keys: &mut KeyOverlay, available: bool) {
+    let on = available && keys.show;
+    let sub = |key| Row::new(t(key)).sub().enabled(on);
+    filter_row(ui, sub("record.settings.filter"), keys);
+    anchor_row(ui, sub("record.settings.anchor"), &mut keys.anchor);
+    let key = "record.settings.margin";
+    let slider = ValueSlider::new(&mut keys.margin, 0..=1000, t(key)).logarithmic();
+    slider_row(ui, sub(key), slider);
+    let key = "record.settings.key_size";
+    let slider = ValueSlider::new(&mut keys.size, 16..=200, t(key));
+    slider_row(ui, sub(key), slider);
+    style_row(ui, sub("record.settings.key_style"), keys);
+    let key = "record.settings.key_opacity";
+    let slider = ValueSlider::new(&mut keys.opacity, 10..=100, t(key)).format(percent);
+    slider_row(ui, sub(key), slider);
+    let key = "record.settings.display_ms";
+    let slider = ValueSlider::new(&mut keys.display_ms, 200..=10_000, t(key)).logarithmic();
+    slider_row(ui, sub(key), slider);
 }
 
-fn key_choices(ui: &mut Ui, keys: &mut KeyOverlay) {
+fn filter_row(ui: &mut Ui, row: Row, keys: &mut KeyOverlay) {
     let named = |key: &'static str| t(key).to_owned();
     let filters = [
         (
@@ -108,41 +116,15 @@ fn key_choices(ui: &mut Ui, keys: &mut KeyOverlay) {
         ),
         (KeyFilter::All, named("record.settings.all_keys")),
     ];
-    row(ui, t("record.settings.filter"), |ui| {
-        choice(ui, "key-filter", &mut keys.filter, &filters)
-    });
-    let anchors = [
-        (Anchor::TopLeft, named("record.settings.top_left")),
-        (Anchor::TopCentre, named("record.settings.top_centre")),
-        (Anchor::TopRight, named("record.settings.top_right")),
-        (Anchor::BottomLeft, named("record.settings.bottom_left")),
-        (Anchor::BottomCentre, named("record.settings.bottom_centre")),
-        (Anchor::BottomRight, named("record.settings.bottom_right")),
-    ];
-    row(ui, t("record.settings.anchor"), |ui| {
-        choice(ui, "key-anchor", &mut keys.anchor, &anchors)
-    });
+    choice_row(ui, row, "key-filter", &mut keys.filter, &filters);
+}
+
+fn style_row(ui: &mut Ui, row: Row, keys: &mut KeyOverlay) {
+    let named = |key: &'static str| t(key).to_owned();
     let styles = [
         (KeyStyle::Dark, named("record.settings.style_dark")),
         (KeyStyle::Light, named("record.settings.style_light")),
         (KeyStyle::Outline, named("record.settings.style_outline")),
     ];
-    row(ui, t("record.settings.key_style"), |ui| {
-        choice(ui, "key-style", &mut keys.style, &styles)
-    });
-}
-
-fn key_sliders(ui: &mut Ui, keys: &mut KeyOverlay) {
-    row(ui, t("record.settings.margin"), |ui| {
-        ui.add(Slider::new(&mut keys.margin, 0..=1000).logarithmic(true))
-    });
-    row(ui, t("record.settings.key_size"), |ui| {
-        ui.add(Slider::new(&mut keys.size, 16..=200))
-    });
-    row(ui, t("record.settings.key_opacity"), |ui| {
-        percent(ui, &mut keys.opacity, 10, true)
-    });
-    row(ui, t("record.settings.display_ms"), |ui| {
-        ui.add(Slider::new(&mut keys.display_ms, 200..=10_000).logarithmic(true))
-    });
+    choice_row(ui, row, "key-style", &mut keys.style, &styles);
 }

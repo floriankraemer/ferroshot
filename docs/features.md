@@ -10,16 +10,18 @@ The Status column tells where each function stands today:
 
 | Mode | Command line | GUI shortcut | Status |
 | --- | --- | --- | --- |
-| Full screen (all monitors) | `-f` | `Ctrl+1` | Done |
-| Current monitor (under the pointer) | `-m` | `Ctrl+2` | Done |
+| Full screen (**All monitors** with several monitors) | `-f` | `Ctrl+1` | Done |
+| Current monitor (with the Ferroshot window, else under the pointer) | `-m` | `Ctrl+2` | Done |
 | Active window | `-a` | `Ctrl+3` | Done on X11, Windows and macOS |
 | Window under cursor | `-u` | `Ctrl+4` | Done on X11, Windows and macOS |
 | Rectangular region | `-r X,Y,WxH` | `Ctrl+5` | Done |
 
+With one monitor the window does not offer **Current monitor**, and a stored choice of it behaves as **Full screen**.
+
 Every mode is served from one shot of the whole desktop that is then cropped.
 The Wayland portal gives no window list, so the window modes fail there; see [Platforms](platforms.md).
 
-The region selection model supports dragging a new rectangle, moving and resizing it by its handles, accepting on mouse release, and reusing the last region.
+The region overlay supports dragging a new rectangle, moving and resizing it by its handles or the arrow keys, and reusing the last region; [A first tour](interface.md#the-region-overlay) lists the keys.
 It lives in `ferroshot-app/src/region.rs`; the overlay window in `ferroshot-gui/src/views/overlay` uses it.
 
 ## Delay and options
@@ -28,10 +30,13 @@ It lives in `ferroshot-app/src/region.rs`; the overlay window in `ferroshot-gui/
 | --- | --- | --- |
 | Delay | 0 to 60000 ms, default 0 | Done |
 | Wait for Enter first (`--onclick`) | CLI only | Done |
+| Wait for a mouse click instead of a delay (**On click**) | GUI only, off | Implemented |
+| Quit after saving or copying | GUI only, off | Done |
 | Include the pointer | off | Done on X11, Windows, macOS |
 | Include window decorations | on | Done |
-| Include the window shadow | off | Stored, but no backend draws a shadow yet |
+| Include the window shadow | off | Done for the window modes: Ferroshot draws the shadow on a transparent margin |
 
+While the delay runs, the window stays on screen with the seconds left and a **Cancel** button (`Esc`).
 The capture session counts the delay down on a clock, can cancel it, runs the capture on a worker thread, drops the result of a superseded request, and keeps a history of captures.
 This is in `ferroshot-app/src/session.rs`.
 
@@ -39,22 +44,22 @@ This is in `ferroshot-app/src/session.rs`.
 
 The editor model in `ferroshot-app/src/editor` and the drawing engine in `ferroshot-core/src/annotate` provide:
 
-| Tool | Notes |
-| --- | --- |
-| Select | Click a shape to select it, drag to move it |
-| Pen | Free-hand stroke |
-| Highlighter | Free-hand stroke, semi-transparent |
-| Line | |
-| Arrow | |
-| Rectangle | Optional fill |
-| Ellipse | Optional fill |
-| Text | DejaVu Sans, adjustable size |
-| Step marker | Numbered circle |
-| Blur | Blurs the area under the rectangle |
-| Pixelate | Pixelates the area under the rectangle |
-| Crop | Pending crop rectangle that is applied or discarded, and can be restored |
+| Tool | Key | Notes |
+| --- | --- | --- |
+| Select | `V` | Click a shape to select it, drag to move it |
+| Pen | `P` | Free-hand stroke |
+| Highlighter | `H` | Free-hand stroke, semi-transparent |
+| Line | `L` | |
+| Arrow | `A` | |
+| Rectangle | `R` | Optional fill |
+| Ellipse | `E` | Optional fill |
+| Text | `T` | DejaVu Sans, adjustable size |
+| Step marker | `M` | Numbered circle |
+| Blur | `B` | Blurs the area under the rectangle |
+| Pixelate | `X` | Pixelates the area under the rectangle |
+| Crop | `C` | Pending crop rectangle that is applied or discarded, and can be restored |
 
-Colour, line width, fill and text size are part of the editor style.
+The strip above the image offers eight colours and a custom one, a line width of 1 to 24 (the highlighter keeps its own, 18 by default), a fill switch and a text size of 8 to 96, as far as the tool uses them.
 Undo and redo cover every change.
 Shapes are stored in image pixel coordinates and rendered onto the base image on save and copy.
 Status: Done.
@@ -73,6 +78,11 @@ Status: Done.
 | Copy the file path | Done |
 | Open the containing folder, open with another program | Done |
 | After capture: open editor, save, copy, save and copy | Done |
+
+**Copy** and **Save** are the two main buttons below the image.
+**Copy** shows a check and **Copied** for about 1.5 seconds.
+The arrow next to **Save** holds **Save as…**, **Copy file path**, **Open containing folder** and **Open with…**; the last three need a saved file.
+**Discard** drops the capture and returns to the start screen.
 
 Annotations are included in what is saved and copied.
 
@@ -99,7 +109,7 @@ The [roadmap](recording-roadmap.md#state-of-testing) lists what ran on which sys
 
 | Function | Status |
 | --- | --- |
-| Record what the capture mode says (one monitor, a window or a region) to MP4 (H.264, AAC), 30 or 60 fps | Implemented; no single window on X11 |
+| Record what the capture mode says (all monitors, one monitor, a window or a region) to MP4 (H.264, AAC), 30 or 60 fps | Implemented; no single window on X11, one monitor at a time on Wayland and macOS |
 | Pause, resume, stop from the window, the tray or global shortcuts | Implemented; no global shortcuts on Wayland |
 | Pointer halo, click animation, click sound | Implemented |
 | Pressed keys as keycaps, with a filter and a pause shortcut | Implemented, off by default |
@@ -113,13 +123,18 @@ Shortcuts apply inside the Ferroshot window.
 
 | Command | Default | Id in `[keymap]` |
 | --- | --- | --- |
+| Take a new screenshot with the selected mode | `Ctrl+N` | `take_screenshot` |
 | Full screen | `Ctrl+1` | `capture_full_screen` |
 | Current monitor | `Ctrl+2` | `capture_current_monitor` |
 | Active window | `Ctrl+3` | `capture_active_window` |
 | Window under cursor | `Ctrl+4` | `capture_window_under_cursor` |
 | Rectangular region | `Ctrl+5` | `capture_region` |
 | Save | `Ctrl+S` | `save` |
+| Save as | `Ctrl+Shift+S` | `save_as` |
 | Copy to clipboard | `Ctrl+C` | `copy` |
+| Copy file path | none | `copy_path` |
+| Open containing folder | none | `open_folder` |
+| Cancel a countdown; in the editor, step back, and close an unchanged capture | `Escape` | `cancel` |
 | Undo | `Ctrl+Z` | `undo` |
 | Redo | `Ctrl+Y` | `redo` |
 | Start or stop recording | `Ctrl+R` | `record_toggle` |
@@ -128,11 +143,13 @@ Shortcuts apply inside the Ferroshot window.
 | Open recording project | `Ctrl+O` | `open_project` |
 | Settings | `Ctrl+,` | `settings` |
 | Quit | `Ctrl+Q` | `quit` |
+| Editor tools | see [Annotation tools](#annotation-tools) | `tool_select`, `tool_pen`, `tool_highlighter`, `tool_line`, `tool_arrow`, `tool_rect`, `tool_ellipse`, `tool_text`, `tool_marker`, `tool_blur`, `tool_pixelate`, `tool_crop` |
 
 Change a binding in the `[keymap]` table of [settings.toml](settings.md).
 An empty text unbinds the command.
 
 The platform's copy keys run the command bound to `Ctrl+C`: `Cmd+C` on macOS, `Ctrl+C` and `Ctrl+Insert` on Windows and Linux.
+While a text field has the keyboard, no window shortcut applies.
 The copied image includes the annotations and can be pasted into other applications.
 
 ### Global shortcuts
@@ -141,10 +158,14 @@ The copied image includes the annotations and can be pasted into other applicati
 They are registered with the operating system through `global-hotkey`, except on Wayland.
 Wayland has no portable way to do it; see [Platforms](platforms.md).
 
-Recording has three global shortcuts:
+These are the defaults:
 
 | Command | Default | Id in `[keymap]` |
 | --- | --- | --- |
+| Capture with the current mode | `Print` | `global_capture` |
+| Capture the full screen | `Shift+Print` | `global_full_screen` |
+| Capture the active window | `Meta+Print`, on Windows `Ctrl+Print` | `global_active_window` |
+| Capture a rectangular region | `Meta+Shift+Print` | `global_region` |
 | Start or stop recording | `Ctrl+Alt+R` | `global_record_toggle` |
 | Pause or resume recording | `Ctrl+Alt+P` | `global_record_pause` |
 | Show or hide pressed keys | `Ctrl+Alt+H` | `global_record_keys` |
@@ -158,11 +179,11 @@ Recording has three global shortcuts:
   Without a host the app runs without a tray icon.
   The code is in `ferroshot-gui/src/system/tray/`.
 - `ferroshot-app/src/notice.rs` translates every outcome and error (saved, copied, folder opened, permission denied and so on) into the user's language.
-  While the window is on screen, each one appears as a toast in its lower right corner: 4 seconds for info, 8 seconds for errors.
+  While the window is on screen, each one appears as a toast in its lower right corner, above the Copy and Save bar: 4 seconds for info, 8 seconds for errors.
   While the window is hidden, it is sent as an operating system notification through `notify-rust`.
   Clicking a toast that names a saved file opens its folder.
   On Linux, clicking the system notification does the same.
-  The countdown of a delayed capture is always sent as a system notification.
+  While the window is on screen, it shows the countdown of a delayed capture itself; otherwise a delay of two seconds or more is also announced as a system notification.
 - A second start of `ferroshot-gui` asks the running instance to act instead of opening another window.
   The instance shows its window, or starts the capture that the command line of the second start asks for.
   The guard is in `ferroshot-app/src/instance.rs`.

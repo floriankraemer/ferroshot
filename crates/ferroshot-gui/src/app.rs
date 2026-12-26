@@ -7,22 +7,23 @@ mod window;
 
 pub use shell::Shell;
 
-use crate::action::{Action, Options};
-use crate::command::Keymap;
+use crate::action::{Action, Kind, Options};
+use crate::command::{Command, Keymap, global_texts};
 use crate::system::notify;
 use crate::theme;
 use crate::views::editor::EditorViewState;
 use crate::views::export::ExportView;
-use crate::views::main_window::{self, Targets};
 use crate::views::notifications::Toasts;
 use crate::views::overlay::{self, OverlayViewState};
 use crate::views::settings::{RecordingInfo, SettingsView};
-use crate::views::{click_catcher, toolbar};
-use eframe::egui::{CentralPanel, Color32, Context, Frame, Panel, Ui, ViewportCommand};
+use crate::views::{action_bar, click_catcher};
+use crate::views::{main_window, model};
+use eframe::egui::{Color32, Context, Popup, Ui, ViewportCommand};
 use ferroshot_app::i18n::{Language, t, tn};
 use ferroshot_app::mode::ModeChoice;
 use ferroshot_app::recording::{RecordingSession, RecordingState};
 use ferroshot_app::workflow::{Notice, Progress, Workflow};
+use ferroshot_core::capture::CaptureMode;
 use std::path::PathBuf;
 use std::time::Duration;
 use window::Window;
@@ -31,6 +32,8 @@ use window::Window;
 const PENDING_TICK: Duration = Duration::from_millis(50);
 /// How often a running recording is looked at, which is also how often the elapsed time moves.
 const RECORDING_TICK: Duration = Duration::from_millis(200);
+/// How long the copy button says that it copied.
+const COPIED_SECS: f64 = 1.5;
 /// A countdown at least this long is announced, because the hidden window shows nothing.
 const ANNOUNCE_COUNTDOWN_MS: u64 = 2000;
 
@@ -46,6 +49,8 @@ struct Views {
     settings: Option<SettingsView>,
     export: Option<ExportView>,
     toasts: Toasts,
+    kind: Kind,
+    copied_until: f64,
 }
 
 pub struct App {
@@ -88,6 +93,8 @@ impl App {
                 settings: None,
                 export: None,
                 toasts: Toasts::default(),
+                kind: Kind::default(),
+                copied_until: 0.0,
             },
             settings_path: config.settings_path,
             system_theme: None,
@@ -125,14 +132,19 @@ impl App {
         }
     }
 
-    fn announce_countdown(&mut self) {
+    fn is_on_screen(&self, ctx: &Context) -> bool {
+        let minimized = ctx.input(|input| input.viewport().minimized == Some(true));
+        self.window.wants_to_be_shown() && self.window.is_visible() && !minimized
+    }
+
+    fn announce_countdown(&mut self, ctx: &Context) {
         let progress = self.flow.progress();
         let was_counting = matches!(self.last_progress, Progress::CountingDown { .. });
         self.last_progress = progress;
         let Progress::CountingDown { remaining_ms } = progress else {
             return;
         };
-        if was_counting || remaining_ms < ANNOUNCE_COUNTDOWN_MS {
+        if was_counting || self.is_on_screen(ctx) || remaining_ms < ANNOUNCE_COUNTDOWN_MS {
             return;
         }
         let secs = remaining_ms.div_ceil(1000);
@@ -170,48 +182,54 @@ impl App {
         }
     }
 
+    /// A countdown is for the pending request, which a shortcut may have asked for another mode.
+    fn shown_capture_mode(&self) -> CaptureMode {
+        let pending = self.flow.pending_mode();
+        let pending = pending.filter(|_| self.recording.is_idle());
+        pending.unwrap_or_else(|| self.flow.mode())
+    }
+
     fn draw_main(&mut self, ui: &mut Ui) -> Vec<Action> {
+        let now = ui.input(|input| input.time);
         let settings = self.flow.settings();
-        let bar = toolbar::Model {
-            mode: ModeChoice::of(&self.flow.mode()),
+        let hotkeys = if self.shell.has_global_hotkeys() {
+            global_texts(&settings.keymap)
+        } else {
+            Default::default()
+        };
+        let countdown = match self.flow.progress() {
+            Progress::CountingDown { remaining_ms } => Some(remaining_ms.div_ceil(1000)),
+            _ => None,
+        };
+        let model = model::Model {
+            kind: self.views.kind,
+            mode: ModeChoice::of(&self.shown_capture_mode()),
+            monitor_count: self.flow.monitor_count(),
             options: Options::of(settings),
-            record: self.record_model(),
-        };
-        let targets = Targets {
-            capture: self.flow.editor().is_some(),
+            recording: self.recording_model(),
+            countdown,
+            capture: self.flow.editor().map(|editor| editor.base().dimensions()),
             saved_file: self.flow.saved_path().is_some(),
+            copied: now < self.views.copied_until,
+            keymap: &self.keymap,
+            hotkeys,
         };
-        let fill = ui.visuals().panel_fill;
-        let mut actions = Vec::new();
-        Panel::top("capture")
-            .frame(Frame::NONE.fill(fill))
-            .show(ui, |ui| {
-                actions.extend(toolbar::show(ui, &bar));
-            });
-        Panel::bottom("actions")
-            .frame(Frame::NONE.fill(fill))
-            .show(ui, |ui| {
-                actions.extend(main_window::buttons(ui, targets));
-            });
-        CentralPanel::default()
-            .frame(Frame::NONE.fill(fill))
-            .show(ui, |ui| {
-                let editor = self.flow.editor_mut();
-                actions.extend(main_window::central(ui, editor, &mut self.views.editor));
-            });
-        actions
+        let editor = self.flow.editor_mut();
+        main_window::show(ui, &model, editor, &mut self.views.editor)
     }
 
     fn draw_children(&mut self, ctx: &Context) -> Vec<Action> {
         let mut actions = Vec::new();
         match self.flow.progress() {
             Progress::Selecting => {
+                let recording = self.flow.is_picking();
                 if let Some((selector, desktop)) = self.flow.selection() {
                     actions.extend(overlay::show(
                         ctx,
                         selector,
                         desktop,
                         &mut self.views.overlay,
+                        recording,
                     ));
                 }
             }
@@ -225,6 +243,7 @@ impl App {
     fn draw_dialogs(&mut self, ctx: &Context) -> Vec<Action> {
         let mut actions = Vec::new();
         if let Some(settings) = &mut self.views.settings {
+            settings.set_monitors(self.flow.monitor_count().unwrap_or(2));
             settings.set_recording_info(RecordingInfo {
                 capabilities: self.recording.capabilities(),
                 devices: self.recording.devices(),
@@ -238,7 +257,11 @@ impl App {
     }
 
     fn draw_toasts(&mut self, ctx: &Context) {
-        let Some(folder) = self.views.toasts.show(ctx) else {
+        let lift = match self.flow.editor() {
+            Some(_) => action_bar::HEIGHT,
+            None => 0.0,
+        };
+        let Some(folder) = self.views.toasts.show(ctx, lift) else {
             return;
         };
         let notice = self.flow.open_dir(&folder);
@@ -249,6 +272,7 @@ impl App {
 impl eframe::App for App {
     fn logic(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
         self.follow_system_theme(ctx);
+        self.flow.set_window_area(self.window.area(ctx));
         for event in self.shell.poll() {
             self.on_shell_event(ctx, event);
         }
@@ -256,7 +280,7 @@ impl eframe::App for App {
         notices.extend(self.flow.tick());
         self.announce(ctx, notices);
         let recorded = self.tick_recording();
-        self.announce_countdown();
+        self.announce_countdown(ctx);
         self.restart_overlay_on_change();
         if self.flow.take_editor_opened() {
             self.views.editor = EditorViewState::new();
@@ -277,9 +301,13 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        // Escape closes an open popup; it must not discard the capture as well.
+        let popup_open = Popup::is_any_open(&ctx);
         let mut actions = self.draw_main(ui);
         actions.extend(self.draw_children(&ctx));
-        actions.extend(self.keymap.pressed(&ctx).map(|command| command.action()));
+        let pressed = self.keymap.pressed(&ctx);
+        let pressed = pressed.filter(|command| !(popup_open && *command == Command::Cancel));
+        actions.extend(pressed.map(Command::action));
         self.draw_toasts(&ctx);
         for action in actions {
             self.execute(&ctx, action);

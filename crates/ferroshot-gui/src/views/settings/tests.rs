@@ -1,8 +1,12 @@
-use super::recording::opt_in;
+use super::effects::opt_in;
 use super::*;
+use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
-use ferroshot_app::i18n::tr;
+mod reach;
+mod window;
+
+use ferroshot_app::i18n::{self, Language, tr};
 use ferroshot_record::{AudioDevice, AudioKind, Capabilities, InputAccess};
 
 type State = (SettingsView, Vec<Action>);
@@ -23,7 +27,7 @@ fn open(harness: &mut Harness<'static, State>, tab: Tab) {
 #[test]
 fn a_checkbox_changes_the_draft_and_applies_once() {
     let mut harness = harness();
-    harness.get_by_label(t("general.remember_mode")).click();
+    switch(&harness, t("general.remember_mode")).click();
     harness.run();
     let (view, raised) = harness.state();
     assert!(!view.settings().remember_mode);
@@ -47,9 +51,16 @@ fn the_save_tab_asks_for_a_folder_and_previews_the_file_name() {
     assert_eq!(harness.state().1, vec![Action::PickSaveFolder]);
 }
 
+/// A switch is named like the text beside it, so it is found by its role.
+fn switch<'a>(harness: &'a Harness<'static, State>, name: &'a str) -> egui_kittest::Node<'a> {
+    harness.get_by_role_and_label(Role::Switch, name)
+}
+
+/// Whether every control of that name is disabled; the visible name itself never is.
 fn disabled(harness: &Harness<'static, State>, label: &str) -> bool {
     harness
         .get_all_by_label(label)
+        .filter(|node| node.accesskit_node().role() != Role::Label)
         .all(|node| node.accesskit_node().is_disabled())
 }
 
@@ -75,21 +86,43 @@ fn a_picked_folder_becomes_the_save_folder() {
     assert_eq!(harness.state().1, vec![Action::ApplySettings]);
 }
 
+fn offers_current_monitor(stored: ferroshot_core::capture::CaptureMode) -> bool {
+    let mut harness = harness();
+    harness.state_mut().0.draft.default_mode = stored;
+    harness.state_mut().0.set_monitors(1);
+    open(&mut harness, Tab::Capture);
+    harness
+        .get_by_role_and_label(Role::ComboBox, t("settings.default_mode"))
+        .click();
+    harness.run();
+    harness
+        .query_all_by_label(t("mode.current_monitor"))
+        .next()
+        .is_some()
+}
+
+#[test]
+fn one_monitor_offers_current_monitor_only_while_it_is_stored() {
+    use ferroshot_core::capture::CaptureMode;
+    assert!(!offers_current_monitor(CaptureMode::FullScreen));
+    assert!(offers_current_monitor(CaptureMode::CurrentMonitor));
+}
+
 #[test]
 fn a_waiting_click_disables_the_delay() {
     let mut harness = harness();
     open(&mut harness, Tab::Capture);
     assert!(
         !harness
-            .get_by_label(t("settings.delay"))
+            .get_by_role_and_label(Role::Slider, t("settings.delay"))
             .accesskit_node()
             .is_disabled()
     );
-    harness.get_by_label(t("capture.on_click")).click();
+    switch(&harness, t("capture.on_click")).click();
     harness.run();
     assert!(
         harness
-            .get_by_label(t("settings.delay"))
+            .get_by_role_and_label(Role::Slider, t("settings.delay"))
             .accesskit_node()
             .is_disabled()
     );
@@ -200,11 +233,7 @@ fn search(harness: &mut Harness<'static, State>, text: &str) {
 fn search_shows_matching_groups_from_every_tab() {
     let mut harness = harness();
     search(&mut harness, "pointer");
-    assert!(
-        harness
-            .query_by_label(t("settings.include_pointer"))
-            .is_some()
-    );
+    switch(&harness, t("settings.include_pointer"));
     assert!(harness.query_by_label(t("general.remember_mode")).is_none());
     let heading = tr(
         "settings.search_group",
@@ -238,10 +267,18 @@ fn every_group_is_found_by_its_title_and_has_catalog_text() {
     }
 }
 
+fn effects_harness(info: RecordingInfo) -> Harness<'static, State> {
+    on_tab(info, Tab::Effects)
+}
+
 fn recording_harness(info: RecordingInfo) -> Harness<'static, State> {
+    on_tab(info, Tab::Recording)
+}
+
+fn on_tab(info: RecordingInfo, tab: Tab) -> Harness<'static, State> {
     let mut harness = harness();
     harness.state_mut().0.set_recording_info(info);
-    harness.state_mut().0.tab = Tab::Recording;
+    harness.state_mut().0.tab = tab;
     harness.set_size(egui::vec2(760.0, 2600.0));
     harness.run_steps(3);
     harness
@@ -257,6 +294,7 @@ fn known(input_events: InputAccess) -> RecordingInfo {
         capabilities: Some(Capabilities {
             hardware_encoder: false,
             window_target: true,
+            all_monitors: true,
             input_events,
         }),
         devices: Some(devices.into()),
@@ -267,7 +305,7 @@ fn known(input_events: InputAccess) -> RecordingInfo {
 fn a_ticked_audio_device_is_recorded() {
     let mut harness = recording_harness(known(InputAccess::Available));
     let label = tr("record.settings.microphone", &[("name", "Desk mic")]);
-    harness.get_by_label(&label).click();
+    switch(&harness, &label).click();
     harness.run_steps(3);
     let devices = &harness.state().0.settings().recording.audio.devices;
     assert_eq!(devices.len(), 1);
@@ -285,7 +323,7 @@ fn the_device_list_can_be_refreshed() {
 
 #[test]
 fn keys_need_the_opt_in_where_the_system_asks_for_it() {
-    let harness = recording_harness(known(InputAccess::NeedsOptIn));
+    let harness = effects_harness(known(InputAccess::NeedsOptIn));
     assert!(disabled(&harness, t("record.settings.show_keys")));
     assert!(!disabled(&harness, t("record.settings.wayland_access")));
     assert!(
@@ -298,23 +336,21 @@ fn keys_need_the_opt_in_where_the_system_asks_for_it() {
             .query_by_label(t("record.settings.wayland_risk"))
             .is_some()
     );
-    assert!(
-        harness
-            .query_by_label(t("record.settings.software_only"))
-            .is_some()
-    );
+    let recording = recording_harness(known(InputAccess::NeedsOptIn));
+    let note = t("record.settings.software_only");
+    assert!(recording.query_by_label(note).is_some());
 }
 
 #[test]
 fn the_opt_in_is_off_where_it_is_not_needed() {
-    let harness = recording_harness(known(InputAccess::Available));
+    let harness = effects_harness(known(InputAccess::Available));
     assert!(!disabled(&harness, t("record.settings.show_keys")));
     assert!(disabled(&harness, t("record.settings.wayland_access")));
 }
 
 #[test]
 fn a_missing_permission_leaves_the_click_effects_available() {
-    let harness = recording_harness(known(InputAccess::NeedsPermission));
+    let harness = effects_harness(known(InputAccess::NeedsPermission));
     assert!(!disabled(&harness, t("record.settings.click_sound")));
     assert!(!disabled(&harness, t("record.settings.click_animation")));
     let linux = cfg!(target_os = "linux");
@@ -360,7 +396,7 @@ fn system_devices(names: &[&str]) -> RecordingInfo {
 fn a_single_system_device_is_named_by_the_catalog() {
     let harness = recording_harness(system_devices(&["Backend name"]));
     let label = t("record.settings.system_audio_only");
-    assert!(harness.query_by_label(label).is_some());
+    switch(&harness, label);
 }
 
 #[test]
@@ -368,6 +404,6 @@ fn several_system_devices_keep_their_names_apart() {
     let harness = recording_harness(system_devices(&["Speakers", "Headset"]));
     for name in ["Speakers", "Headset"] {
         let label = tr("record.settings.system_audio", &[("name", name)]);
-        assert!(harness.query_by_label(&label).is_some());
+        switch(&harness, &label);
     }
 }

@@ -1,6 +1,7 @@
 //! Screen recording: the backend contract and the pure code the backends share. No UI.
 
 pub mod audio;
+pub mod desktop;
 pub mod effects;
 pub mod error;
 pub mod input;
@@ -21,6 +22,9 @@ use std::time::Duration;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Target {
+    /// The whole desktop in one video. Needs [`Capabilities::all_monitors`] when there is more than
+    /// one monitor, else starting fails with [`RecordError::SeveralMonitors`].
+    AllMonitors,
     /// [`ferroshot_core::geometry::Monitor::id`].
     Monitor(u32),
     /// Virtual desktop pixels. On Wayland the portal dialog picks the source and this crops it.
@@ -66,6 +70,8 @@ pub enum InputAccess {
 pub struct Capabilities {
     pub hardware_encoder: bool,
     pub window_target: bool,
+    /// Whether [`Target::AllMonitors`] can show more than one monitor.
+    pub all_monitors: bool,
     pub input_events: InputAccess,
 }
 

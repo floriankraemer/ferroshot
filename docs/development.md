@@ -50,14 +50,14 @@ cargo run --release -p ferroshot-gui --features gstreamer
 cargo clippy -p ferroshot-record --all-targets --features gstreamer -- -D warnings
 ```
 
-An ignored end-to-end test records whatever `DISPLAY` shows, so run it on a virtual X server only.
-It needs `xdotool`:
+Ignored end-to-end tests record whatever `DISPLAY` shows and change its monitors, so run them on a virtual X server only.
+They need `xdotool`, `xrandr` and `xsetroot`:
 
 ```
 FERROSHOT_E2E=1 xvfb-run -a cargo test -p ferroshot-record --features gstreamer -- --ignored
 ```
 
-`make test-container-recording` runs clippy, all tests and the end-to-end test with the feature in the Linux image, so the host needs none of these packages.
+`make test-container-recording` runs clippy, all tests and the end-to-end tests with the feature in the Linux image, so the host needs none of these packages.
 
 ## Benchmark
 
@@ -96,7 +96,7 @@ Six crates with downward dependencies; see [Architecture](architecture.md).
 | `ferroshot-core` | Domain without UI: geometry, capture backends, annotation engine, encoders, naming, settings |
 | `ferroshot-record` | Screen recording: backends, effects, audio mixer, project file, MP4 writer |
 | `ferroshot-app` | Session and recording state machines, editor model, output, i18n, hotkey specs |
-| `ferroshot-gui` | egui presentation, binary `ferroshot-gui` |
+| `ferroshot-gui` | egui presentation, binary `ferroshot-gui`; its library target is the design system (theme, icons, `views/widgets`) |
 | `ferroshot-cli` | Console front end, binary `ferroshot` |
 | `icon-theme` | Embedded Material icon theme |
 

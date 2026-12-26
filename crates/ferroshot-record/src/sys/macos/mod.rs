@@ -47,6 +47,8 @@ impl RecorderBackend for Platform {
         Capabilities {
             hardware_encoder: hardware::available(1920, 1080),
             window_target: true,
+            // A stream shows one display. Putting several together is untested, so it is refused.
+            all_monitors: false,
             input_events,
         }
     }

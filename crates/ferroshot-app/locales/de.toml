@@ -27,14 +27,11 @@ save_as = "Speichern unter…"
 copy_path = "Dateipfad kopieren"
 open_folder = "Ordner öffnen"
 open_with = "Öffnen mit…"
-new_capture = "Neue Aufnahme"
+new_capture = "Neuer Screenshot"
 cancel = "Abbrechen"
 confirm = "Bestätigen"
 delete = "Löschen"
 repeat_last_region = "Letzten Bereich wiederholen"
-
-[welcome]
-hint = "Wähle einen Aufnahmemodus, um einen Screenshot zu erstellen."
 
 [notice]
 captured = "{w}×{h} Pixel aufgenommen"
@@ -54,12 +51,12 @@ history.one = "{n} Aufnahme im Verlauf"
 history.other = "{n} Aufnahmen im Verlauf"
 
 [mode]
-title = "Aufnahmemodus"
 full_screen = "Gesamter Bildschirm"
 current_monitor = "Aktueller Monitor"
 active_window = "Aktives Fenster"
 window_under_cursor = "Fenster unter dem Mauszeiger"
 region = "Rechteckiger Bereich"
+all_monitors = "Alle Monitore"
 
 [state]
 idle = "Bereit"
@@ -90,7 +87,6 @@ pixelate = "Verpixeln"
 crop = "Zuschneiden"
 
 [editor]
-color = "Farbe"
 width = "Linienstärke"
 fill = "Füllung"
 text_size = "Textgröße"
@@ -103,6 +99,7 @@ zoom_actual = "Originalgröße (100 %)"
 zoom_in = "Vergrößern"
 zoom_out = "Verkleinern"
 zoom_percent = "{n}%"
+custom_color = "Eigene Farbe"
 
 [region]
 hint = "Ziehen, um einen Bereich zu wählen. Eingabe bestätigt, Esc bricht ab."
@@ -137,6 +134,7 @@ theme = "Design"
 language = "Sprache"
 delay_value.one = "{n} Sekunde"
 delay_value.other = "{n} Sekunden"
+autosave = "Änderungen gelten sofort."
 
 [error]
 unsupported = "Bildschirmaufnahmen werden auf diesem System nicht unterstützt"
@@ -167,7 +165,7 @@ already_running = "Ferroshot läuft bereits"
 [capture]
 on_click = "Bei Klick"
 quit_after = "Nach dem Speichern oder Kopieren beenden"
-take_new = "Neuen Screenshot aufnehmen"
+take_new = "Neuer Screenshot"
 
 [command]
 open_project = "Aufnahmeprojekt öffnen"
@@ -188,7 +186,7 @@ global = "Globale Tastenkürzel (funktionieren bei verstecktem Fenster)"
 window = "Fensterkürzel"
 invalid = "Kein gültiges Tastenkürzel. Beispiel: ctrl+shift+s"
 reset = "Zurücksetzen"
-wayland = "Globale Tastenkürzel sind unter Wayland nicht verfügbar. Lege sie in den Tastatureinstellungen deines Desktops fest und starte ferroshot-gui mit einer Aufnahme-Option, zum Beispiel --region."
+wayland = "Globale Tastenkürzel sind unter Wayland nicht verfügbar. Legen Sie sie in den Tastatureinstellungen Ihres Desktops fest und starten Sie ferroshot-gui mit einer Aufnahme-Option, zum Beispiel --region."
 
 [appearance]
 title = "Darstellung"
@@ -270,9 +268,10 @@ missing_plugin = "Das Paket {name} fehlt. Installieren Sie es und starten Sie Fe
 no_encoder = "Auf diesem System funktioniert kein H.264-Encoder."
 region_too_small = "Der Bereich ist zu klein. Er braucht mindestens {size} × {size} Pixel."
 region_spans = "Der Bereich erstreckt sich über mehrere Bildschirme. Wählen Sie einen Bereich auf einem einzigen Bildschirm."
+several_monitors = "Dieses System kann nicht mehrere Monitore in einem Video aufnehmen. Wählen Sie stattdessen „Aktueller Monitor“."
 region_off_screen = "Der Bereich liegt nicht auf dem gewählten Bildschirm. Wählen Sie den Bildschirm, der ihn zeigt."
 no_window = "Es gibt kein Fenster zum Aufnehmen."
-screen_changed = "Die Größe des aufgenommenen Bildschirms hat sich geändert."
+screen_changed = "Die aufgenommenen Bildschirme haben sich geändert."
 window_closed = "Das aufgenommene Fenster wurde geschlossen."
 device_lost = "Gerät getrennt: {name}"
 io = "Datei kann nicht gelesen oder geschrieben werden: {reason}"
@@ -284,7 +283,6 @@ video = "Video"
 cursor = "Mauszeiger und Klicks"
 keys = "Gedrückte Tasten"
 audio = "Audio"
-preview = "Vorschau der Effekte"
 save_dir = "Aufnahmeordner"
 filename_template = "Dateiname der Aufnahme"
 fps = "Bilder pro Sekunde"
@@ -348,3 +346,50 @@ title = "Aufnahme exportieren"
 hint = "Der Export schreibt ein neues Video mit diesen Effekten. Die Aufnahme bleibt unverändert."
 delete_project = "Projektdatei nach dem Export löschen"
 export = "Exportieren"
+
+[ui]
+screenshot = "Screenshot"
+options = "Optionen"
+more = "Mehr"
+copy = "Kopieren"
+save_more = "Weitere Optionen zum Speichern und Öffnen"
+after_saving = "Nach dem Speichern verfügbar"
+no_delay = "Keine Verzögerung"
+dismiss = "Ausblenden"
+clear_search = "Suche leeren"
+copied = "Kopiert"
+
+[launcher]
+title_screenshot = "Was möchten Sie aufnehmen?"
+title_record = "Was möchten Sie als Video aufnehmen?"
+full_screen = "Der ganze Bildschirm"
+current_monitor = "Nur der Monitor mit diesem Fenster"
+active_window = "Das Fenster im Vordergrund"
+window_under_cursor = "Das Fenster, auf das Sie zeigen"
+region = "Ein Rechteck auf dem Bildschirm aufziehen"
+all_monitors = "Alle Monitore in einem Bild"
+all_monitors_record = "Alle Monitore in einem Video"
+
+[hint]
+select = "Klicken Sie eine Form an und ziehen Sie sie, um sie zu verschieben."
+blur = "Ziehen Sie über den Bereich, der unscharf werden soll."
+pixelate = "Ziehen Sie über den Bereich, der verpixelt werden soll."
+
+[color]
+red = "Rot"
+orange = "Orange"
+yellow = "Gelb"
+green = "Grün"
+blue = "Blau"
+purple = "Violett"
+black = "Schwarz"
+white = "Weiß"
+
+[help]
+remember_mode = "Startet mit dem zuletzt benutzten Modus statt mit dem Standardmodus."
+quality = "Für JPEG und WebP. Höhere Werte sehen besser aus und ergeben größere Dateien."
+delay = "Gilt auch als Countdown vor einer Bildschirmaufnahme."
+on_click = "Nimmt den Screenshot beim nächsten Klick auf statt nach einer Verzögerung."
+decorations = "Titelleiste und Rahmen bei Fensteraufnahmen."
+shadow = "Nur bei Fensteraufnahmen. JPEG erhält einen weißen Rand."
+effects_mode = "Eine separate Ebene lässt das Video sauber, sodass Sie die Effekte beim Export ändern können."

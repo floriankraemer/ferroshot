@@ -1,7 +1,7 @@
 //! Carries out the actions the views, shortcuts, tray and hotkeys raise.
 
-use super::App;
 use super::shell::Event;
+use super::{App, COPIED_SECS};
 use crate::action::{Action, Options, RecordAction};
 use crate::command::Keymap;
 use crate::fonts;
@@ -16,7 +16,7 @@ use ferroshot_app::launch::Launch;
 use ferroshot_app::mode::ModeChoice;
 use ferroshot_app::output::filename_preview;
 use ferroshot_app::session::CaptureRequest;
-use ferroshot_app::workflow::{Notice, Progress};
+use ferroshot_app::workflow::{Level, Notice, Progress};
 use ferroshot_core::settings::Settings;
 
 impl App {
@@ -25,6 +25,7 @@ impl App {
             Action::TakeScreenshot => self.flow.start_mode(),
             Action::Capture(mode) => self.flow.start(CaptureRequest::new(mode)),
             Action::SetMode(choice) => self.set_mode(choice),
+            Action::SetKind(kind) => self.views.kind = kind,
             Action::SetOptions(options) => self.set_options(options),
             Action::Save
             | Action::SaveAs
@@ -126,12 +127,21 @@ impl App {
         let notice = match action {
             Action::Save => self.flow.save(),
             Action::SaveAs => return self.ask_save_as(),
-            Action::CopyToClipboard => self.flow.copy_image(),
+            Action::CopyToClipboard => self.copy_image(ctx),
             Action::CopyPath => self.flow.copy_path(),
             Action::OpenFolder => self.flow.open_folder(),
             _ => return self.shell.dialogs().pick_program(),
         };
         self.announce(ctx, notice.into_iter().collect());
+    }
+
+    fn copy_image(&mut self, ctx: &Context) -> Option<Notice> {
+        let notice = self.flow.copy_image();
+        if notice.as_ref().is_some_and(|n| n.level == Level::Info) {
+            self.views.copied_until = ctx.input(|input| input.time) + COPIED_SECS;
+            ctx.request_repaint_after_secs(COPIED_SECS as f32);
+        }
+        notice
     }
 
     fn ask_save_as(&self) {
@@ -152,10 +162,17 @@ impl App {
             return;
         }
         if self.flow.progress() == Progress::Idle {
-            return self.discard();
+            return self.step_back();
         }
         let notice = self.flow.cancel();
         self.announce(ctx, notice.into_iter().collect());
+    }
+
+    fn step_back(&mut self) {
+        self.views.editor.drop_crop_drag();
+        if self.flow.step_back() {
+            self.views.editor = EditorViewState::new();
+        }
     }
 
     fn edit(&mut self, action: Action) {

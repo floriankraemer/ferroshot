@@ -3,7 +3,7 @@
 use egui::{Color32, CursorIcon, Painter, Pos2, Rect, Stroke, StrokeKind, Vec2, pos2};
 use ferroshot_app::region::Handle;
 
-pub const HANDLE_SIZE: f32 = 8.0;
+pub const HANDLE_SIZE: f32 = 10.0;
 const DIM: Color32 = Color32::from_black_alpha(140);
 
 pub fn handle_cursor(handle: Handle) -> CursorIcon {
@@ -48,8 +48,13 @@ pub fn paint_handles(painter: &Painter, centers: impl IntoIterator<Item = Pos2>,
     let half = Vec2::splat(HANDLE_SIZE / 2.0);
     for center in centers {
         let square = Rect::from_min_max(center - half, center + half);
-        painter.rect_filled(square, 0.0, Color32::WHITE);
-        painter.rect_stroke(square, 0.0, Stroke::new(1.0, accent), StrokeKind::Inside);
+        painter.rect_filled(square, 0.0, accent);
+        painter.rect_stroke(
+            square,
+            0.0,
+            Stroke::new(1.0, Color32::BLACK),
+            StrokeKind::Inside,
+        );
     }
 }
 

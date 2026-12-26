@@ -24,6 +24,8 @@ struct Retained {
     offset: (i32, i32),
 }
 
+const HIGHLIGHTER_WIDTH: f32 = 18.0;
+
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
 pub struct Editor {
@@ -32,6 +34,8 @@ pub struct Editor {
     document: Document,
     tool: Tool,
     style: Style,
+    /// The stroke width of the highlighter while another tool is active, and the reverse.
+    other_width: f32,
     drag: Option<Drag>,
     selection: Option<usize>,
     pending_crop: Option<Rect>,
@@ -47,6 +51,7 @@ impl Editor {
             document: Document::default(),
             tool: Tool::Select,
             style: Style::default(),
+            other_width: HIGHLIGHTER_WIDTH,
             drag: None,
             selection: None,
             pending_crop: None,
@@ -83,6 +88,9 @@ impl Editor {
 
     pub fn set_tool(&mut self, tool: Tool) {
         self.cancel_drag();
+        if (self.tool == Tool::Highlighter) != (tool == Tool::Highlighter) {
+            std::mem::swap(&mut self.style.width, &mut self.other_width);
+        }
         self.tool = tool;
         if tool != Tool::Select {
             self.selection = None;
@@ -136,6 +144,25 @@ impl Editor {
 
     fn keep_selection_valid(&mut self) {
         self.select(self.selection);
+    }
+
+    /// Undoes one thing that is in progress: the drag, the pending crop, the selection, the tool.
+    /// `false` when there is nothing to step back from.
+    pub fn step_back(&mut self) -> bool {
+        if self.drag.take().is_some()
+            || self.pending_crop.take().is_some()
+            || self.selection.take().is_some()
+        {
+            return true;
+        }
+        let drawing = self.tool != Tool::Select;
+        self.set_tool(Tool::Select);
+        drawing
+    }
+
+    /// Whether closing the capture would lose work.
+    pub fn has_changes(&self) -> bool {
+        self.document.can_undo() || !self.document.shapes.is_empty() || self.is_cropped()
     }
 
     pub fn is_dragging(&self) -> bool {
@@ -492,6 +519,50 @@ mod tests {
         editor.cancel_crop();
         assert_eq!(editor.crop_preview(), None);
         assert!(!editor.apply_crop());
+    }
+
+    #[test]
+    fn each_step_back_undoes_one_thing_that_is_in_progress() {
+        let mut editor = editor();
+        drag_with(&mut editor, Tool::Rect, at(10.0, 10.0), at(30.0, 30.0));
+        drag_with(&mut editor, Tool::Crop, at(0.0, 0.0), at(50.0, 50.0));
+        editor.select(Some(0));
+        editor.begin_drag(at(1.0, 1.0));
+        assert!(editor.step_back());
+        assert!(!editor.is_dragging() && editor.pending_crop().is_some());
+        assert!(editor.step_back());
+        assert!(editor.pending_crop().is_none() && editor.selection() == Some(0));
+        assert!(editor.step_back());
+        assert!(editor.selection().is_none() && editor.tool() == Tool::Crop);
+        assert!(editor.step_back());
+        assert_eq!(editor.tool(), Tool::Select);
+        assert!(!editor.step_back());
+    }
+
+    #[test]
+    fn annotations_and_crops_are_changes() {
+        let mut editor = editor();
+        assert!(!editor.has_changes());
+        drag_with(&mut editor, Tool::Crop, at(0.0, 0.0), at(50.0, 50.0));
+        assert!(!editor.has_changes());
+        editor.apply_crop();
+        assert!(editor.has_changes());
+        assert!(editor.revert_crop());
+        assert!(!editor.has_changes());
+        drag_with(&mut editor, Tool::Rect, at(10.0, 10.0), at(30.0, 30.0));
+        assert!(editor.has_changes());
+    }
+
+    #[test]
+    fn the_highlighter_keeps_its_own_width() {
+        let mut editor = editor();
+        editor.set_tool(Tool::Highlighter);
+        assert_eq!(editor.style().width, 18.0);
+        editor.style_mut().width = 12.0;
+        editor.set_tool(Tool::Pen);
+        assert_eq!(editor.style().width, 4.0);
+        editor.set_tool(Tool::Highlighter);
+        assert_eq!(editor.style().width, 12.0);
     }
 
     #[test]

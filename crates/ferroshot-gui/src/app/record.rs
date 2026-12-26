@@ -4,11 +4,13 @@ use super::App;
 use crate::action::{ExportAction, RecordAction};
 use crate::system::notify;
 use crate::views::export::ExportView;
-use crate::views::record_bar;
+use crate::views::model;
 use egui::Context;
-use ferroshot_app::recording::{Opened, RecordingEvent, RecordingState, target_of};
+use ferroshot_app::i18n::t;
+use ferroshot_app::recording::{
+    Obstacle, Opened, RecordingEvent, RecordingState, obstacle, target_of,
+};
 use ferroshot_app::workflow::{Notice, Progress};
-use ferroshot_core::capture::CaptureMode;
 use ferroshot_record::{Summary, Target};
 use std::path::PathBuf;
 use std::time::Duration;
@@ -37,23 +39,22 @@ impl App {
         if self.flow.progress() != Progress::Idle {
             return;
         }
-        match target_of(&self.flow.mode()) {
+        if let Some(obstacle) = self.obstacle() {
+            let text = t(obstacle.text_key()).to_owned();
+            return self.pending.push(Notice::error(text));
+        }
+        match target_of(&self.flow.resolved_mode()) {
             Some(target) => self.record(target),
             None => self.flow.pick_region(),
         }
     }
 
-    /// Whether the capture mode asks for a single window although only whole monitors can be recorded.
-    fn mode_not_recordable(&self) -> bool {
-        let windows = self
-            .recording
-            .capabilities()
-            .is_none_or(|c| c.window_target);
-        let window_mode = matches!(
-            self.flow.mode(),
-            CaptureMode::ActiveWindow | CaptureMode::WindowUnderCursor
-        );
-        window_mode && !windows
+    /// `None` as well while the capabilities are not known yet.
+    fn obstacle(&self) -> Option<Obstacle> {
+        let capabilities = self.recording.capabilities()?;
+        obstacle(&self.flow.mode(), capabilities, || {
+            self.flow.monitor_count()
+        })
     }
 
     /// The other windows would end up in the video, so they close.
@@ -168,17 +169,18 @@ impl App {
         }
     }
 
-    pub(super) fn record_model(&self) -> record_bar::Model {
+    pub(super) fn recording_model(&self) -> model::Recording {
         let session = &self.recording;
         let shows_keys = session.settings().keys.show;
         let exportable = session.last().is_some_and(|last| last.project.is_some());
-        record_bar::Model {
+        model::Recording {
             state: session.state(),
-            recordable: !self.mode_not_recordable(),
+            capabilities: session.capabilities(),
             elapsed: session.elapsed(),
             remaining: session.remaining().unwrap_or(Duration::ZERO),
             keys_visible: shows_keys.then(|| session.keys_visible()),
             export_progress: session.export_progress().unwrap_or(0.0),
+            target: session.target_file().map(Into::into),
             exportable,
         }
     }

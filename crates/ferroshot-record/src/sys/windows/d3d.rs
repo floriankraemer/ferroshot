@@ -80,6 +80,25 @@ impl Gpu {
             .during("create a texture")?;
         texture.ok_or_else(|| RecordError::Backend("no texture".into()))
     }
+
+    /// Makes `texture`, which came from [`Gpu::texture`], black.
+    pub(super) fn blacken(&self, texture: &ID3D11Texture2D) -> Result<()> {
+        let mut view = None;
+        // SAFETY: the texture belongs to this device and can be drawn to.
+        unsafe {
+            self.device
+                .CreateRenderTargetView(texture, None, Some(&mut view))
+        }
+        .during("clear a texture")?;
+        if let Some(view) = &view {
+            // SAFETY: the view was just made on this device.
+            unsafe {
+                self.context
+                    .ClearRenderTargetView(view, &[0.0, 0.0, 0.0, 1.0]);
+            }
+        }
+        Ok(())
+    }
 }
 
 fn device_manager(device: &ID3D11Device) -> Result<IMFDXGIDeviceManager> {

@@ -1,7 +1,9 @@
 //! Whether the main window is shown, as the user wants it and as the capture and recording allow it.
 
 use egui::{Context, ViewportCommand};
+use ferroshot_app::monitor::WindowArea;
 use ferroshot_app::workflow::Progress;
+use ferroshot_core::geometry::{Point, Rect};
 
 pub struct Window {
     /// The user wants it on screen; a capture in progress hides it regardless.
@@ -47,6 +49,27 @@ impl Window {
         self.applied && !self.minimized
     }
 
+    /// Where the window is on the desktop; `None` while it is not on screen and on Wayland, which
+    /// does not tell.
+    pub fn area(&self, ctx: &Context) -> Option<WindowArea> {
+        if !self.is_visible() {
+            return None;
+        }
+        let (outer, scale) = ctx.input(|input| {
+            let viewport = input.viewport();
+            (viewport.outer_rect, viewport.native_pixels_per_point)
+        });
+        let pixels = outer? * ctx.pixels_per_point();
+        let corner = |at: egui::Pos2| Point {
+            x: at.x.round() as i32,
+            y: at.y.round() as i32,
+        };
+        Some(WindowArea {
+            rect: Rect::from_corners(corner(pixels.min), corner(pixels.max)),
+            scale: scale.unwrap_or(1.0),
+        })
+    }
+
     pub fn wants_to_be_shown(&self) -> bool {
         self.shown
     }
@@ -67,7 +90,9 @@ impl Window {
     }
 
     fn sync_visible(&mut self, ctx: &Context, progress: Progress) {
-        let want = self.shown && progress == Progress::Idle;
+        // A countdown stays on screen with its cancel button; the capture hides the window after it.
+        let counting = matches!(progress, Progress::CountingDown { .. });
+        let want = self.shown && (progress == Progress::Idle || counting);
         if want == self.applied {
             return;
         }

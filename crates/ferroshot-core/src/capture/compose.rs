@@ -2,13 +2,20 @@
 
 use super::region::{crop, target_area, target_title};
 use super::screen::{Screen, WindowInfo};
-use super::{Capture, CaptureError, CaptureMode, CaptureOptions, cursor};
+use super::{Capture, CaptureError, CaptureMode, CaptureOptions, cursor, shadow};
 
 fn windows_for(screen: &dyn Screen, mode: &CaptureMode) -> Result<Vec<WindowInfo>, CaptureError> {
-    match mode {
-        CaptureMode::ActiveWindow | CaptureMode::WindowUnderCursor => screen.windows(),
-        _ => Ok(Vec::new()),
+    if is_window(mode) {
+        return screen.windows();
     }
+    Ok(Vec::new())
+}
+
+fn is_window(mode: &CaptureMode) -> bool {
+    matches!(
+        mode,
+        CaptureMode::ActiveWindow | CaptureMode::WindowUnderCursor
+    )
 }
 
 pub fn capture(
@@ -24,6 +31,9 @@ pub fn capture(
     shot.title = target_title(mode, pointer, &windows);
     if opts.include_pointer {
         screen.cursor().inspect(|c| cursor::draw(&mut shot, c));
+    }
+    if opts.include_shadow && is_window(mode) {
+        return Ok(shadow::add(shot));
     }
     Ok(shot)
 }
@@ -129,6 +139,23 @@ mod tests {
         assert_eq!(window.title.as_deref(), Some(MOCK_WINDOW_TITLE));
         let full = capture(&screen, &CaptureMode::FullScreen, &opts).unwrap();
         assert_eq!(full.title, None);
+    }
+
+    #[test]
+    fn only_window_captures_get_a_shadow() {
+        let screen = MockScreen::new(mock(Point { x: 640, y: 360 }));
+        let opts = CaptureOptions {
+            include_shadow: true,
+            ..CaptureOptions::default()
+        };
+        for mode in modes() {
+            let Ok(plain) = capture(&screen, &mode, &CaptureOptions::default()) else {
+                continue;
+            };
+            let shot = capture(&screen, &mode, &opts).unwrap();
+            let grown = shot.image.dimensions() != plain.image.dimensions();
+            assert_eq!(grown, is_window(&mode), "{mode:?}");
+        }
     }
 
     fn white_cursor_at(x: i32, y: i32) -> CursorImage {

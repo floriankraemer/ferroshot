@@ -4,6 +4,7 @@
 
 # User guide
 
+- [A first tour](interface.md)
 - [Features](features.md)
 - [Screen recording](recording.md)
 - [Settings](settings.md)

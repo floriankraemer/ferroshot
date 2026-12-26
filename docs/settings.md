@@ -14,7 +14,25 @@ A file that is not valid TOML is ignored as a whole.
 Numbers are clamped into their range.
 
 Most values can be changed in the settings window; the file can also be edited by hand.
+Changes made in the window apply immediately.
 The command line reads the same file.
+
+## The settings window
+
+Open it with the gear button or `Ctrl+,`.
+The search field finds a setting in any tab.
+
+| Tab | What is in it |
+| --- | --- |
+| **General** | What happens on launch, the last capture mode, what happens after a capture |
+| **Save** | Save folder, file name template, image format and quality |
+| **Capture** | Default mode, delay, **On click**, pointer, window decorations and shadow |
+| **Recording** | Recording folder and file name, frame rate, how effects get into the video, audio devices |
+| **Effects** | Pointer halo, click animation and sound, pressed keys, Wayland input access |
+| **Shortcuts** | Global and window shortcuts |
+| **Appearance** | Language and [theme](themes.md) |
+
+![The Effects tab of the settings window with the list of tabs on the left, a preview of the pointer halo and the pointer settings](assets/screenshots/settings-effects.png)
 
 ## Keys
 
@@ -29,7 +47,11 @@ The command line reads the same file.
 | `delay_ms` | `0` | 0 to 60000 |
 | `include_pointer` | `false` | Draw the mouse pointer into the capture |
 | `include_decorations` | `true` | Keep window title bars and borders in window captures |
-| `include_shadow` | `false` | Reserved, has no effect yet |
+| `include_shadow` | `false` | Draw a shadow around window captures, on a transparent margin. JPEG gets a white margin instead |
+| `on_launch` | `"show_window"` | `"show_window"` or `"take_screenshot"` |
+| `remember_mode` | `true` | The mode picked in the window becomes `default_mode` |
+| `quit_after_output` | `false` | Quit once a capture was saved or copied |
+| `capture_on_click` | `false` | Wait for a mouse click instead of the delay; the capture follows the click at once, `--delay` included |
 | `theme` | `"dark"` | `"system"` or a theme id such as `"dark"`, `"light"` or `"nord-dark"`; see [Themes](themes.md) |
 | `language` | `"system"` | `"system"`, `"en"`, `"de"`, `"es"`, `"fr"`, `"uk"`, `"pl"`, `"zh-CN"` or `"ja"` |
 

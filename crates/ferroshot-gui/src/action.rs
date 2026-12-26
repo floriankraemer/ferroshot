@@ -15,6 +15,10 @@ pub struct Options {
     pub decorations: bool,
     pub shadow: bool,
     pub quit_after: bool,
+    pub highlight: bool,
+    pub click_animation: bool,
+    pub click_sound: bool,
+    pub show_keys: bool,
 }
 
 impl Options {
@@ -26,6 +30,10 @@ impl Options {
             decorations: settings.include_decorations,
             shadow: settings.include_shadow,
             quit_after: settings.quit_after_output,
+            highlight: settings.recording.cursor.highlight,
+            click_animation: settings.recording.cursor.click_animation,
+            click_sound: settings.recording.cursor.click_sound,
+            show_keys: settings.recording.keys.show,
         }
     }
 
@@ -39,7 +47,19 @@ impl Options {
         settings.include_decorations = self.decorations;
         settings.include_shadow = self.shadow;
         settings.quit_after_output = self.quit_after;
+        settings.recording.cursor.highlight = self.highlight;
+        settings.recording.cursor.click_animation = self.click_animation;
+        settings.recording.cursor.click_sound = self.click_sound;
+        settings.recording.keys.show = self.show_keys;
     }
+}
+
+/// What the main window's capture controls are for. Recording shortcuts work with either.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Kind {
+    #[default]
+    Screenshot,
+    Recording,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -70,6 +90,7 @@ pub enum Action {
     /// A capture of one mode, for tray and shortcuts.
     Capture(CaptureMode),
     SetMode(ModeChoice),
+    SetKind(Kind),
     SetOptions(Options),
     Save,
     SaveAs,

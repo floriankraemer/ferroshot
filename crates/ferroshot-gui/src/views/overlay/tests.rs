@@ -10,6 +10,7 @@ struct Fixture {
     desktop: Capture,
     state: OverlayViewState,
     actions: Vec<Action>,
+    recording: bool,
 }
 
 fn monitor(rect: PixelRect, scale: f32) -> Monitor {
@@ -34,6 +35,7 @@ fn harness(rect: PixelRect, scale: f32, last: Option<PixelRect>) -> Harness<'sta
         desktop,
         state: OverlayViewState::new(),
         actions: Vec::new(),
+        recording: false,
     };
     let mut harness = Harness::builder()
         .with_size(egui::vec2(900.0, 700.0))
@@ -41,7 +43,7 @@ fn harness(rect: PixelRect, scale: f32, last: Option<PixelRect>) -> Harness<'sta
         .build_ui_state(
             |ui, f: &mut Fixture| {
                 let ctx = ui.ctx().clone();
-                let raised = show(&ctx, &mut f.selector, &f.desktop, &mut f.state);
+                let raised = show(&ctx, &mut f.selector, &f.desktop, &mut f.state, f.recording);
                 f.actions.extend(raised);
             },
             fixture,
@@ -115,6 +117,58 @@ fn enter_confirms_the_selection_and_raises_it() {
         harness.state().actions,
         vec![Action::ConfirmRegion(PixelRect::new(50, 50, 100, 70))]
     );
+}
+
+fn selected(harness: &mut Harness<'_, Fixture>) -> PixelRect {
+    let from = window_point(harness, 50.0, 200.0);
+    let to = window_point(harness, 350.0, 400.0);
+    drag(harness, from, to);
+    harness.run_steps(2);
+    harness.state().selector.rect().unwrap()
+}
+
+#[test]
+fn the_confirm_button_confirms_without_selecting_anew() {
+    let mut harness = harness(PixelRect::new(0, 0, 900, 700), 1.0, None);
+    let region = selected(&mut harness);
+    harness.get_by_label(t("cmd.confirm")).click();
+    harness.run_steps(3);
+    assert_eq!(harness.state().actions, vec![Action::ConfirmRegion(region)]);
+    assert_eq!(harness.state().selector.rect(), Some(region));
+}
+
+#[test]
+fn a_press_on_the_buttons_is_not_the_start_of_a_selection() {
+    let mut harness = harness(PixelRect::new(0, 0, 900, 700), 1.0, None);
+    let region = selected(&mut harness);
+    let button = harness.get_by_label(t("cmd.cancel")).rect().center();
+    harness.hover_at(button);
+    harness.run_steps(2);
+    press(&mut harness, button, true);
+    assert_eq!(harness.state().selector.rect(), Some(region));
+    press(&mut harness, button, false);
+    assert_eq!(harness.state().actions, vec![Action::CancelRegion]);
+}
+
+#[test]
+fn a_region_for_a_video_is_confirmed_with_record() {
+    let mut harness = harness(PixelRect::new(0, 0, 900, 700), 1.0, None);
+    harness.state_mut().recording = true;
+    selected(&mut harness);
+    harness.get_by_label(t("record.record"));
+    assert!(harness.query_by_label(t("cmd.confirm")).is_none());
+}
+
+#[test]
+fn the_window_with_most_of_the_selection_gets_the_buttons() {
+    let right = Monitor {
+        id: 8,
+        ..monitor(PixelRect::new(600, 0, 600, 400), 1.0)
+    };
+    let monitors = [monitor(PixelRect::new(0, 0, 600, 400), 1.0), right];
+    assert_eq!(host(&monitors, &PixelRect::new(500, 0, 300, 100)), Some(8));
+    assert_eq!(host(&monitors, &PixelRect::new(100, 0, 300, 100)), Some(7));
+    assert_eq!(host(&monitors, &PixelRect::new(0, 900, 10, 10)), None);
 }
 
 #[test]

@@ -34,10 +34,45 @@ impl ModeChoice {
     pub fn of(mode: &CaptureMode) -> Self {
         match mode {
             CaptureMode::FullScreen => Self::FullScreen,
-            CaptureMode::CurrentMonitor => Self::CurrentMonitor,
+            CaptureMode::CurrentMonitor | CaptureMode::Monitor(_) => Self::CurrentMonitor,
             CaptureMode::ActiveWindow => Self::ActiveWindow,
             CaptureMode::WindowUnderCursor => Self::WindowUnderCursor,
             CaptureMode::Region(_) => Self::Region,
+        }
+    }
+
+    /// The choices worth offering: with one monitor, "current monitor" is the full screen.
+    pub fn offered(monitors: usize) -> impl Iterator<Item = ModeChoice> {
+        Self::ALL
+            .into_iter()
+            .filter(move |choice| choice.shown(monitors) == *choice)
+    }
+
+    /// What a stored choice behaves as and is shown as. The stored one stays as it is.
+    pub fn shown(self, monitors: usize) -> Self {
+        match self {
+            Self::CurrentMonitor if monitors < 2 => Self::FullScreen,
+            other => other,
+        }
+    }
+
+    pub fn name_key(self, monitors: usize) -> &'static str {
+        match self {
+            Self::FullScreen if monitors > 1 => "mode.all_monitors",
+            other => other.label_key(),
+        }
+    }
+
+    /// What the choice takes, as a screenshot or as a recording.
+    pub fn help_key(self, monitors: usize, recording: bool) -> &'static str {
+        match self {
+            Self::FullScreen if monitors < 2 => "launcher.full_screen",
+            Self::FullScreen if recording => "launcher.all_monitors_record",
+            Self::FullScreen => "launcher.all_monitors",
+            Self::CurrentMonitor => "launcher.current_monitor",
+            Self::ActiveWindow => "launcher.active_window",
+            Self::WindowUnderCursor => "launcher.window_under_cursor",
+            Self::Region => "launcher.region",
         }
     }
 
@@ -74,6 +109,28 @@ mod tests {
         assert!(is_interactive(&ModeChoice::Region.mode()));
         assert!(!is_interactive(&CaptureMode::Region(Rect::new(0, 0, 4, 4))));
         assert!(!is_interactive(&CaptureMode::FullScreen));
+    }
+
+    #[test]
+    fn one_monitor_folds_current_monitor_into_full_screen() {
+        let one: Vec<_> = ModeChoice::offered(1).collect();
+        assert!(!one.contains(&ModeChoice::CurrentMonitor));
+        assert_eq!(ModeChoice::offered(2).count(), ModeChoice::ALL.len());
+        let stored = ModeChoice::CurrentMonitor;
+        assert_eq!(stored.shown(1), ModeChoice::FullScreen);
+        assert_eq!(stored.shown(2), stored);
+        assert_eq!(ModeChoice::FullScreen.name_key(1), "mode.full_screen");
+        assert_eq!(ModeChoice::FullScreen.name_key(2), "mode.all_monitors");
+    }
+
+    #[test]
+    fn every_choice_has_english_help() {
+        for choice in ModeChoice::ALL {
+            for (monitors, recording) in [(1, false), (2, false), (2, true)] {
+                let key = choice.help_key(monitors, recording);
+                assert_ne!(crate::i18n::t(key), key);
+            }
+        }
     }
 
     #[test]

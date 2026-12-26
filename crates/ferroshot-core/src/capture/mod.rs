@@ -5,6 +5,7 @@ pub mod cursor;
 pub mod region;
 pub mod scaling;
 pub mod screen;
+pub mod shadow;
 pub mod sys;
 
 use crate::geometry::{Monitor, Point, Rect};
@@ -15,7 +16,10 @@ use std::fmt;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CaptureMode {
     FullScreen,
+    /// The monitor under the pointer.
     CurrentMonitor,
+    /// The monitor with this [`Monitor::id`].
+    Monitor(u32),
     ActiveWindow,
     WindowUnderCursor,
     /// Virtual desktop coordinates, as reported by [`Monitor::rect`].
@@ -26,6 +30,7 @@ pub enum CaptureMode {
 pub struct CaptureOptions {
     pub include_pointer: bool,
     pub include_decorations: bool,
+    /// Window modes only.
     pub include_shadow: bool,
     /// Applied by the caller before it invokes the backend; backends ignore it.
     pub delay_ms: u32,
@@ -58,6 +63,11 @@ pub trait CaptureBackend: Send + Sync {
     fn capture(&self, mode: &CaptureMode, opts: &CaptureOptions) -> Result<Capture, CaptureError>;
     /// Pointer position in virtual desktop coordinates, if the platform can tell.
     fn pointer(&self) -> Option<Point>;
+    /// How many monitors there are. Unlike [`CaptureBackend::monitors`] it never takes a screenshot
+    /// or asks the user, so it can be called at any time.
+    fn monitor_count(&self) -> Option<usize> {
+        self.monitors().ok().map(|monitors| monitors.len())
+    }
 }
 
 #[derive(Debug)]

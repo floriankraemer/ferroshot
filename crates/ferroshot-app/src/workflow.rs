@@ -5,13 +5,14 @@ use crate::clock::Clock;
 use crate::editor::Editor;
 use crate::i18n::tr;
 use crate::mode::{ModeChoice, is_interactive};
+use crate::monitor::{self, MonitorCount, WindowArea};
 use crate::output::{Outcome, Output, OutputError, Source};
 use crate::region::RegionSelector;
 use crate::session::{CaptureRequest, Session, SessionEvent};
 use ferroshot_core::annotate::Document;
 use ferroshot_core::capture::{Capture, CaptureMode, CaptureOptions};
 use ferroshot_core::geometry::Rect;
-use ferroshot_core::settings::Settings;
+use ferroshot_core::settings::{MAX_DELAY_MS, Settings};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -54,6 +55,11 @@ impl Notice {
 enum Phase {
     Idle,
     WaitingForClick(CaptureRequest),
+    /// The delay runs out while the window can still show it.
+    Counting {
+        request: CaptureRequest,
+        until: Duration,
+    },
     Settling {
         request: CaptureRequest,
         since: Duration,
@@ -64,7 +70,8 @@ enum Phase {
     Selecting(RegionSelector),
 }
 
-/// What the user waits for. Everything but `Idle` needs the application window out of the way.
+/// What the user waits for. Everything but `Idle` and `CountingDown` needs the application window
+/// out of the way.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Progress {
     Idle,
@@ -81,6 +88,8 @@ pub struct Workflow {
     clock: Arc<dyn Clock>,
     phase: Phase,
     mode: CaptureMode,
+    window: Option<WindowArea>,
+    monitor_count: MonitorCount,
     editor: Option<Editor>,
     saved: Option<PathBuf>,
     editor_opened: bool,
@@ -99,6 +108,8 @@ impl Workflow {
             clock,
             phase: Phase::Idle,
             mode,
+            window: None,
+            monitor_count: MonitorCount::default(),
             editor: None,
             saved: None,
             editor_opened: false,
@@ -124,6 +135,27 @@ impl Workflow {
         self.mode
     }
 
+    /// Takes note of where the main window is, for the current monitor; `None` while it is hidden,
+    /// minimized or somewhere the system does not tell. Call it every frame.
+    pub fn set_window_area(&mut self, window: Option<WindowArea>) {
+        self.window = window;
+    }
+
+    /// The mode with the current monitor pinned to the one it means right now.
+    pub fn resolved_mode(&self) -> CaptureMode {
+        self.resolve(self.mode)
+    }
+
+    fn resolve(&self, mode: CaptureMode) -> CaptureMode {
+        monitor::resolve(mode, self.window, self.session.backend())
+    }
+
+    /// How many monitors there are, if the system tells. Cheap enough to ask in every frame.
+    pub fn monitor_count(&self) -> Option<usize> {
+        self.monitor_count
+            .get(self.session.backend(), self.clock.as_ref())
+    }
+
     /// Picks the mode for the next capture. Returns whether the settings changed and need saving.
     pub fn set_mode(&mut self, mode: CaptureMode) -> bool {
         self.mode = mode;
@@ -142,10 +174,18 @@ impl Workflow {
             Phase::WaitingForClick(_) => Progress::WaitingForClick,
             Phase::Settling { .. } => Progress::Settling,
             Phase::Selecting(_) => Progress::Selecting,
-            Phase::Running { .. } => match self.session.remaining_ms() {
-                Some(remaining_ms) => Progress::CountingDown { remaining_ms },
-                None => Progress::Capturing,
+            Phase::Counting { until, .. } => Progress::CountingDown {
+                remaining_ms: until.saturating_sub(self.clock.now()).as_millis() as u64,
             },
+            Phase::Running { .. } => Progress::Capturing,
+        }
+    }
+
+    /// The mode of the capture that is counting down.
+    pub fn pending_mode(&self) -> Option<CaptureMode> {
+        match self.phase {
+            Phase::Counting { request, .. } => Some(request.mode),
+            _ => None,
         }
     }
 
@@ -155,6 +195,11 @@ impl Workflow {
 
     pub fn editor_mut(&mut self) -> Option<&mut Editor> {
         self.editor.as_mut()
+    }
+
+    /// Whether the running selection asks for an area to record.
+    pub fn is_picking(&self) -> bool {
+        self.picking
     }
 
     /// The region selector and the desktop snapshot it selects from.
@@ -180,13 +225,15 @@ impl Workflow {
         std::mem::take(&mut self.quit)
     }
 
-    /// Begins a capture. The window must be hidden while the progress is not `Idle`.
+    /// Begins a capture: the countdown, then the capture with the window hidden.
     pub fn start(&mut self, request: CaptureRequest) {
         self.abandon_selection();
+        let mode = self.resolve(request.mode);
+        let request = CaptureRequest { mode, ..request };
         self.phase = if self.settings().capture_on_click {
-            Phase::WaitingForClick(request)
+            Phase::WaitingForClick(self.without_delay(request))
         } else {
-            self.settling(request)
+            self.counting(request)
         };
     }
 
@@ -216,16 +263,46 @@ impl Workflow {
     pub fn pick_region(&mut self) {
         self.abandon_selection();
         self.picking = true;
-        let options = CaptureOptions {
+        let request = CaptureRequest::new(ModeChoice::Region.mode());
+        self.phase = self.settling(self.without_delay(request));
+    }
+
+    fn without_delay(&self, request: CaptureRequest) -> CaptureRequest {
+        let options = request
+            .options
+            .unwrap_or_else(|| self.settings().capture_options());
+        request.with_options(CaptureOptions {
             delay_ms: 0,
-            ..self.settings().capture_options()
-        };
-        let request = CaptureRequest::new(ModeChoice::Region.mode()).with_options(options);
-        self.phase = self.settling(request);
+            ..options
+        })
     }
 
     pub fn take_picked_region(&mut self) -> Option<Rect> {
         self.picked.take()
+    }
+
+    fn counting(&self, request: CaptureRequest) -> Phase {
+        let mut options = request
+            .options
+            .unwrap_or_else(|| self.settings().capture_options());
+        let delay = u64::from(options.delay_ms.min(MAX_DELAY_MS));
+        if delay == 0 {
+            return self.settling(request);
+        }
+        options.delay_ms = 0;
+        Phase::Counting {
+            request: request.with_options(options),
+            until: self.clock.now() + Duration::from_millis(delay),
+        }
+    }
+
+    fn count_down(&mut self) {
+        let Phase::Counting { request, until } = self.phase else {
+            return;
+        };
+        if self.clock.now() >= until {
+            self.phase = self.settling(request);
+        }
     }
 
     fn settling(&self, request: CaptureRequest) -> Phase {
@@ -252,6 +329,18 @@ impl Workflow {
         pending.then(|| Notice::info(tr("notice.cancelled", &[])))
     }
 
+    /// Escape on an open capture: one step back in the editor. The capture is dropped, and `true`
+    /// returned, only when nothing would be lost.
+    pub fn step_back(&mut self) -> bool {
+        if let Some(editor) = self.editor.as_mut()
+            && (editor.step_back() || editor.has_changes())
+        {
+            return false;
+        }
+        self.discard();
+        true
+    }
+
     /// Drops the capture and its editor.
     pub fn discard(&mut self) {
         self.session.discard();
@@ -262,6 +351,7 @@ impl Workflow {
 
     /// Advances the countdown and collects results. Call it every frame.
     pub fn tick(&mut self) -> Vec<Notice> {
+        self.count_down();
         self.settle();
         let events = self.session.tick();
         events
@@ -558,6 +648,46 @@ mod tests {
     }
 
     #[test]
+    fn a_delay_counts_down_before_the_window_has_to_hide() {
+        let mut rig = rig(MockBackend::single(), |s| s.delay_ms = 40);
+        rig.flow.start_mode();
+        assert_eq!(
+            rig.flow.progress(),
+            Progress::CountingDown { remaining_ms: 40 }
+        );
+        rig.clock.advance_ms(40);
+        rig.flow.tick();
+        assert_eq!(rig.flow.progress(), Progress::Settling);
+    }
+
+    #[test]
+    fn the_current_monitor_is_the_one_with_the_window_when_the_capture_starts() {
+        let monitor = |id, rect| ferroshot_core::geometry::Monitor {
+            id,
+            name: String::new(),
+            rect,
+            scale: 1.0,
+            primary: id == 0,
+        };
+        let right = Rect::new(640, 0, 320, 240);
+        let monitors = vec![monitor(0, Rect::new(0, 0, 640, 480)), monitor(1, right)];
+        let pointer = Some(ferroshot_core::geometry::Point { x: 1, y: 1 });
+        let mut rig = rig(MockBackend::new(monitors, pointer), |s| {
+            s.default_mode = CaptureMode::CurrentMonitor;
+        });
+        assert_eq!(rig.flow.monitor_count(), Some(2));
+        rig.flow.set_window_area(Some(WindowArea {
+            rect: Rect::new(700, 10, 100, 100),
+            scale: 1.0,
+        }));
+        rig.flow.start_mode();
+        rig.flow.set_window_area(None);
+        run_until_idle(&mut rig);
+        assert_eq!(rig.flow.session.capture().unwrap().origin, right);
+        assert_eq!(rig.flow.mode(), CaptureMode::CurrentMonitor);
+    }
+
+    #[test]
     fn the_editor_opens_and_asks_for_a_hidden_window_to_return() {
         let mut rig = rig(MockBackend::single(), |_| {});
         rig.flow.start_mode();
@@ -688,6 +818,38 @@ mod tests {
         assert_eq!(rig.flow.progress(), Progress::Settling);
         run_until_idle(&mut rig);
         assert!(rig.flow.editor().is_some());
+    }
+
+    #[test]
+    fn the_click_is_the_trigger_so_no_delay_follows_it() {
+        let mut rig = rig(MockBackend::single(), |s| {
+            s.capture_on_click = true;
+            s.delay_ms = 30_000;
+        });
+        rig.flow.start_mode();
+        rig.flow.clicked();
+        run_until_idle(&mut rig);
+        assert!(rig.flow.editor().is_some());
+
+        let options = CaptureOptions {
+            delay_ms: 30_000,
+            ..CaptureOptions::default()
+        };
+        rig.flow
+            .start(CaptureRequest::new(CaptureMode::FullScreen).with_options(options));
+        rig.flow.clicked();
+        run_until_idle(&mut rig);
+        assert!(rig.flow.editor().is_some());
+    }
+
+    #[test]
+    fn a_countdown_tells_the_mode_of_the_capture_it_waits_for() {
+        let mut rig = rig(MockBackend::single(), |s| s.delay_ms = 3000);
+        assert_eq!(rig.flow.pending_mode(), None);
+        rig.flow
+            .start(CaptureRequest::new(CaptureMode::ActiveWindow));
+        assert_eq!(rig.flow.pending_mode(), Some(CaptureMode::ActiveWindow));
+        assert_ne!(rig.flow.mode(), CaptureMode::ActiveWindow);
     }
 
     #[test]

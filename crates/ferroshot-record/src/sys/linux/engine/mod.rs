@@ -33,6 +33,7 @@ pub fn capabilities() -> Capabilities {
     Capabilities {
         hardware_encoder: codecs::video().is_ok_and(|choice| choice.encoder.is_hardware()),
         window_target: session == Some(Session::Wayland),
+        all_monitors: session == Some(Session::X11),
         input_events: input_access(session),
     }
 }
