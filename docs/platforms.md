@@ -99,7 +99,7 @@ A keyboard or mouse plugged in during a recording is not noticed.
 - Windows 10 draws a yellow border around what is captured.
 - Keys and clicks in windows of programs that run as administrator are not seen.
 - HDR screens may look washed out, and protected content, such as some video players, appears black.
-- With all monitors in one video, a monitor that changes its resolution ends the recording, and one that is unplugged keeps its last picture.
+- With all monitors in one video, a changed monitor layout ends the recording: another resolution or position, or a monitor that is plugged in or unplugged.
 - Export needs a graphics card that can decode video.
 
 ### Recording on macOS

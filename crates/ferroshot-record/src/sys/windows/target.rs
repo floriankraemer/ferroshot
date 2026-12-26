@@ -1,7 +1,9 @@
 //! Resolves what to record into capture items and the area of them that goes into the video.
 
 use super::fail::Context;
+use crate::desktop::layout_changed;
 use crate::{RecordError, Rect, Result, Target};
+use std::time::{Duration, Instant};
 use windows::Graphics::Capture::GraphicsCaptureItem;
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
 use windows::Win32::Graphics::Dwm::{DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
@@ -17,6 +19,38 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, factory};
 
+/// How often a recording of all monitors looks whether they are still where they were.
+const LAYOUT_INTERVAL: Duration = Duration::from_secs(1);
+
+/// The monitors a recording of all of them started with.
+pub(super) struct Layout {
+    areas: Vec<Rect>,
+    checked: Instant,
+}
+
+impl Layout {
+    fn new(monitors: &[(HMONITOR, Rect)]) -> Self {
+        Self {
+            areas: areas(monitors),
+            checked: Instant::now(),
+        }
+    }
+
+    /// Looks once per [`LAYOUT_INTERVAL`].
+    pub fn changed(&mut self) -> bool {
+        if self.checked.elapsed() < LAYOUT_INTERVAL {
+            return false;
+        }
+        self.checked = Instant::now();
+        // A failed listing proves nothing.
+        monitors().is_ok_and(|now| layout_changed(&self.areas, &areas(&now)))
+    }
+}
+
+fn areas(monitors: &[(HMONITOR, Rect)]) -> Vec<Rect> {
+    monitors.iter().map(|&(_, area)| area).collect()
+}
+
 pub(super) struct Source {
     /// More than one only for several monitors.
     pub parts: Vec<Part>,
@@ -29,6 +63,8 @@ pub(super) struct Source {
     /// The recorded part of the item, relative to its origin; `None` is all of it.
     pub crop: Option<Rect>,
     pub scale: f32,
+    /// Set when all monitors are recorded.
+    pub layout: Option<Layout>,
 }
 
 pub(super) struct Part {
@@ -67,7 +103,10 @@ fn every_monitor(monitors: &[(HMONITOR, Rect)]) -> Result<Source> {
     let &(primary, area) = primary
         .or(monitors.first())
         .ok_or_else(|| RecordError::Backend("there is no monitor".into()))?;
-    let source = monitor_source(primary, area, None)?;
+    let source = Source {
+        layout: Some(Layout::new(monitors)),
+        ..monitor_source(primary, area, None)?
+    };
     if monitors.len() == 1 {
         return Ok(source);
     }
@@ -115,6 +154,7 @@ fn monitor_source(monitor: HMONITOR, area: Rect, crop: Option<Rect>) -> Result<S
         origin: (area.x, area.y),
         crop,
         scale: scale_of(monitor),
+        layout: None,
     })
 }
 
@@ -149,6 +189,7 @@ fn window_source(window: HWND) -> Result<Source> {
         origin: window_origin(window).unwrap_or_default(),
         crop: None,
         scale: scale_of(monitor),
+        layout: None,
     })
 }
 

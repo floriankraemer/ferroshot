@@ -10,7 +10,7 @@ use super::inputs::{Inputs, Mapping};
 use super::pipeline::Pipeline;
 use super::shared::Shared;
 use super::stats::Stage;
-use super::target::{self, Part, Source};
+use super::target::{self, Layout, Part, Source};
 use crate::audio::Mixer;
 use crate::desktop::{MINIMUM_SIDE, encodable};
 use crate::effects::{self, Sprite};
@@ -212,6 +212,9 @@ impl Video {
                 return Err(RecordError::WindowClosed);
             }
             self.source.origin = target::window_origin(window).unwrap_or(self.source.origin);
+        }
+        if self.source.layout.as_mut().is_some_and(Layout::changed) {
+            return Err(RecordError::ScreenChanged);
         }
         let (source, screens) = (&self.source, &mut self.screens);
         let (stats, compositor) = (&mut self.pipeline.stats, &mut self.pipeline.compositor);

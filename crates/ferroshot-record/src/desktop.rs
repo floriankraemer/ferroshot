@@ -34,6 +34,11 @@ fn fits_level(width: u32, height: u32) -> bool {
     width.div_ceil(16) * height.div_ceil(16) <= MAXIMUM_MACROBLOCKS
 }
 
+/// Whether monitors moved, appeared or disappeared. The order they are listed in does not matter.
+pub fn layout_changed(start: &[Rect], now: &[Rect]) -> bool {
+    start.len() != now.len() || !start.iter().all(|monitor| now.contains(monitor))
+}
+
 /// The parts of `bounds` that no monitor shows.
 pub fn gaps(bounds: Rect, monitors: &[Rect]) -> Vec<Rect> {
     monitors.iter().fold(vec![bounds], |left, monitor| {
@@ -132,6 +137,16 @@ mod tests {
         let found = gaps(Rect::new(0, 0, 30, 30), &[Rect::new(10, 10, 10, 10)]);
         let area: u32 = found.iter().map(|r| r.w * r.h).sum();
         assert_eq!(area, 900 - 100);
+    }
+
+    #[test]
+    fn a_moved_added_or_removed_monitor_changes_the_layout() {
+        let (left, right) = (Rect::new(-100, 0, 100, 80), Rect::new(0, 0, 100, 80));
+        let start = [left, right];
+        assert!(!layout_changed(&start, &[right, left]));
+        assert!(layout_changed(&start, &[left, Rect::new(0, -20, 100, 80)]));
+        assert!(layout_changed(&start, &[left]));
+        assert!(layout_changed(&[left], &[left, right]));
     }
 
     #[test]

@@ -177,7 +177,7 @@ The box is off by default, and the file is deleted only after a successful expor
 | "This system cannot record several monitors in one video" | Choose **Current monitor**, or a region on one monitor |
 | Permission denied on macOS | See [macOS permissions](platforms.md#recording-on-macos) |
 | Wayland no longer asks which screen to share | Untick **Record the last picked screen without asking (Wayland)** in the **Video** group of the **Recording** tab |
-| "The size of the recorded screen changed" | The resolution changed or the screen was turned; what was recorded until then is kept |
+| "The size of the recorded screen changed" | The resolution changed or the screen was turned, or, with all monitors on Windows, a monitor was moved, plugged in or unplugged; what was recorded until then is kept |
 | "Audio device … was lost" | Reconnect it; it is used again from the next recording |
 | Frames were dropped | The computer was too busy; try 30 frames per second |
 | "No hardware encoder is available" | Update the graphics driver; on Linux see the [encoder packages](platforms.md#recording-on-linux) |
