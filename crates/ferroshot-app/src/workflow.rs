@@ -181,6 +181,14 @@ impl Workflow {
         }
     }
 
+    /// The mode of the capture that is counting down.
+    pub fn pending_mode(&self) -> Option<CaptureMode> {
+        match self.phase {
+            Phase::Counting { request, .. } => Some(request.mode),
+            _ => None,
+        }
+    }
+
     pub fn editor(&self) -> Option<&Editor> {
         self.editor.as_ref()
     }
@@ -832,6 +840,16 @@ mod tests {
         rig.flow.clicked();
         run_until_idle(&mut rig);
         assert!(rig.flow.editor().is_some());
+    }
+
+    #[test]
+    fn a_countdown_tells_the_mode_of_the_capture_it_waits_for() {
+        let mut rig = rig(MockBackend::single(), |s| s.delay_ms = 3000);
+        assert_eq!(rig.flow.pending_mode(), None);
+        rig.flow
+            .start(CaptureRequest::new(CaptureMode::ActiveWindow));
+        assert_eq!(rig.flow.pending_mode(), Some(CaptureMode::ActiveWindow));
+        assert_ne!(rig.flow.mode(), CaptureMode::ActiveWindow);
     }
 
     #[test]

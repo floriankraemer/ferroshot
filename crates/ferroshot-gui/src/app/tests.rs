@@ -14,6 +14,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
+mod findings;
+
 struct Nothing;
 
 impl ClipboardSink for Nothing {

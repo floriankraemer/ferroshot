@@ -23,6 +23,7 @@ use ferroshot_app::i18n::{Language, t, tn};
 use ferroshot_app::mode::ModeChoice;
 use ferroshot_app::recording::{RecordingSession, RecordingState};
 use ferroshot_app::workflow::{Notice, Progress, Workflow};
+use ferroshot_core::capture::CaptureMode;
 use std::path::PathBuf;
 use std::time::Duration;
 use window::Window;
@@ -131,15 +132,19 @@ impl App {
         }
     }
 
-    fn announce_countdown(&mut self) {
+    fn is_on_screen(&self, ctx: &Context) -> bool {
+        let minimized = ctx.input(|input| input.viewport().minimized == Some(true));
+        self.window.wants_to_be_shown() && self.window.is_visible() && !minimized
+    }
+
+    fn announce_countdown(&mut self, ctx: &Context) {
         let progress = self.flow.progress();
         let was_counting = matches!(self.last_progress, Progress::CountingDown { .. });
         self.last_progress = progress;
         let Progress::CountingDown { remaining_ms } = progress else {
             return;
         };
-        let on_screen = self.window.wants_to_be_shown() && self.window.is_visible();
-        if was_counting || on_screen || remaining_ms < ANNOUNCE_COUNTDOWN_MS {
+        if was_counting || self.is_on_screen(ctx) || remaining_ms < ANNOUNCE_COUNTDOWN_MS {
             return;
         }
         let secs = remaining_ms.div_ceil(1000);
@@ -177,6 +182,13 @@ impl App {
         }
     }
 
+    /// A countdown is for the pending request, which a shortcut may have asked for another mode.
+    fn shown_capture_mode(&self) -> CaptureMode {
+        let pending = self.flow.pending_mode();
+        let pending = pending.filter(|_| self.recording.is_idle());
+        pending.unwrap_or_else(|| self.flow.mode())
+    }
+
     fn draw_main(&mut self, ui: &mut Ui) -> Vec<Action> {
         let now = ui.input(|input| input.time);
         let settings = self.flow.settings();
@@ -191,7 +203,7 @@ impl App {
         };
         let model = model::Model {
             kind: self.views.kind,
-            mode: ModeChoice::of(&self.flow.mode()),
+            mode: ModeChoice::of(&self.shown_capture_mode()),
             monitor_count: self.flow.monitor_count(),
             options: Options::of(settings),
             recording: self.recording_model(),
@@ -268,7 +280,7 @@ impl eframe::App for App {
         notices.extend(self.flow.tick());
         self.announce(ctx, notices);
         let recorded = self.tick_recording();
-        self.announce_countdown();
+        self.announce_countdown(ctx);
         self.restart_overlay_on_change();
         if self.flow.take_editor_opened() {
             self.views.editor = EditorViewState::new();
