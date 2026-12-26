@@ -94,13 +94,21 @@ impl Compositor {
         texture: &ID3D11Texture2D,
         area: (u32, u32, u32, u32),
     ) -> Result<()> {
+        self.set_part(texture, area, (0, 0), (area.2, area.3))
+    }
+
+    /// Copies `area` of `texture` to `at` in a source of `size` that is put together from several
+    /// textures and black where none was copied to. The part has to lie inside the source.
+    pub(super) fn set_part(
+        &mut self,
+        texture: &ID3D11Texture2D,
+        area: (u32, u32, u32, u32),
+        at: (u32, u32),
+        size: (u32, u32),
+    ) -> Result<()> {
         let (x, y, width, height) = area;
-        if self
-            .source
-            .as_ref()
-            .is_none_or(|s| s.size != (width, height))
-        {
-            self.source = Some(self.new_source(width, height)?);
+        if self.source.as_ref().is_none_or(|s| s.size != size) {
+            self.source = Some(self.new_source(size.0, size.1)?);
         }
         let Some(source) = &self.source else {
             return Ok(());
@@ -118,8 +126,8 @@ impl Compositor {
             self.gpu.context.CopySubresourceRegion(
                 &source.texture,
                 0,
-                0,
-                0,
+                at.0,
+                at.1,
                 0,
                 texture,
                 0,
@@ -248,6 +256,7 @@ impl Compositor {
         let texture = self
             .gpu
             .texture(width, height, DXGI_FORMAT_B8G8R8A8_UNORM)?;
+        self.gpu.blacken(&texture)?;
         let bitmap = surface_bitmap(&self.context, &texture, D2D1_BITMAP_OPTIONS_NONE)?;
         Ok(Source {
             texture,

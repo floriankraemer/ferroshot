@@ -1,4 +1,4 @@
-//! Resolves what to record into a capture item and the area of it that goes into the video.
+//! Resolves what to record into capture items and the area of them that goes into the video.
 
 use super::fail::Context;
 use crate::{RecordError, Rect, Result, Target};
@@ -18,19 +18,28 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{BOOL, factory};
 
 pub(super) struct Source {
-    pub item: GraphicsCaptureItem,
+    /// More than one only for several monitors.
+    pub parts: Vec<Part>,
+    /// Size of the desktop when there are several parts.
+    pub desktop: Option<(u32, u32)>,
     /// Set when a window is recorded.
     pub window: Option<HWND>,
-    /// Top-left corner of the captured item in virtual desktop pixels.
+    /// Top-left corner of the captured item or desktop in virtual desktop pixels.
     pub origin: (i32, i32),
     /// The recorded part of the item, relative to its origin; `None` is all of it.
     pub crop: Option<Rect>,
     pub scale: f32,
 }
 
+pub(super) struct Part {
+    pub item: GraphicsCaptureItem,
+    /// Where the item is, relative to the origin of the source.
+    pub at: (u32, u32),
+}
+
 pub(super) fn resolve(target: Target) -> Result<Source> {
     match target {
-        Target::AllMonitors => Err(RecordError::SeveralMonitors),
+        Target::AllMonitors => every_monitor(&monitors()?),
         Target::Monitor(id) => {
             let (monitor, area) = monitors()?
                 .into_iter()
@@ -52,6 +61,42 @@ pub(super) fn resolve(target: Target) -> Result<Source> {
     }
 }
 
+fn every_monitor(monitors: &[(HMONITOR, Rect)]) -> Result<Source> {
+    // The primary monitor is the one at the origin of the desktop.
+    let primary = monitors.iter().find(|(_, m)| (m.x, m.y) == (0, 0));
+    let &(primary, area) = primary
+        .or(monitors.first())
+        .ok_or_else(|| RecordError::Backend("there is no monitor".into()))?;
+    let source = monitor_source(primary, area, None)?;
+    if monitors.len() == 1 {
+        return Ok(source);
+    }
+    let bounds = monitors
+        .iter()
+        .fold(Rect::default(), |all, (_, area)| all.union(area));
+    let interop = interop()?;
+    let part = |&(monitor, area): &(HMONITOR, Rect)| {
+        Ok(Part {
+            item: monitor_item(&interop, monitor)?,
+            at: ((area.x - bounds.x) as u32, (area.y - bounds.y) as u32),
+        })
+    };
+    Ok(Source {
+        parts: monitors.iter().map(part).collect::<Result<_>>()?,
+        desktop: Some((bounds.w, bounds.h)),
+        origin: (bounds.x, bounds.y),
+        ..source
+    })
+}
+
+fn monitor_item(
+    interop: &IGraphicsCaptureItemInterop,
+    monitor: HMONITOR,
+) -> Result<GraphicsCaptureItem> {
+    // SAFETY: `monitor` comes from the enumeration below.
+    unsafe { interop.CreateForMonitor(monitor) }.during("capture the monitor")
+}
+
 fn region_source(region: Rect) -> Result<Source> {
     let (monitor, area) = monitors()?
         .into_iter()
@@ -62,11 +107,10 @@ fn region_source(region: Rect) -> Result<Source> {
 }
 
 fn monitor_source(monitor: HMONITOR, area: Rect, crop: Option<Rect>) -> Result<Source> {
-    let interop = interop()?;
-    // SAFETY: `monitor` comes from the enumeration above.
-    let item = unsafe { interop.CreateForMonitor(monitor) }.during("capture the monitor")?;
+    let item = monitor_item(&interop()?, monitor)?;
     Ok(Source {
-        item,
+        parts: vec![Part { item, at: (0, 0) }],
+        desktop: None,
         window: None,
         origin: (area.x, area.y),
         crop,
@@ -99,7 +143,8 @@ fn window_source(window: HWND) -> Result<Source> {
     // SAFETY: any handle is accepted.
     let monitor = unsafe { MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST) };
     Ok(Source {
-        item,
+        parts: vec![Part { item, at: (0, 0) }],
+        desktop: None,
         window: Some(window),
         origin: window_origin(window).unwrap_or_default(),
         crop: None,

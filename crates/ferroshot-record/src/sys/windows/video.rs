@@ -3,15 +3,16 @@
 
 use super::audio::{self, AudioThread};
 use super::capture::Capture;
-use super::compose::Placement;
+use super::compose::{Compositor, Placement};
 use super::d3d::Gpu;
 use super::encoder::Config;
 use super::inputs::{Inputs, Mapping};
 use super::pipeline::Pipeline;
 use super::shared::Shared;
 use super::stats::Stage;
-use super::target::{self, Source};
+use super::target::{self, Part, Source};
 use crate::audio::Mixer;
+use crate::desktop::{MINIMUM_SIDE, encodable};
 use crate::effects::{self, Sprite};
 use crate::mp4::{Muxer, Packet, VideoConfig};
 use crate::project::{Header, VERSION};
@@ -24,9 +25,8 @@ use std::time::{Duration, Instant};
 
 /// A still screen is re-encoded this often, which keeps the file and its fragments current.
 const HEARTBEAT: Duration = Duration::from_millis(500);
-const MINIMUM_SIZE: u32 = 64;
-/// Hardware H.264 encoders take no more than this; larger screens are scaled down.
-const MAXIMUM_SIZE: u32 = 4096;
+/// How long the video waits until every monitor has delivered a picture.
+const FIRST_PICTURE_TIMEOUT: Duration = Duration::from_millis(500);
 /// How long the last frame may wait for a busy encoder.
 const LAST_FRAME_TIMEOUT: Duration = Duration::from_secs(1);
 
@@ -43,11 +43,61 @@ struct Progress {
     reported_at: Option<Instant>,
 }
 
+/// One captured monitor or window.
+struct Screen {
+    capture: Capture,
+    /// Its place on a desktop of several monitors.
+    at: (u32, u32),
+    size: (u32, u32),
+    seen: bool,
+}
+
+impl Screen {
+    fn start(gpu: &Gpu, part: &Part, pointer: bool) -> Result<Self> {
+        let capture = Capture::start(gpu, &part.item, pointer)?;
+        Ok(Self {
+            at: part.at,
+            size: capture.size(),
+            capture,
+            seen: false,
+        })
+    }
+
+    /// Copies the newest content, if there is some.
+    fn copy(&mut self, source: &Source, compositor: &mut Compositor) -> Result<bool> {
+        let Some(frame) = self.capture.latest()? else {
+            return Ok(false);
+        };
+        if let Some(desktop) = source.desktop {
+            // Another resolution moves the monitors beside it as well.
+            let (right, bottom) = (self.at.0 + frame.width, self.at.1 + frame.height);
+            if self.capture.size() != self.size || right > desktop.0 || bottom > desktop.1 {
+                return Err(RecordError::ScreenChanged);
+            }
+            let whole = (0, 0, frame.width, frame.height);
+            compositor.set_part(&frame.texture, whole, self.at, desktop)?;
+            self.seen = true;
+            return Ok(true);
+        }
+        let area = source.crop.map_or((0, 0, frame.width, frame.height), |c| {
+            (c.x as u32, c.y as u32, c.w, c.h)
+        });
+        // The monitor shrank below the recorded region: keep the last picture.
+        if area.0 + area.2 > frame.width || area.1 + area.3 > frame.height {
+            return Ok(false);
+        }
+        compositor.set_source(&frame.texture, area)?;
+        self.seen = true;
+        Ok(true)
+    }
+}
+
 pub(super) struct Video {
     shared: Arc<Shared>,
     events: Sender<RecorderEvent>,
     source: Source,
-    capture: Capture,
+    screens: Vec<Screen>,
+    opened: Instant,
     pipeline: Pipeline,
     inputs: Inputs,
     muxer: Muxer,
@@ -67,8 +117,13 @@ impl Video {
         let gpu = Gpu::new()?;
         let source = target::resolve(request.target)?;
         let layered = request.settings.effects_mode == EffectsMode::SeparateLayer;
-        let capture = Capture::start(&gpu, &source.item, request.include_pointer && !layered)?;
-        let (width, height, zoom) = video_size(&source, &capture)?;
+        let pointer = request.include_pointer && !layered;
+        let screens = source
+            .parts
+            .iter()
+            .map(|part| Screen::start(&gpu, part, pointer))
+            .collect::<Result<Vec<_>>>()?;
+        let (width, height, zoom) = video_size(&source, &screens)?;
         let fps = request.settings.fps;
         let pipeline = Pipeline::new(&gpu, Config { width, height, fps })?;
         if !pipeline.encoder.is_hardware() {
@@ -88,7 +143,8 @@ impl Video {
             shared,
             events,
             source,
-            capture,
+            screens,
+            opened: Instant::now(),
             pipeline,
             inputs,
             muxer,
@@ -157,24 +213,24 @@ impl Video {
             }
             self.source.origin = target::window_origin(window).unwrap_or(self.source.origin);
         }
-        let (capture, crop) = (&mut self.capture, self.source.crop);
+        let (source, screens) = (&self.source, &mut self.screens);
         let (stats, compositor) = (&mut self.pipeline.stats, &mut self.pipeline.compositor);
         let taken = stats.time(Stage::Capture, || {
-            let Some(frame) = capture.latest()? else {
-                return Ok(false);
-            };
-            let area = crop.map_or((0, 0, frame.width, frame.height), |c| {
-                (c.x as u32, c.y as u32, c.w, c.h)
-            });
-            // The monitor shrank below the recorded region: keep the last picture.
-            if area.0 + area.2 > frame.width || area.1 + area.3 > frame.height {
-                return Ok(false);
+            let mut taken = false;
+            for screen in screens {
+                taken |= screen.copy(source, compositor)?;
             }
-            compositor.set_source(&frame.texture, area)?;
-            Ok::<_, RecordError>(true)
+            Ok::<_, RecordError>(taken)
         })?;
-        self.progress.has_source |= taken;
+        self.progress.has_source = self.progress.has_source || self.has_picture();
         Ok(taken)
+    }
+
+    /// A monitor that shows nothing in time stays black until it does.
+    fn has_picture(&self) -> bool {
+        let seen = self.screens.iter().filter(|screen| screen.seen).count();
+        let waited = self.opened.elapsed() > FIRST_PICTURE_TIMEOUT;
+        seen == self.screens.len() || (seen > 0 && waited)
     }
 
     fn encode(&mut self, sprites: Vec<Sprite>, position: Duration) -> Result<bool> {
@@ -269,21 +325,17 @@ impl Video {
 }
 
 /// The size of the video and how much smaller than the captured area it is.
-fn video_size(source: &Source, capture: &Capture) -> Result<(u32, u32, f32)> {
+fn video_size(source: &Source, screens: &[Screen]) -> Result<(u32, u32, f32)> {
+    let cropped = source.crop.map(|crop| (crop.w, crop.h));
     let (width, height) = source
-        .crop
-        .map_or_else(|| capture.size(), |crop| (crop.w, crop.h));
-    if width < MINIMUM_SIZE || height < MINIMUM_SIZE {
-        return Err(RecordError::RegionTooSmall(MINIMUM_SIZE));
+        .desktop
+        .or(cropped)
+        .or_else(|| screens.first().map(|screen| screen.size))
+        .unwrap_or_default();
+    if width < MINIMUM_SIDE || height < MINIMUM_SIDE {
+        return Err(RecordError::RegionTooSmall(MINIMUM_SIDE));
     }
     Ok(encodable(width, height))
-}
-
-/// Even numbers, as 4:2:0 video needs them, within what an encoder takes.
-fn encodable(width: u32, height: u32) -> (u32, u32, f32) {
-    let zoom = (MAXIMUM_SIZE as f32 / width.max(height) as f32).min(1.0);
-    let scaled = |side: u32| ((side as f32 * zoom) as u32 & !1).max(MINIMUM_SIZE);
-    (scaled(width), scaled(height), zoom)
 }
 
 fn mapping(source: &Source, pipeline: &Pipeline) -> Mapping {
@@ -336,15 +388,4 @@ fn open_output(
 /// Removes the file of a recording that never started.
 fn discard(output: &Path) {
     let _ = std::fs::remove_file(output);
-}
-
-#[cfg(test)]
-mod tests {
-    use super::encodable;
-
-    #[test]
-    fn large_screens_are_scaled_to_what_encoders_take() {
-        assert_eq!(encodable(3839, 2160), (3838, 2160, 1.0));
-        assert_eq!(encodable(5120, 1440), (4096, 1152, 0.8));
-    }
 }
