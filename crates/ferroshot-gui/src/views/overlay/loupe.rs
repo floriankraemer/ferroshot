@@ -16,7 +16,8 @@ use ferroshot_core::geometry::Point;
 const SIDE: u32 = 15;
 const CELL: f32 = 9.0;
 const FOOTER: f32 = 44.0;
-const GAP: f32 = 24.0;
+/// Far enough that the panel clears the size badge even with the pointer in a corner.
+const GAP: f32 = 28.0;
 
 pub fn panel_size() -> Vec2 {
     let grid = SIDE as f32 * CELL;
@@ -32,6 +33,16 @@ pub fn panel_origin(pointer: Pos2, size: Vec2, bounds: Rect, taken: &[Rect]) -> 
     );
     let spots = [near, pos2(far.x, near.y), pos2(near.x, far.y), far];
     first_free(&spots, size, bounds, taken)
+}
+
+/// The panel's corners are round, so the two cells in them are too.
+fn rounded_corner(col: u32, row: u32) -> CornerRadius {
+    let top = |on| if on && row == 0 { theme::BOX_RADIUS } else { 0 };
+    CornerRadius {
+        nw: top(col == 0),
+        ne: top(col == SIDE - 1),
+        ..CornerRadius::ZERO
+    }
 }
 
 pub fn hex(rgba: [u8; 4]) -> String {
@@ -87,7 +98,8 @@ impl Loupe<'_> {
             };
             let min = origin + vec2(col as f32, row as f32) * CELL;
             let cell = Rect::from_min_size(min, Vec2::splat(CELL));
-            painter.rect_filled(cell, 0.0, Color32::from_rgb(rgba[0], rgba[1], rgba[2]));
+            let color = Color32::from_rgb(rgba[0], rgba[1], rgba[2]);
+            painter.rect_filled(cell, rounded_corner(col, row), color);
         }
     }
 
@@ -148,14 +160,14 @@ mod tests {
     #[test]
     fn the_panel_sits_below_and_right_of_the_pointer() {
         let origin = panel_origin(pos2(100.0, 100.0), panel_size(), BOUNDS, &[]);
-        assert_eq!(origin, pos2(124.0, 124.0));
+        assert_eq!(origin, pos2(128.0, 128.0));
     }
 
     #[test]
     fn the_panel_flips_to_stay_inside_the_window() {
         let size = panel_size();
         let origin = panel_origin(pos2(990.0, 690.0), size, BOUNDS, &[]);
-        assert_eq!(origin, pos2(990.0 - 24.0 - size.x, 690.0 - 24.0 - size.y));
+        assert_eq!(origin, pos2(990.0 - 28.0 - size.x, 690.0 - 28.0 - size.y));
     }
 
     #[test]
@@ -164,7 +176,7 @@ mod tests {
         let size = panel_size();
         let origin = panel_origin(pos2(500.0, 300.0), size, BOUNDS, &[bar]);
         assert!(!Rect::from_min_size(origin, size).intersects(bar));
-        assert_eq!(origin, pos2(500.0 - 24.0 - size.x, 324.0));
+        assert_eq!(origin, pos2(500.0 - 28.0 - size.x, 328.0));
     }
 
     #[test]
