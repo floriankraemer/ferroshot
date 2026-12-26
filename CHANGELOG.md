@@ -5,11 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
 ### Added
 
 - **Include window shadow** now works for window captures.
   Ferroshot draws the shadow itself, on a transparent margin around the window.
 - Recordings of all monitors in one video on Linux X11 and Windows.
+  The Windows version has not been tried on a real machine yet.
   On Wayland and macOS, **Full screen** says before it starts that this needs a single monitor.
 
 ### Changed
