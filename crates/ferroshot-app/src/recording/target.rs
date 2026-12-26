@@ -11,6 +11,7 @@ pub fn target_of(mode: &CaptureMode) -> Option<Target> {
     match mode {
         _ if is_interactive(mode) => None,
         CaptureMode::FullScreen | CaptureMode::CurrentMonitor => Some(Target::CurrentMonitor),
+        CaptureMode::Monitor(id) => Some(Target::Monitor(*id)),
         CaptureMode::ActiveWindow => Some(Target::ActiveWindow),
         CaptureMode::WindowUnderCursor => Some(Target::WindowUnderCursor),
         CaptureMode::Region(region) => Some(Target::Region(*region)),

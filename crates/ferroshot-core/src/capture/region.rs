@@ -23,6 +23,14 @@ pub fn current_monitor(
         .ok_or(CaptureError::NoSuchMonitor(0))
 }
 
+/// The monitor with `id`, which may have been unplugged since it was chosen.
+pub fn monitor_with_id(monitors: &[Monitor], id: u32) -> Result<&Monitor, CaptureError> {
+    monitors
+        .iter()
+        .find(|m| m.id == id)
+        .ok_or(CaptureError::NoSuchMonitor(id))
+}
+
 /// Grows a client rectangle by window manager frame extents given as left, right, top, bottom.
 pub fn frame_from_extents(content: Rect, [left, right, top, bottom]: [u32; 4]) -> Rect {
     Rect::new(
@@ -83,6 +91,7 @@ pub fn target_area(
     match mode {
         CaptureMode::FullScreen => Ok(desktop.origin),
         CaptureMode::CurrentMonitor => current_monitor(&desktop.monitors, pointer).map(|m| m.rect),
+        CaptureMode::Monitor(id) => monitor_with_id(&desktop.monitors, *id).map(|m| m.rect),
         CaptureMode::Region(rect) => Ok(*rect),
         CaptureMode::ActiveWindow | CaptureMode::WindowUnderCursor => {
             window_area(windows, mode, pointer, decorations, desktop.origin)
@@ -143,6 +152,24 @@ mod tests {
             current_monitor(&[], None),
             Err(CaptureError::NoSuchMonitor(0))
         ));
+    }
+
+    #[test]
+    fn a_monitor_is_found_by_its_id_wherever_the_pointer_is() {
+        let monitors = vec![
+            monitor(7, Rect::new(-100, 0, 100, 100), false),
+            monitor(3, Rect::new(0, 0, 200, 100), true),
+        ];
+        let desktop = Capture {
+            image: image::RgbaImage::new(1, 1),
+            origin: desktop_rect(&monitors),
+            monitors,
+            title: None,
+        };
+        let pointer = Some(Point { x: 50, y: 50 });
+        let area = |id| target_area(&CaptureMode::Monitor(id), &desktop, pointer, &[], true);
+        assert_eq!(area(7).unwrap(), Rect::new(-100, 0, 100, 100));
+        assert!(matches!(area(9), Err(CaptureError::NoSuchMonitor(9))));
     }
 
     #[test]

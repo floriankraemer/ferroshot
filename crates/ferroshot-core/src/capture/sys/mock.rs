@@ -1,4 +1,5 @@
 use crate::capture::cursor::CursorImage;
+use crate::capture::region::monitor_with_id;
 use crate::capture::screen::{Screen, WindowInfo};
 use crate::capture::{Capture, CaptureBackend, CaptureError, CaptureMode, CaptureOptions};
 use crate::geometry::{Monitor, Point, Rect};
@@ -82,6 +83,7 @@ impl MockBackend {
         match mode {
             CaptureMode::FullScreen => Ok(self.desktop()),
             CaptureMode::CurrentMonitor => self.current_monitor(),
+            CaptureMode::Monitor(id) => monitor_with_id(&self.monitors, *id).map(|m| m.rect),
             CaptureMode::ActiveWindow | CaptureMode::WindowUnderCursor => self.window(),
             CaptureMode::Region(rect) => self
                 .desktop()
