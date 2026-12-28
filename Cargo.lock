@@ -1250,6 +1250,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "egui-theme"
+version = "0.1.0"
+source = "git+https://github.com/floriankraemer/egui-theme?tag=v0.1.0#053523e7e7a562a2095a83583eeddef5a600ced6"
+dependencies = [
+ "egui",
+ "fontdb",
+ "log",
+ "resvg",
+ "serde",
+ "toml",
+]
+
+[[package]]
 name = "egui-wgpu"
 version = "0.38.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1568,21 +1581,18 @@ dependencies = [
  "arboard",
  "eframe",
  "egui",
+ "egui-theme",
  "egui_kittest",
  "ferroshot-app",
  "ferroshot-core",
  "ferroshot-record",
- "fontdb",
  "global-hotkey",
- "icon-theme",
  "image",
  "ksni",
  "log",
  "notify-rust",
  "rfd",
- "serde",
  "tempfile",
- "toml",
  "tray-icon",
  "winresource",
 ]

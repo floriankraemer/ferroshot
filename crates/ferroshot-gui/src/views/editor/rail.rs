@@ -27,6 +27,23 @@ const PADDING: i8 = 8;
 const SPACING: f32 = 2.0;
 const SEPARATOR_HEIGHT: f32 = 9.0;
 
+pub fn tool_icon(tool: Tool) -> Icon {
+    match tool {
+        Tool::Select => Icon::SELECT,
+        Tool::Pen => Icon::PEN,
+        Tool::Highlighter => Icon::HIGHLIGHTER,
+        Tool::Line => Icon::LINE,
+        Tool::Arrow => Icon::ARROW,
+        Tool::Rect => Icon::RECT,
+        Tool::Ellipse => Icon::ELLIPSE,
+        Tool::Text => Icon::TEXT,
+        Tool::Marker => Icon::MARKER,
+        Tool::Blur => Icon::BLUR,
+        Tool::Pixelate => Icon::PIXELATE,
+        Tool::Crop => Icon::CROP,
+    }
+}
+
 fn column_height() -> f32 {
     let tools = Tool::ALL.len() as f32;
     let lines = (GROUPS.len() - 1) as f32;
@@ -83,7 +100,7 @@ fn separator(ui: &mut Ui) {
 
 fn button(ui: &mut Ui, editor: &mut Editor, keymap: &Keymap, tool: Tool) {
     let shortcut = keymap.text(ui.ctx(), Command::Tool(tool));
-    let button = Button::icon_only(Icon::of(tool), t(tool.label_key()))
+    let button = Button::icon_only(tool_icon(tool), t(tool.label_key()))
         .large_icon()
         .selected(editor.tool() == tool);
     let button = match &shortcut {
@@ -98,6 +115,13 @@ fn button(ui: &mut Ui, editor: &mut Editor, keymap: &Keymap, tool: Tool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashSet;
+
+    #[test]
+    fn every_tool_has_its_own_icon() {
+        let icons: HashSet<_> = Tool::ALL.into_iter().map(tool_icon).collect();
+        assert_eq!(icons.len(), Tool::ALL.len());
+    }
 
     #[test]
     fn the_groups_hold_every_tool_once_in_order() {

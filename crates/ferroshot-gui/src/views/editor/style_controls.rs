@@ -165,14 +165,14 @@ fn crop(ui: &mut Ui, editor: &mut Editor, named: bool, level: usize) {
     let apply = crop_button(
         ui,
         pending,
-        Icon::Apply,
+        Icon::APPLY,
         "editor.apply_crop",
         named && level < 3,
     );
     let discard = crop_button(
         ui,
         pending,
-        Icon::Cancel,
+        Icon::CANCEL,
         "editor.cancel_crop",
         named && level < 2,
     );
@@ -180,7 +180,7 @@ fn crop(ui: &mut Ui, editor: &mut Editor, named: bool, level: usize) {
     let revert = crop_button(
         ui,
         cropped,
-        Icon::Revert,
+        Icon::REVERT,
         "editor.revert_crop",
         named && level < 2,
     );
@@ -197,7 +197,7 @@ fn crop(ui: &mut Ui, editor: &mut Editor, named: bool, level: usize) {
 
 fn crop_button(ui: &mut Ui, enabled: bool, icon: Icon, key: &'static str, named: bool) -> bool {
     let name = t(key);
-    let kind = if icon == Icon::Apply {
+    let kind = if icon == Icon::APPLY {
         Kind::Primary
     } else {
         Kind::Normal

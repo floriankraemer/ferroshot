@@ -5,11 +5,10 @@ use super::anchor::anchor_row;
 use super::rows::{Row, choice_row, slider_row, toggle_row, warning};
 use crate::views::widgets::ValueSlider;
 use egui::Ui;
+use egui_theme::settings::fields::color_row;
 use ferroshot_app::i18n::t;
 use ferroshot_core::settings::recording::{CursorEffects, KeyFilter, KeyOverlay, KeyStyle};
 use ferroshot_record::InputAccess;
-
-const COLOR_SIZE: [f32; 2] = [48.0, 24.0];
 
 /// Why clicks and keys cannot be recorded, as a catalog key; `None` when they can, or when that is
 /// not known yet.
@@ -45,13 +44,6 @@ fn highlight_rows(ui: &mut Ui, cursor: &mut CursorEffects) {
     let key = "record.settings.highlight_radius";
     let slider = ValueSlider::new(&mut cursor.radius, 8..=200, t(key));
     slider_row(ui, sub(key), slider);
-}
-
-fn color_row(ui: &mut Ui, row: Row, colour: &mut [u8; 3]) {
-    row.show(ui, COLOR_SIZE[0], |ui, name| {
-        ui.spacing_mut().interact_size = COLOR_SIZE.into();
-        ui.color_edit_button_srgb(colour).labelled_by(name);
-    });
 }
 
 /// A switch that needs input events. One already on can still be turned off without them.

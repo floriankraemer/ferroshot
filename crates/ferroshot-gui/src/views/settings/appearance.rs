@@ -1,8 +1,8 @@
 use super::group::{Form, Group};
 use super::rows::{Row, choice_row, line};
 use super::tab::Tab;
-use super::themes::theme_tiles;
 use egui::Ui;
+use egui_theme::settings::{ThemeChoice, theme_tiles};
 use ferroshot_app::i18n::{Language, t};
 
 pub const INTERFACE: Group = Group {
@@ -35,6 +35,14 @@ fn interface(ui: &mut Ui, f: &mut Form) {
     settings.language = language.code().to_owned();
 }
 
+pub(super) fn themes() -> Vec<ThemeChoice> {
+    ThemeChoice::built_in(
+        t("appearance.theme_system"),
+        t("appearance.theme_dark"),
+        t("appearance.theme_light"),
+    )
+}
+
 fn theme(ui: &mut Ui, f: &mut Form) {
-    line(ui, |ui| theme_tiles(ui, &mut f.settings.theme));
+    line(ui, |ui| theme_tiles(ui, &themes(), &mut f.settings.theme));
 }

@@ -99,7 +99,7 @@ impl Canvas<'_> {
     fn pointer(&self, x: f32, y: f32) {
         let size = 17.0 * self.scale;
         let at = self.rect(x, y, 17.0, 17.0);
-        icons::image(self.ui.ctx(), Icon::Select, size)
+        icons::image(self.ui.ctx(), Icon::SELECT, size)
             .tint(self.tone)
             .paint_at(self.ui, at);
     }
@@ -127,5 +127,21 @@ impl Canvas<'_> {
             let handle = self.rect(corner.x - 3.0, corner.y - 3.0, 6.0, 6.0);
             self.ui.painter().rect_filled(handle, 0, self.tone);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use egui_kittest::Harness;
+
+    #[test]
+    fn every_mode_has_a_picture() {
+        Harness::new_ui(|ui| {
+            for mode in ModeChoice::ALL {
+                let drawn = mode_diagram(ui, mode, 2, Color32::RED, VIEW.x);
+                assert_eq!(drawn.rect.size(), VIEW);
+            }
+        });
     }
 }

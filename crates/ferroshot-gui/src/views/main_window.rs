@@ -2,7 +2,8 @@
 //! stage of a countdown or a recording.
 
 use super::editor::{self, EditorViewState};
-use super::model::{Model, bar_frame};
+use super::model::Model;
+use super::widgets::bar_frame;
 use super::{action_bar, capture_bar, launcher, stage};
 use crate::action::Action;
 use crate::theme;

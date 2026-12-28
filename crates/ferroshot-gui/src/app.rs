@@ -13,7 +13,7 @@ use crate::system::notify;
 use crate::theme;
 use crate::views::editor::EditorViewState;
 use crate::views::export::ExportView;
-use crate::views::notifications::Toasts;
+use crate::views::notifications::{self, Toasts};
 use crate::views::overlay::{self, OverlayViewState};
 use crate::views::settings::{RecordingInfo, SettingsView};
 use crate::views::{action_bar, click_catcher};
@@ -118,7 +118,7 @@ impl App {
         let now = ctx.input(|input| input.time);
         for notice in notices {
             if self.window.is_visible() {
-                self.views.toasts.push(notice, now);
+                self.views.toasts.push(notifications::toast(notice), now);
             } else {
                 notify::send(&notice);
             }
@@ -261,7 +261,7 @@ impl App {
             Some(_) => action_bar::HEIGHT,
             None => 0.0,
         };
-        let Some(folder) = self.views.toasts.show(ctx, lift) else {
+        let Some(folder) = self.views.toasts.show(ctx, lift, t("ui.dismiss")) else {
             return;
         };
         let notice = self.flow.open_dir(&folder);

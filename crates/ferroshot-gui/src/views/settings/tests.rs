@@ -179,7 +179,7 @@ fn a_free_shortcut_is_stored_as_an_override() {
 #[test]
 fn the_shortcut_hint_for_wayland_shows_only_when_hotkeys_are_unavailable() {
     let mut view = SettingsView::new(Settings::default(), false);
-    view.tab = Tab::Shortcuts;
+    view.navigation.open(Tab::Shortcuts);
     let harness = Harness::new_ui_state(
         |ui, view: &mut SettingsView| {
             view.content(ui);
@@ -194,7 +194,7 @@ fn the_shortcut_hint_for_wayland_shows_only_when_hotkeys_are_unavailable() {
 
 fn harness_with_tab(tab: Tab) -> Harness<'static, State> {
     let mut harness = harness();
-    harness.state_mut().0.tab = tab;
+    harness.state_mut().0.navigation.open(tab);
     harness
 }
 
@@ -203,7 +203,7 @@ fn language_and_theme_are_stored_as_ids() {
     let mut view = SettingsView::new(Settings::default(), true);
     view.draft.theme = "light".into();
     view.draft.language = "de".into();
-    view.tab = Tab::Appearance;
+    view.navigation.open(Tab::Appearance);
     let harness = Harness::new_ui_state(
         |ui, view: &mut SettingsView| {
             view.content(ui);
@@ -253,13 +253,8 @@ fn search_without_a_match_says_so() {
 }
 
 #[test]
-fn every_group_is_found_by_its_title_and_has_catalog_text() {
+fn every_group_has_catalog_text() {
     for group in registry::GROUPS {
-        assert!(
-            group.matches(&t(group.title).to_lowercase()),
-            "{}",
-            group.title
-        );
         assert_ne!(t(group.title), group.title);
         for term in (group.terms)() {
             assert_ne!(t(term), term);
@@ -278,7 +273,7 @@ fn recording_harness(info: RecordingInfo) -> Harness<'static, State> {
 fn on_tab(info: RecordingInfo, tab: Tab) -> Harness<'static, State> {
     let mut harness = harness();
     harness.state_mut().0.set_recording_info(info);
-    harness.state_mut().0.tab = tab;
+    harness.state_mut().0.navigation.open(tab);
     harness.set_size(egui::vec2(760.0, 2600.0));
     harness.run_steps(3);
     harness

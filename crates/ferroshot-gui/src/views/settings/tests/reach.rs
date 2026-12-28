@@ -101,8 +101,8 @@ fn colours_commands_and_themes_are_all_offered() {
         assert!(harness.query_all_by_label(name).next().is_some(), "{key}");
     }
     let harness = on_tab(RecordingInfo::default(), Tab::Appearance);
-    for (_, name) in crate::theme::choices() {
-        harness.get_by_role_and_label(Role::RadioButton, &name);
+    for theme in appearance::themes() {
+        harness.get_by_role_and_label(Role::RadioButton, &theme.name);
     }
     let harness = on_tab(RecordingInfo::default(), Tab::Shortcuts);
     let fields = harness.query_all_by_role(Role::TextInput).count();

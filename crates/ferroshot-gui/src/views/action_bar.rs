@@ -2,21 +2,21 @@
 
 use super::CONTENT_PADDING;
 use super::model::Model;
-use super::widgets::{Button, Kind, MenuItem, Side, fit_row, menu, split_button};
+use super::widgets::{Button, Kind, MenuItem, Side, bar_separator, fit_row, menu, split_button};
 use crate::action::Action;
 use crate::command::Command;
 use crate::icons::Icon;
-use crate::theme::{self, CONTROL_HEIGHT};
-use egui::{Frame, Margin, RichText, Sense, Ui, vec2};
+use crate::theme::CONTROL_HEIGHT;
+use egui::{Frame, Margin, RichText, Ui};
 use ferroshot_app::i18n::{t, tr};
 
 /// The height of the bar, which the toasts stay above.
 pub const HEIGHT: f32 = CONTROL_HEIGHT + 2.0 * CONTENT_PADDING as f32;
 /// What can be done with the saved file.
 pub const FILE_ENTRIES: [(Icon, &str, Action); 3] = [
-    (Icon::CopyPath, "cmd.copy_path", Action::CopyPath),
-    (Icon::OpenFolder, "cmd.open_folder", Action::OpenFolder),
-    (Icon::OpenWith, "cmd.open_with", Action::OpenWith),
+    (Icon::COPY_PATH, "cmd.copy_path", Action::CopyPath),
+    (Icon::OPEN_FOLDER, "cmd.open_folder", Action::OpenFolder),
+    (Icon::OPEN_WITH, "cmd.open_with", Action::OpenWith),
 ];
 const NOTE_MARGIN: Margin = Margin {
     left: 32,
@@ -46,25 +46,18 @@ pub fn show(
         }
         Side::End => {
             discard(ui, level < 2, actions);
-            separator(ui);
+            bar_separator(ui);
             copy(ui, model, actions);
             save(ui, model, actions);
         }
     });
 }
 
-fn separator(ui: &mut Ui) {
-    let (rect, _) = ui.allocate_exact_size(vec2(1.0, CONTROL_HEIGHT), Sense::hover());
-    let colour = theme::colors(ui.ctx()).border;
-    ui.painter()
-        .rect_filled(rect.shrink2(vec2(0.0, 6.0)), 0, colour);
-}
-
 fn discard(ui: &mut Ui, named: bool, actions: &mut Vec<Action>) {
     let name = t("command.discard");
     let button = Button::new(name)
         .text(named.then_some(name))
-        .icon(Icon::Discard)
+        .icon(Icon::DISCARD)
         .kind(Kind::Ghost);
     let button = if named { button } else { button.hint(name) };
     if ui.add(button).clicked() {
@@ -74,9 +67,9 @@ fn discard(ui: &mut Ui, named: bool, actions: &mut Vec<Action>) {
 
 fn copy(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
     let (icon, key) = if model.copied {
-        (Icon::Apply, "ui.copied")
+        (Icon::APPLY, "ui.copied")
     } else {
-        (Icon::Copy, "ui.copy")
+        (Icon::COPY, "ui.copy")
     };
     let shortcut = model.shortcut(ui, Command::Copy);
     let button = Button::new(t(key))
@@ -95,13 +88,13 @@ fn copy(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
 fn save(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
     let shortcut = model.shortcut(ui, Command::Save);
     let main = Button::new(t("cmd.save"))
-        .icon(Icon::Save)
+        .icon(Icon::SAVE)
         .kind(Kind::Primary);
     let main = match &shortcut {
         Some(shortcut) => main.shortcut(shortcut),
         None => main,
     };
-    let more = Button::icon_only(Icon::ChevronUp, t("ui.save_more")).kind(Kind::Primary);
+    let more = Button::icon_only(Icon::CHEVRON_UP, t("ui.save_more")).kind(Kind::Primary);
     let (saved, more) = split_button(ui, main, more);
     if saved.clicked() {
         actions.push(Action::Save);
@@ -111,7 +104,7 @@ fn save(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
 
 fn save_menu(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
     let shortcut = model.shortcut(ui, Command::SaveAs);
-    let save_as = MenuItem::new(Icon::SaveAs, t("cmd.save_as"));
+    let save_as = MenuItem::new(Icon::SAVE_AS, t("cmd.save_as"));
     let save_as = match &shortcut {
         Some(shortcut) => save_as.shortcut(shortcut),
         None => save_as,

@@ -172,7 +172,7 @@ fn paint_pointer(ui: &Ui, area: Rect, style: Style) {
     };
     let tip = area.min + vec2(at.x as f32, at.y as f32) / style.scale;
     let rect = Rect::from_min_size(tip, vec2(POINTER_PT, POINTER_PT));
-    icons::image(ui.ctx(), Icon::Select, POINTER_PT)
+    icons::image(ui.ctx(), Icon::SELECT, POINTER_PT)
         .tint(Color32::BLACK)
         .paint_at(ui, rect);
 }

@@ -41,7 +41,7 @@ fn instructions(ui: &mut Ui, selector: &mut RegionSelector, offer_last: bool) {
     if !offer_last {
         return;
     }
-    let button = Button::new(t("region.use_last")).icon(Icon::History);
+    let button = Button::new(t("region.use_last")).icon(Icon::HISTORY);
     if ui.add(button).clicked() {
         selector.restore_last();
     }
@@ -62,15 +62,15 @@ pub struct ActionBar {
 impl ActionBar {
     fn cancel(self) -> Button<'static> {
         Button::new(t("cmd.cancel"))
-            .icon(Icon::Cancel)
+            .icon(Icon::CANCEL)
             .shortcut(Key::Escape.name())
     }
 
     fn confirm(self) -> Button<'static> {
         let (label, icon, kind) = if self.recording {
-            (t("record.record"), Icon::RecordDot, Kind::Danger)
+            (t("record.record"), Icon::RECORD_DOT, Kind::Danger)
         } else {
-            (t("cmd.confirm"), Icon::Apply, Kind::Primary)
+            (t("cmd.confirm"), Icon::APPLY, Kind::Primary)
         };
         Button::new(label)
             .icon(icon)

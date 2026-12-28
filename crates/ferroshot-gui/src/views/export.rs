@@ -182,7 +182,7 @@ fn buttons(ui: &mut Ui, ready: bool, actions: &mut Vec<Action>) {
     let size = vec2(ui.available_width(), CONTROL_HEIGHT);
     ui.allocate_ui_with_layout(size, Layout::right_to_left(Align::Center), |ui| {
         let export = Button::new(t("record.export.export"))
-            .icon(Icon::Film)
+            .icon(Icon::FILM)
             .kind(Kind::Primary);
         if ui.add_enabled(ready, export).clicked() {
             actions.push(Action::Export(ExportAction::Start));

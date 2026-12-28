@@ -2,10 +2,8 @@ use super::group::{Form, Group, Typed};
 use super::rows::{Row, warning};
 use super::tab::Tab;
 use crate::command::{BindingError, COMMANDS, Def, check};
-use crate::icons::Icon;
-use crate::theme::{self, CONTROL_HEIGHT, GAP};
-use crate::views::widgets::{Button, Kind};
-use egui::{Align, Align2, Id, Layout, TextEdit, Ui, vec2};
+use egui::Ui;
+use egui_theme::settings::fields::{ShortcutEdit, shortcut_row};
 use ferroshot_app::i18n::{t, tr};
 use ferroshot_core::settings::Settings;
 
@@ -60,46 +58,13 @@ fn rows(ui: &mut Ui, settings: &mut Settings, typed: &mut Typed, global: bool) {
 fn row(ui: &mut Ui, def: &Def, settings: &mut Settings, typed: &mut Typed) {
     let text = typed.entry(def.id).or_default();
     let error = message(check(def, text, &settings.keymap), text);
-    let width = ui.spacing().combo_width;
     let row = Row::new(t(def.title)).error(error.as_deref());
-    row.show(ui, width, |ui, name| {
-        let size = vec2(width.min(ui.available_width()), CONTROL_HEIGHT);
-        let row = Layout::left_to_right(Align::Center);
-        ui.allocate_ui_with_layout(size, row, |ui| {
-            binding(ui, name, def, text, settings, error.is_some());
-        });
-    });
-}
-
-/// The text field of a command and the button that brings its default back.
-fn binding(
-    ui: &mut Ui,
-    name: Id,
-    def: &Def,
-    text: &mut String,
-    settings: &mut Settings,
-    wrong: bool,
-) {
-    ui.spacing_mut().item_spacing.x = GAP;
-    let width = ui.available_width() - CONTROL_HEIGHT - GAP;
-    let edit = ui.scope(|ui| {
-        if wrong {
-            let tone = theme::colors(ui.ctx()).error;
-            ui.visuals_mut().widgets.inactive.bg_stroke.color = tone;
+    match shortcut_row(ui, row, text, def.default, t("shortcut.reset")) {
+        Some(ShortcutEdit::Typed) => apply(def, text, settings),
+        Some(ShortcutEdit::Reset) => {
+            settings.keymap.remove(def.id);
         }
-        let field = TextEdit::singleline(text)
-            .desired_width(width)
-            .min_size(vec2(width, CONTROL_HEIGHT))
-            .align(Align2::LEFT_CENTER);
-        ui.add(field).labelled_by(name)
-    });
-    if edit.inner.changed() {
-        apply(def, text, settings);
-    }
-    let reset = Button::icon_only(Icon::Revert, t("shortcut.reset")).kind(Kind::Ghost);
-    if ui.add_enabled(text != def.default, reset).clicked() {
-        *text = def.default.to_owned();
-        settings.keymap.remove(def.id);
+        None => {}
     }
 }
 

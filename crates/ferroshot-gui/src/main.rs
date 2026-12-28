@@ -9,6 +9,7 @@ mod system;
 mod views;
 
 use app::{App, Config};
+use egui_theme::{icons, theme};
 use ferroshot_app::Session;
 use ferroshot_app::clock::{LocalWallClock, SystemClock};
 use ferroshot_app::instance::{Instance, PrimaryInstance, acquire};
@@ -19,7 +20,6 @@ use ferroshot_app::session::CaptureRequest;
 use ferroshot_app::workflow::Workflow;
 use ferroshot_core::capture::default_backend;
 use ferroshot_core::settings::{OnLaunch, Settings, config_path};
-use ferroshot_gui::{icons, theme};
 use std::sync::Arc;
 use system::clipboard::SystemClipboard;
 
