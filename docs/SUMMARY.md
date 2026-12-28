@@ -15,6 +15,7 @@
 # Internals
 
 - [Architecture](architecture.md)
+- [Design system](design-system.md)
 
 # Contributing
 

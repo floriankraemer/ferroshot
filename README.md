@@ -71,6 +71,7 @@ make check   # fmt, clippy, tests, coupling, audit
 - [Platforms](docs/platforms.md)
 - [Command line](docs/cli.md)
 - [Architecture](docs/architecture.md)
+- [Design system](docs/design-system.md)
 - [Development, builds and releases](docs/development.md)
 - [Translating](docs/translating.md)
 - [Recording roadmap](docs/recording-roadmap.md)
