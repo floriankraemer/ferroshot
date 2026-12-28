@@ -26,7 +26,7 @@ pub fn show(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
                 modes(ui, model, level < 2, actions);
             }
             delay(ui, model, level < 3, &mut options);
-            let trigger = ui.add(Button::icon_only(Icon::Options, t("ui.options")));
+            let trigger = ui.add(Button::icon_only(Icon::OPTIONS, t("ui.options")));
             popover(&trigger, |ui| {
                 popovers::options(ui, model.kind, &mut options)
             });
@@ -47,10 +47,10 @@ pub fn show(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
 fn kind_switch(ui: &mut Ui, model: &Model<'_>, named: bool, actions: &mut Vec<Action>) {
     let segments = [
         Segment::new(Kind::Screenshot, t("ui.screenshot"))
-            .icon(Icon::Camera)
+            .icon(Icon::CAMERA)
             .show_name(named),
         Segment::new(Kind::Recording, t("record.title"))
-            .icon(Icon::Video)
+            .icon(Icon::VIDEO)
             .show_name(named),
     ];
     if let Some(kind) = segmented(ui, model.kind, &segments) {
@@ -96,8 +96,8 @@ fn delay(ui: &mut Ui, model: &Model<'_>, long: bool, options: &mut Options) {
     };
     let button = Button::new(&name)
         .text(text)
-        .icon(Icon::Timer)
-        .trailing(Icon::ChevronDown)
+        .icon(Icon::TIMER)
+        .trailing(Icon::CHEVRON_DOWN)
         .kind(Look::Ghost)
         .hint(t("settings.delay"));
     let trigger = ui.add(button);
@@ -105,29 +105,29 @@ fn delay(ui: &mut Ui, model: &Model<'_>, long: bool, options: &mut Options) {
 }
 
 fn more(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
-    let trigger = ui.add(Button::icon_only(Icon::More, t("ui.more")));
+    let trigger = ui.add(Button::icon_only(Icon::MORE, t("ui.more")));
     menu(&trigger, |ui| {
         saved_file_entries(ui, model, actions);
         let entries = [
             (
-                Icon::OpenFolder,
+                Icon::OPEN_FOLDER,
                 "record.open_project",
                 Some(Command::OpenProject),
                 Action::Export(ExportAction::Browse),
             ),
             (
-                Icon::Film,
+                Icon::FILM,
                 "record.open_export",
                 None,
                 Action::Export(ExportAction::Open),
             ),
             (
-                Icon::Settings,
+                Icon::SETTINGS,
                 "cmd.settings",
                 Some(Command::OpenSettings),
                 Action::OpenSettings,
             ),
-            (Icon::Power, "cmd.quit", Some(Command::Quit), Action::Quit),
+            (Icon::POWER, "cmd.quit", Some(Command::Quit), Action::Quit),
         ];
         for (icon, key, command, action) in entries {
             if action == Action::OpenSettings {
@@ -163,7 +163,7 @@ fn saved_file_entries(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>)
 
 fn settings(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
     let shortcut = model.shortcut(ui, Command::OpenSettings);
-    let button = Button::icon_only(Icon::Settings, t("cmd.settings"));
+    let button = Button::icon_only(Icon::SETTINGS, t("cmd.settings"));
     let button = match &shortcut {
         Some(shortcut) => button.shortcut(shortcut),
         None => button,
@@ -183,7 +183,7 @@ fn go(ui: &mut Ui, model: &Model<'_>, long: bool, actions: &mut Vec<Action>) {
         "cmd.new_capture"
     });
     let shortcut = model.shortcut(ui, Command::TakeScreenshot);
-    let button = Button::new(name).icon(Icon::Camera);
+    let button = Button::new(name).icon(Icon::CAMERA);
     let button = match &shortcut {
         Some(shortcut) => button.shortcut(shortcut),
         None => button,
@@ -196,7 +196,7 @@ fn go(ui: &mut Ui, model: &Model<'_>, long: bool, actions: &mut Vec<Action>) {
 fn record(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
     let shortcut = model.shortcut(ui, Command::RecordToggle);
     let button = Button::new(t("record.record"))
-        .icon(Icon::RecordDot)
+        .icon(Icon::RECORD_DOT)
         .kind(Look::Danger);
     let button = match &shortcut {
         Some(shortcut) => button.shortcut(shortcut),

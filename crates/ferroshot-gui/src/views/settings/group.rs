@@ -40,9 +40,7 @@ pub struct Group {
 }
 
 impl Group {
-    /// Whether the lowercase `query` is part of the group title, its tab or one of its rows.
-    pub fn matches(&self, query: &str) -> bool {
-        let has = |text: &str| text.to_lowercase().contains(query);
-        has(t(self.title)) || has(self.tab.label()) || (self.terms)().into_iter().any(|k| has(t(k)))
+    pub fn term_texts(&self) -> Vec<&'static str> {
+        (self.terms)().into_iter().map(t).collect()
     }
 }

@@ -1,8 +1,11 @@
 //! What the window shows while something is under way: a countdown, or a recording from its start
 //! to the finished file.
 
-use super::model::{Model, bar_frame};
-use super::widgets::{Button, Kind as Look, Side, corner_brackets, fit_row, kbd, mode_diagram};
+use super::diagram::mode_diagram;
+use super::model::Model;
+use super::widgets::{
+    Button, Kind as Look, Side, bar_frame, busy, corner_brackets, fit_row, kbd, pulsing_dot,
+};
 use super::{CONTENT_PADDING, mode_icon};
 use crate::action::{Action, RecordAction};
 use crate::command::Command;
@@ -10,11 +13,10 @@ use crate::icons::{self, Icon};
 use crate::theme::{self, CONTROL_HEIGHT, GAP, SMALL_TEXT_SIZE};
 use egui::{
     Align, CentralPanel, Color32, FontId, Frame, Label, Layout, Panel, ProgressBar, Rect, RichText,
-    Sense, Ui, UiBuilder, Vec2, pos2, vec2,
+    Sense, Ui, UiBuilder, pos2, vec2,
 };
 use ferroshot_app::i18n::{t, tn, tr};
 use ferroshot_app::recording::RecordingState;
-use std::f32::consts::TAU;
 use std::time::Duration;
 
 const STATUS_SIZE: f32 = 16.0;
@@ -27,11 +29,6 @@ const TONE_LINE: f32 = 3.0;
 const PROGRESS_WIDTH: f32 = 320.0;
 /// Labels of the recording controls go in this order: the key display, then pause.
 const DROP_LEVELS: usize = 2;
-/// How often the moving pictures are redrawn, while they are on screen.
-const ANIMATION_FRAME: Duration = Duration::from_millis(33);
-const SPIN_SECS: f64 = 1.0;
-const PULSE_SECS: f64 = 1.6;
-const PULSE_LOW: f32 = 0.35;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
@@ -117,45 +114,25 @@ fn status_text(stage: Stage, model: &Model<'_>) -> String {
 /// The picture in front of the status; recording has a red dot.
 fn status_icon(stage: Stage) -> Option<Icon> {
     let Stage::Recording(state) = stage else {
-        return Some(Icon::Timer);
+        return Some(Icon::TIMER);
     };
     match state {
-        RecordingState::CountingDown => Some(Icon::Timer),
-        RecordingState::Starting | RecordingState::Saving => Some(Icon::Loading),
-        RecordingState::Paused => Some(Icon::Pause),
-        RecordingState::Exporting => Some(Icon::Film),
+        RecordingState::CountingDown => Some(Icon::TIMER),
+        RecordingState::Starting | RecordingState::Saving => Some(Icon::LOADING),
+        RecordingState::Paused => Some(Icon::PAUSE),
+        RecordingState::Exporting => Some(Icon::FILM),
         RecordingState::Recording | RecordingState::Idle => None,
     }
 }
 
-/// Where in a cycle of `secs` an animation is, from 0 to 1. Asks for the next frame only while there
-/// is one to see.
-fn cycle(ui: &Ui, secs: f64) -> f32 {
-    let (time, minimized) = ui.input(|i| (i.time, i.viewport().minimized == Some(true)));
-    if ui.is_sizing_pass() || minimized {
-        return 0.0;
-    }
-    ui.ctx().request_repaint_after(ANIMATION_FRAME);
-    (time / secs).fract() as f32
-}
-
 fn icon(ui: &mut Ui, icon: Icon, size: f32) {
-    let (rect, _) = ui.allocate_exact_size(vec2(size, size), Sense::hover());
-    let colour = theme::colors(ui.ctx()).text;
-    let mut image = icons::image(ui.ctx(), icon, size).tint(colour);
-    if icon == Icon::Loading {
-        let angle = cycle(ui, SPIN_SECS) * TAU;
-        image = image.rotate(angle, Vec2::splat(0.5));
+    if icon == Icon::LOADING {
+        return busy(ui, size);
     }
-    image.paint_at(ui, rect);
-}
-
-fn pulsing_dot(ui: &mut Ui, tone: Color32) {
-    let (rect, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
-    let swing = (cycle(ui, PULSE_SECS) * TAU).cos() / 2.0 + 0.5;
-    let alpha = PULSE_LOW + (1.0 - PULSE_LOW) * swing;
-    ui.painter()
-        .circle_filled(rect.center(), 6.0, tone.gamma_multiply(alpha));
+    let (rect, _) = ui.allocate_exact_size(vec2(size, size), Sense::hover());
+    icons::image(ui.ctx(), icon, size)
+        .tint(theme::colors(ui.ctx()).text)
+        .paint_at(ui, rect);
 }
 
 fn status(ui: &mut Ui, stage: Stage, model: &Model<'_>, tone: Color32) {
@@ -240,7 +217,7 @@ fn cancel(
 ) {
     let control = Control {
         name: t("cmd.cancel"),
-        icon: Icon::Cancel,
+        icon: Icon::CANCEL,
         look: Look::Normal,
         command,
         named: true,
@@ -266,7 +243,7 @@ fn running(
         };
         let control = Control {
             name: t(name),
-            icon: Icon::Keyboard,
+            icon: Icon::KEYBOARD,
             look: Look::Normal,
             command: Command::RecordKeys,
             named: level < 1,
@@ -279,14 +256,14 @@ fn running(
         } else {
             "record.pause"
         }),
-        icon: if paused { Icon::Play } else { Icon::Pause },
+        icon: if paused { Icon::PLAY } else { Icon::PAUSE },
         look: Look::Normal,
         command: Command::RecordPause,
         named: level < 2,
     };
     let stop = Control {
         name: t("record.stop"),
-        icon: Icon::StopCircle,
+        icon: Icon::STOP_CIRCLE,
         look: Look::Danger,
         command: Command::RecordToggle,
         named: true,
@@ -359,7 +336,7 @@ fn body(ui: &mut Ui, stage: Stage, model: &Model<'_>, tone: Color32) {
             hotkeys(ui, model);
         }
         RecordingState::Saving => {
-            icon(ui, Icon::Save, 20.0);
+            icon(ui, Icon::SAVE, 20.0);
             heading(ui, t("record.saving"));
             target(ui, model);
         }

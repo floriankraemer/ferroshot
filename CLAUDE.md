@@ -40,9 +40,10 @@ Six-crate workspace with strict layering; dependencies point downward only. Ferr
   - The content of every window and dialog is padded with `views::CONTENT_PADDING`; never use another value.
   - Views (`views/*`) raise `Action`s (`action.rs`); `App` (`app.rs`) executes them against `Session`.
   - `command.rs` maps named `Command`s to default shortcuts plus the user `[keymap]` from `settings.toml`; the resolved `Keymap` is rebuilt on settings change, not per frame.
-  - Themes are TOML files in `crates/ferroshot-gui/themes/`. `build.rs` embeds git hash (`FERROSHOT_GIT_HASH`) and build date (`FERROSHOT_BUILD_DATE`/`SOURCE_DATE_EPOCH`) and the Windows exe icon.
+  - Themes, icons, widgets, toasts and the settings window frame come from the crate `egui-theme` (https://github.com/floriankraemer/egui-theme, pinned by tag in `Cargo.toml`). Change them there, see `docs/design-system.md`. Never paint colours or build widgets of your own here.
+  - `build.rs` embeds git hash (`FERROSHOT_GIT_HASH`) and build date (`FERROSHOT_BUILD_DATE`/`SOURCE_DATE_EPOCH`) and the Windows exe icon.
 - `ferroshot-cli`: console app, binary `ferroshot`.
-- `icon-theme`: embedded Material icon theme packed from `third_party/material-icon-theme`.
+- `icon-theme`: embedded Material icon theme packed from `third_party/material-icon-theme`; not used by the application at present.
 
 ## Code quality
 
@@ -61,5 +62,5 @@ Six-crate workspace with strict layering; dependencies point downward only. Ferr
 
 - Release: bump workspace `version` in `Cargo.toml`, commit, tag `vX.Y.Z[-pre]`; `release.yml` rejects a non-semver or mismatched tag, runs tests, builds via `build.yml` (smoke-tested, version stamped), and creates a **draft** release with `SHA256SUMS` for you to edit and publish.
 - Every push to `master` rebuilds the rolling `latest` pre-release (`latest.yml`). Commits and PR titles follow Conventional Commits; the types pick the next version.
-- Icons: Material icon theme first; anything it lacks uses Lucide (ISC), vendored in `third_party/lucide/` with attribution. Never draw glyphs by hand or use text arrows.
+- Icons: `egui_theme::icons::Icon` (Lucide, ISC); add a missing one to `egui-theme`. Never draw glyphs by hand or use text arrows.
 - More detail in `docs/`.

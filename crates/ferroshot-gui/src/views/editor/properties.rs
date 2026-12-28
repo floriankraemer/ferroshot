@@ -1,6 +1,7 @@
 //! The strip above the canvas: the current tool, its style and the history. Its height is the same for
 //! every tool, so the canvas never moves.
 
+use super::rail::tool_icon;
 use super::style_controls::{self, Options, options_for};
 use crate::action::Action;
 use crate::command::{Command, Keymap};
@@ -49,7 +50,7 @@ fn name(ui: &mut Ui, tool: Tool, named: bool) {
     }
     let (rect, _) = ui.allocate_exact_size(Vec2::splat(ICON_PT), Sense::hover());
     let colour = theme::colors(ui.ctx()).text;
-    icons::image(ui.ctx(), Icon::of(tool), ICON_PT)
+    icons::image(ui.ctx(), tool_icon(tool), ICON_PT)
         .tint(colour)
         .paint_at(ui, rect);
     ui.strong(t(tool.label_key()));
@@ -59,14 +60,14 @@ fn history(ui: &mut Ui, editor: &Editor, keymap: &Keymap, actions: &mut Vec<Acti
     let doc = editor.document();
     let buttons = [
         (
-            Icon::Undo,
+            Icon::UNDO,
             "cmd.undo",
             Command::Undo,
             doc.can_undo(),
             Action::Undo,
         ),
         (
-            Icon::Redo,
+            Icon::REDO,
             "cmd.redo",
             Command::Redo,
             doc.can_redo(),

@@ -27,7 +27,7 @@ pub const AUDIO: Group = Group {
 fn audio(ui: &mut Ui, f: &mut Form) {
     let width = ui.spacing().combo_width;
     Row::new(t("record.settings.devices")).show(ui, width, |ui, _| {
-        let refresh = Button::new(t("record.settings.refresh")).icon(Icon::Refresh);
+        let refresh = Button::new(t("record.settings.refresh")).icon(Icon::REFRESH);
         if ui.add(refresh).clicked() {
             f.actions.push(Action::RefreshDevices);
         }
@@ -59,8 +59,8 @@ fn device_list(ui: &mut Ui, settings: &mut AudioSettings, devices: &[AudioDevice
     for device in devices {
         let label = device_label(device, only_system);
         let (name, icon) = match device.kind {
-            AudioKind::Microphone => (&device.name, Icon::Mic),
-            AudioKind::System => (&label, Icon::Volume),
+            AudioKind::Microphone => (&device.name, Icon::MIC),
+            AudioKind::System => (&label, Icon::VOLUME),
         };
         device_rows(ui, settings, &device.id, Row::new(&label).icon(icon), name);
     }

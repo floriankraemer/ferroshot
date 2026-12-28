@@ -4,11 +4,12 @@ use crate::command::Command;
 use crate::icons::Icon;
 use ferroshot_app::mode::ModeChoice;
 
-pub use ferroshot_gui::views::widgets::{self, CONTENT_PADDING};
+pub use egui_theme::widgets::{self, CONTENT_PADDING};
 
 pub mod action_bar;
 pub mod capture_bar;
 pub mod click_catcher;
+mod diagram;
 pub mod editor;
 pub mod effects_preview;
 pub mod export;
@@ -25,11 +26,11 @@ pub mod tiles;
 
 fn mode_icon(choice: ModeChoice) -> Icon {
     match choice {
-        ModeChoice::FullScreen => Icon::FullScreen,
-        ModeChoice::CurrentMonitor => Icon::Monitor,
-        ModeChoice::ActiveWindow => Icon::AppWindow,
-        ModeChoice::WindowUnderCursor => Icon::WindowPointer,
-        ModeChoice::Region => Icon::Region,
+        ModeChoice::FullScreen => Icon::FULL_SCREEN,
+        ModeChoice::CurrentMonitor => Icon::MONITOR,
+        ModeChoice::ActiveWindow => Icon::APP_WINDOW,
+        ModeChoice::WindowUnderCursor => Icon::WINDOW_POINTER,
+        ModeChoice::Region => Icon::REGION,
     }
 }
 

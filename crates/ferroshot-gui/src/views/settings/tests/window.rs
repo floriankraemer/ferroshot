@@ -4,6 +4,8 @@ use super::*;
 use egui::accesskit::Role;
 use egui::{Key, Rect, vec2};
 use egui_kittest::kittest::By;
+use egui_theme::settings::{MIN_WINDOW_SIZE, WINDOW_SIZE};
+use egui_theme::widgets::CONTENT_PADDING;
 
 #[test]
 fn esc_empties_the_search_first_and_then_closes() {
@@ -11,7 +13,7 @@ fn esc_empties_the_search_first_and_then_closes() {
     search(&mut harness, "pointer");
     harness.key_press(Key::Escape);
     harness.run();
-    assert!(harness.state().0.query.is_empty());
+    assert!(!harness.state().0.navigation.is_searching());
     assert!(harness.state().1.is_empty());
     harness.key_press(Key::Escape);
     harness.run();
@@ -22,7 +24,7 @@ fn esc_empties_the_search_first_and_then_closes() {
 fn a_narrow_window_puts_the_control_below_its_name() {
     for (width, below) in [(MIN_WINDOW_SIZE[0], true), (WINDOW_SIZE[0], false)] {
         let mut harness = harness();
-        harness.state_mut().0.tab = Tab::Save;
+        harness.state_mut().0.navigation.open(Tab::Save);
         harness.set_size(vec2(width, 640.0));
         harness.run();
         let name = harness
@@ -91,7 +93,7 @@ fn nothing_is_clipped_in_the_smallest_window_in_any_language() {
         for tab in Tab::ALL {
             i18n::set_language(Language::En);
             let mut harness = harness();
-            harness.state_mut().0.tab = tab;
+            harness.state_mut().0.navigation.open(tab);
             harness
                 .state_mut()
                 .0

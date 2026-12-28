@@ -13,7 +13,7 @@ const PERCENT_WIDTH: f32 = 44.0;
 pub fn show(ui: &mut Ui, state: &mut EditorViewState) {
     let anchor = state.canvas_size() / 2.0;
     if ui
-        .add(Button::icon_only(Icon::ZoomOut, t("editor.zoom_out")))
+        .add(Button::icon_only(Icon::ZOOM_OUT, t("editor.zoom_out")))
         .clicked()
     {
         state.view.step(false, anchor);
@@ -22,12 +22,12 @@ pub fn show(ui: &mut Ui, state: &mut EditorViewState) {
     let percent = tr("editor.zoom_percent", &[("n", &percent)]);
     ui.add_sized(vec2(PERCENT_WIDTH, CONTROL_HEIGHT), Label::new(percent));
     if ui
-        .add(Button::icon_only(Icon::ZoomIn, t("editor.zoom_in")))
+        .add(Button::icon_only(Icon::ZOOM_IN, t("editor.zoom_in")))
         .clicked()
     {
         state.view.step(true, anchor);
     }
-    let fit = Button::icon_only(Icon::Fit, t("editor.zoom_fit")).selected(state.view.is_fit());
+    let fit = Button::icon_only(Icon::FIT, t("editor.zoom_fit")).selected(state.view.is_fit());
     if ui.add(fit).clicked() {
         state.view.fit_window();
     }

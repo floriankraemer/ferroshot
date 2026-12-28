@@ -2,7 +2,7 @@
 
 use crate::action::{Kind, Options};
 use crate::command::{Command, Keymap};
-use egui::{Frame, Margin, Ui};
+use egui::Ui;
 use ferroshot_app::mode::ModeChoice;
 use ferroshot_app::recording::{Obstacle, RecordingState, obstacle};
 use ferroshot_record::Capabilities;
@@ -70,11 +70,4 @@ impl Model<'_> {
     pub fn shortcut(&self, ui: &Ui, command: Command) -> Option<String> {
         self.keymap.text(ui.ctx(), command)
     }
-}
-
-/// The frame of a bar above or below the content.
-pub fn bar_frame(fill: egui::Color32) -> Frame {
-    Frame::NONE
-        .fill(fill)
-        .inner_margin(Margin::same(super::CONTENT_PADDING))
 }

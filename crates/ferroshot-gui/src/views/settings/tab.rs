@@ -37,13 +37,13 @@ impl Tab {
 
     pub fn icon(self) -> Icon {
         match self {
-            Self::General => Icon::Settings,
-            Self::Save => Icon::Save,
-            Self::Capture => Icon::Camera,
-            Self::Recording => Icon::Video,
-            Self::Effects => Icon::OnClick,
-            Self::Shortcuts => Icon::Keyboard,
-            Self::Appearance => Icon::Palette,
+            Self::General => Icon::SETTINGS,
+            Self::Save => Icon::SAVE,
+            Self::Capture => Icon::CAMERA,
+            Self::Recording => Icon::VIDEO,
+            Self::Effects => Icon::ON_CLICK,
+            Self::Shortcuts => Icon::KEYBOARD,
+            Self::Appearance => Icon::PALETTE,
         }
     }
 }
