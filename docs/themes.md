@@ -39,7 +39,7 @@ An unknown id falls back to `dark`.
 | `everforest-dark` | dark |
 | `kanagawa` | dark |
 
-They are embedded in the binary from `crates/ferroshot-gui/themes/`.
+They come from the crate [egui-theme](https://github.com/floriankraemer/egui-theme) and are embedded in the binary.
 
 ## Format
 
@@ -72,5 +72,4 @@ The warning colour and the tints behind a countdown or a recording are computed 
 A malformed colour makes the whole theme invalid.
 
 Loading themes from the config folder is Planned.
-To add a built-in theme today, put a file into `crates/ferroshot-gui/themes/` and list it in `BUILTIN` in `crates/ferroshot-gui/src/theme.rs`.
-A test fails when a file is not listed.
+To add a built-in theme today, [add it to egui-theme](https://github.com/floriankraemer/egui-theme/blob/main/docs/themes.md#adding-a-theme-to-the-crate) and use the new version here, see [Design system](design-system.md#changing-it).

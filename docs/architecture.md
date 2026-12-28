@@ -52,7 +52,7 @@ Only the GUI records video.
 
 ```mermaid
 flowchart TD
-    gui[ferroshot-gui<br/>egui views, commands, themes]
+    gui[ferroshot-gui<br/>egui views, commands]
     cli[ferroshot-cli<br/>flags, delivery, exit codes]
     app[ferroshot-app<br/>Session, Editor, region, output, i18n, hotkeys, instance guard]
     core[ferroshot-core<br/>geometry, capture backends, annotate, encode, naming, settings]
@@ -73,7 +73,7 @@ flowchart TD
 | `ferroshot-app` | | UI-agnostic application layer: `Session` capture state machine, `RecordingSession`, `Editor`, region selection, `Output` (save, copy, open), i18n catalogs, hotkey specs, single-instance guard |
 | `ferroshot-gui` | `ferroshot-gui` | egui presentation. Views raise `Action`s, `App` runs them against the `Session` |
 | `ferroshot-cli` | `ferroshot` | Console front end with Spectacle compatible flags, see [Command line](cli.md) |
-| `icon-theme` | | Embedded Material icon theme, packed from `third_party/`; used by the GUI |
+| `icon-theme` | | Embedded Material icon theme, packed from `third_party/`; not used by the application at present |
 
 The diagram shows the layering; each crate's `Cargo.toml` lists its exact dependencies.
 Dependencies point downward only.
@@ -137,7 +137,7 @@ See [Development](development.md#releases).
 - **i18n**: TOML catalogs in `crates/ferroshot-app/locales/`, English is the fallback, a test checks every catalog against English.
 - **Errors**: backend errors map to a small set (unsupported, permission denied, no window, invalid region) that the CLI turns into exit codes and the GUI into translated notices.
 - **Settings**: one `settings.toml`, shared by GUI and CLI. Recording uses its `[recording]` table.
-- **Design system**: the shared widgets are in `ferroshot-gui/src/views/widgets`, and `theme/colors.rs` derives readable colours from each theme.
+- **Design system**: themes, icons, widgets and the frame of the settings window come from the crate [egui-theme](https://github.com/floriankraemer/egui-theme), see [Design system](design-system.md).
 - **Privacy**: key display is off by default, keys pass a filter before they are stored, and no log or error message contains a key.
 
 ## 9. Decisions

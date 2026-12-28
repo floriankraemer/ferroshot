@@ -96,9 +96,9 @@ Six crates with downward dependencies; see [Architecture](architecture.md).
 | `ferroshot-core` | Domain without UI: geometry, capture backends, annotation engine, encoders, naming, settings |
 | `ferroshot-record` | Screen recording: backends, effects, audio mixer, project file, MP4 writer |
 | `ferroshot-app` | Session and recording state machines, editor model, output, i18n, hotkey specs |
-| `ferroshot-gui` | egui presentation, binary `ferroshot-gui`; its library target is the design system (theme, icons, `views/widgets`) |
+| `ferroshot-gui` | egui presentation, binary `ferroshot-gui`; themes, icons and widgets come from [egui-theme](design-system.md) |
 | `ferroshot-cli` | Console front end, binary `ferroshot` |
-| `icon-theme` | Embedded Material icon theme |
+| `icon-theme` | Embedded Material icon theme, not used by the application at present |
 
 Rules that matter when you add code:
 
@@ -106,7 +106,7 @@ Rules that matter when you add code:
   Use `t`, `tr` or `tn` from `ferroshot_app::i18n` and add the key to all eight catalogs.
 - Views raise `Action`s and hold no logic; `App` executes them.
 - The content of every window and dialog is padded with `views::CONTENT_PADDING`.
-- Icons come from the Material icon theme first, then from Lucide in `third_party/lucide/`.
+- Icons come from `egui_theme::icons` (Lucide). Add a missing one there.
 
 ## Releases
 

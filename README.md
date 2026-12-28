@@ -84,4 +84,4 @@ Commit messages and pull request titles follow [Conventional Commits](https://ww
 ## License
 
 GPL-3.0-only, see [LICENSE](LICENSE).
-Bundled icons keep their own licenses in `third_party/`.
+Bundled fonts and icons keep their own licenses: those in `third_party/`, and the [Lucide icons](https://github.com/floriankraemer/egui-theme/blob/main/icons/LICENSE) of [egui-theme](https://github.com/floriankraemer/egui-theme).
