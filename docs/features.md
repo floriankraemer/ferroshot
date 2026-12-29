@@ -1,6 +1,6 @@
 # Features
 
-Ferroshot copies the functions of KDE Spectacle.
+This page lists the functions of Ferroshot.
 The Status column tells where each function stands today:
 
 - **Done**: implemented, tested and reachable by the user.

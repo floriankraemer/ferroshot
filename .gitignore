@@ -4,3 +4,4 @@ mutants.out*/
 lcov.info
 test.log
 badges/
+.playwright-mcp/

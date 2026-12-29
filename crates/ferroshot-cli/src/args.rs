@@ -2,7 +2,7 @@ use clap::{ArgGroup, Parser};
 use ferroshot_core::geometry::Rect;
 use std::path::PathBuf;
 
-/// Mirrors the Spectacle command line. Flags that need a GUI are accepted and have no effect.
+/// The command line. Flags that need a GUI are accepted and have no effect.
 #[derive(Parser, Debug)]
 #[command(
     name = "ferroshot",

@@ -25,8 +25,7 @@ Linux and Windows release artifacts are built in Docker (`make build-linux`, `ma
 
 ## Architecture
 
-Six-crate workspace with strict layering; dependencies point downward only. Ferroshot is a function-wise clone of KDE Spectacle.
-
+Six-crate workspace with strict layering; dependencies point downward only.
 - `ferroshot-core`: domain, no UI.
   - `geometry.rs`: `Point`, `Size`, `Rect` (pixel rectangle, build from drag corners with `Rect::from_corners`), `Monitor`.
   - `capture/`: `CaptureBackend` trait, `CaptureMode`, `CaptureOptions`, `Capture`, `default_backend()`. `sys/{linux,windows,macos}.rs` are the per-OS backends; `sys/mock.rs` is the deterministic `MockBackend` for tests.
