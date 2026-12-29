@@ -2,6 +2,7 @@
 
 Ferroshot captures through a different mechanism on each system.
 This page lists what each one can and cannot do.
+macOS is [not supported](macos.md): its column shows what the code was written to do, and nothing verifies it.
 
 | | Linux X11 | Linux Wayland | Windows | macOS |
 | --- | --- | --- | --- | --- |
@@ -13,7 +14,7 @@ This page lists what each one can and cannot do.
 | Region | yes | yes | yes | yes |
 | Pointer in capture | yes | no | yes | yes |
 | Mechanism | x11rb (RandR, XFixes) | xdg-desktop-portal | xcap | xcap |
-| Release artifacts | tar.gz, .deb, AppImage | same binaries | msi, zip | dmg (Apple Silicon) |
+| Release artifacts | tar.gz, .deb, AppImage | same binaries | msi, zip | none, [build it yourself](macos.md) |
 
 ## Recording
 
@@ -164,8 +165,8 @@ The binaries are not code-signed, so SmartScreen may warn on first start.
 
 ## macOS
 
-The release is an unsigned dmg for Apple Silicon and needs macOS 13 or newer.
-Intel Macs are not supported.
+**Not supported and not released. [Build and test it yourself](macos.md).**
+The code needs macOS 13 or newer on Apple Silicon.
 
 ### Screen Recording permission
 
@@ -179,15 +180,3 @@ macOS refuses screen capture until the user allows it.
    macOS applies the permission only to processes that start afterwards.
 
 The command line needs the permission for the terminal program that runs it.
-
-### Unsigned dmg
-
-There is no Apple Developer account behind the release yet, so Gatekeeper refuses to open the app.
-Copy `ferroshot.app` to `/Applications`, then remove the quarantine flag:
-
-```
-xattr -cr /Applications/ferroshot.app
-```
-
-Right-click the app and choosing Open works as well.
-Re-grant the Screen Recording permission after you replace the app with a new version.

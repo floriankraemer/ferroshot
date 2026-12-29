@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Removed
+
+- **macOS support.** There are no macOS packages or tests any more.
+  To use Ferroshot on macOS, build and test it on your own Mac, see [docs/macos.md](docs/macos.md).
+
 ## [0.4.0] - 2026-12-26
 
 ### Added

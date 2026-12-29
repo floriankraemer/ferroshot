@@ -145,12 +145,11 @@ build-linux:
 build-windows:
 	$(DOCKER) buildx build --target windows-artifact -f $(DOCKERFILE) --output type=local,dest=dist/ .
 
-## Native macOS build into dist/macos/ (Mac host only, no container)
+## Unsupported: app bundle and dmg in dist/macos/, on your own Mac (see docs/macos.md)
 build-osx:
 	@if [ "$$(uname -s)" != Darwin ]; then echo "build-osx needs a macOS host (Apple SDK cannot run in a Linux container)" >&2; exit 1; fi
 	$(CARGO) build --release --workspace
-	mkdir -p dist/macos
-	cp target/release/ferroshot-gui target/release/ferroshot dist/macos/
+	scripts/macos/package.sh
 
 ##@ Maintenance
 

@@ -10,6 +10,7 @@
 - [Settings](settings.md)
 - [Themes](themes.md)
 - [Platforms](platforms.md)
+- [macOS: build it yourself](macos.md)
 - [Command line](cli.md)
 
 # Internals
