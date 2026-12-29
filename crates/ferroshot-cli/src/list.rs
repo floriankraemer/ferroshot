@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use crate::error::CliError;
 use ferroshot_core::capture::CaptureBackend;
 use ferroshot_core::geometry::{Monitor, Rect};

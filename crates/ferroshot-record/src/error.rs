@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use std::fmt;
 
 pub type Result<T> = std::result::Result<T, RecordError>;

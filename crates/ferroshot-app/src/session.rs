@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The capture state machine: Idle, CountingDown, Capturing, Captured.
 //!
 //! A capture runs on a worker thread. Every request bumps a generation counter and results carry the

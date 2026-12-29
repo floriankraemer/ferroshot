@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! UI-agnostic application layer: capture session, post-capture output, editor and region models,
 //! hotkeys, single-instance guard, clipboard port and translations. No egui.
 

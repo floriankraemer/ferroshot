@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The synthesised click sound and the clicks waiting to be mixed.
 
 use super::format::{SAMPLE_RATE, frame_at};

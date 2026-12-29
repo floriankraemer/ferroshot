@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Pure geometry of the interactive region overlay. Coordinates are virtual desktop pixels.
 
 use ferroshot_core::geometry::{Point, Rect};

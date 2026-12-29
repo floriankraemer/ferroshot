@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use super::private;
 use super::wire::{Entry, Header, Line, MAX_IMAGE_SIDE, MAX_IMAGES};
 use crate::{InputEvent, InputKind, PointerImage, RecordError, Result};

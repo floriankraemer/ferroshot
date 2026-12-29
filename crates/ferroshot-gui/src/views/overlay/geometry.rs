@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Pure mapping between the virtual desktop (physical pixels, origin may be negative) and the
 //! points of one overlay window.
 

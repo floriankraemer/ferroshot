@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! `pack.toml`: the tables an icon theme is, and the order they are consulted in.
 
 use std::collections::HashMap;

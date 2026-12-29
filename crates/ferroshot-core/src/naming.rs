@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use std::fmt;
 use std::iter::Peekable;
 use std::path::{Path, PathBuf};
@@ -33,7 +36,7 @@ impl fmt::Display for UnsafeName {
 
 impl std::error::Error for UnsafeName {}
 
-/// Expands a Spectacle style file name template: `%Y %y %M %D %H %m %S` date and time fields, `%T` window title,
+/// Expands a file name template: `%Y %y %M %D %H %m %S` date and time fields, `%T` window title,
 /// `%d` (or `%N`) the counter, `%Nd` the counter zero padded to N digits (at most 20), `%%` a literal percent sign.
 /// Unknown placeholders stay as written. The result is always a safe single file name component.
 pub fn render_template(tpl: &str, now: &DateTimeParts, title: &str, counter: u32) -> String {

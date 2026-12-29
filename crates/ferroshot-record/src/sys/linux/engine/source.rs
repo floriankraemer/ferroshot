@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Where the video frames come from, and how the recorded part maps into them.
 
 use super::area::{Crop, Mapping, crop};

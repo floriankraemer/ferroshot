@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The state that the capture, input, audio and pipeline threads of one recording share. All of them
 //! stamp with the same clock and go through the same [`Timeline`], so pauses vanish from all of them.
 

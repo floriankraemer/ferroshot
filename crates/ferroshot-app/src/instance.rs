@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Single-instance guard. The first process holds an exclusive lock on a file and listens on a private endpoint:
 //! a Unix domain socket readable by its owner only, or on Windows a loopback port guarded by a random token.
 //! A later process finds the lock taken, sends its command line to the endpoint and exits.

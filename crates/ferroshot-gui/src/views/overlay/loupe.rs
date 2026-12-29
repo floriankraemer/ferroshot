@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The magnifier next to the pointer: enlarged pixels, a crosshair on the pixel under the pointer,
 //! its color and position.
 

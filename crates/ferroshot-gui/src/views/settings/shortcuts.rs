@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use super::group::{Form, Group, Typed};
 use super::rows::{Row, warning};
 use super::tab::Tab;

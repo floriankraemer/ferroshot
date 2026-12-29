@@ -19,11 +19,13 @@ Run `make` for the list.
 | `make test` | Tests on the host |
 | `make lint` | Clippy with `-D warnings` |
 | `make fmt` | Format all crates |
+| `make license` | Add the license header to Rust files that lack it |
 | `make coupling` | Coupling gate, needs `cargo install --locked cargo-coupling` |
 | `make audit` | RustSec advisories for `Cargo.lock`, needs `cargo install --locked cargo-audit` |
-| `make check` | fmt check, lint, test, coupling and audit |
+| `make check` | license header check, fmt check, lint, test, coupling and audit |
 | `make coverage` | Line coverage with cargo-llvm-cov, fails under 85 percent; `ferroshot-gui` is excluded |
 | `make mutants ARGS="-p ferroshot-core"` | Mutation tests with cargo-mutants, slow and manual |
+| `make screenshots` | Retake the manual's screenshots in Docker (`scripts/screenshots/capture.sh`) |
 | `make test-container` | fmt, clippy and tests in the Linux Docker image under Xvfb |
 | `make build-linux`, `make build-windows` | Release binaries from Docker into `dist/linux/` and `dist/windows/` |
 | `make build-osx` | Release binaries on a Mac into `dist/macos/` |

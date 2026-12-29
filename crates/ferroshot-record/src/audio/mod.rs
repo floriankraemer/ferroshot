@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Resampling to 48 kHz stereo `f32`, gain, mixing, per-device clock-drift correction, click sound
 //! synthesis and track routing. Pure code: backends push what their devices deliver and pull the
 //! finished tracks.

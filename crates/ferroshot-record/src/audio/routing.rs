@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Which sources go into which output track.
 
 use ferroshot_core::settings::recording::{AudioSettings, TrackLayout};

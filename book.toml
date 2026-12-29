@@ -1,6 +1,6 @@
 [book]
 title = "Ferroshot"
-description = "A screenshot and annotation tool written in Rust, modelled on KDE Spectacle."
+description = "A screenshot and annotation tool written in Rust."
 language = "en"
 src = "docs"
 

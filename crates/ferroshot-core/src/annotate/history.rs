@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Bounded undo and redo over whole-shape-list snapshots.
 
 use super::Shape;

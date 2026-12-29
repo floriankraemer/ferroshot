@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 pub mod recording;
 
 use crate::capture::{CaptureMode, CaptureOptions};

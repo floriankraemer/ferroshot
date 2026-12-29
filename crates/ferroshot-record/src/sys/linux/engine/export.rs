@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Draws the events of a layer-mode recording into a new video. The audio is copied unchanged.
 
 use super::codecs::{self, Choice};

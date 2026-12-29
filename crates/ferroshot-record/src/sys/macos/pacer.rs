@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The writing thread. Once per frame interval it takes the latest screen frame and the events,
 //! draws the effects and appends video and audio; nothing else touches the writer.
 

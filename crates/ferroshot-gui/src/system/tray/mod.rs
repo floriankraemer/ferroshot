@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The tray icon. Windows and macOS use `tray-icon`; Linux speaks StatusNotifierItem through `ksni`,
 //! which needs no GTK. Both report the same `TrayEvent`s.
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Live preview of the gesture in progress, the selection frame and the crop overlay.
 
 use super::viewport::Projection;

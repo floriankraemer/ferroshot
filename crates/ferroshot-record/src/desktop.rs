@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Geometry of videos that show several monitors, or more pixels than an encoder takes. Pure code,
 //! shared by the recorders.
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Native file dialogs on their own thread, so a dialog never blocks the UI. Answers come back through `poll`.
 
 use egui::Context;

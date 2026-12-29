@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The one clock of a recording: the performance counter, which WASAPI also stamps audio with.
 
 use crate::Timeline;

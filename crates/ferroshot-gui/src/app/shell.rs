@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The operating system side of the app: tray, global hotkeys, file dialogs and the second launch of the program.
 
 use crate::command::{Command, global_texts};

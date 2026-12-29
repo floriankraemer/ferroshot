@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use super::tool::{Style, Tool};
 use ferroshot_core::annotate::{Point2, Shape, Stroke};
 use ferroshot_core::geometry::{Point, Rect};

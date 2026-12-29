@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Puts the captured frame and the effect sprites on the output canvas with Direct2D.
 
 use super::d3d::Gpu;

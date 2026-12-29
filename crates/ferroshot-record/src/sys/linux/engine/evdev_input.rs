@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Wayland clicks and keys, read from `/dev/input` after the user opted in. The devices are opened
 //! read-only, and keyboards only while the key display is on.
 

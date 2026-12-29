@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The audio group of the recording tab: which devices to record, how loud, and into which tracks.
 
 use super::group::{Form, Group};

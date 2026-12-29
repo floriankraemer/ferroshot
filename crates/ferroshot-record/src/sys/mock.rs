@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Deterministic recorder for tests: nothing is captured, every call is logged, and `stop` writes
 //! placeholder files and returns a fixed summary.
 

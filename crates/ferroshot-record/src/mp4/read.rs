@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Reads back the audio of a file written by the Ferroshot writer, fragment by fragment, so that an
 //! export can copy the packets unchanged without holding the whole recording in memory.
 

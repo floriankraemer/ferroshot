@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The video group of the recording tab. Audio is in `audio.rs`, pointer and keys in `effects.rs`.
 
 use super::fields::{folder_row, template_row};

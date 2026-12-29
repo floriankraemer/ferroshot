@@ -25,8 +25,7 @@ Linux and Windows release artifacts are built in Docker (`make build-linux`, `ma
 
 ## Architecture
 
-Six-crate workspace with strict layering; dependencies point downward only. Ferroshot is a function-wise clone of KDE Spectacle.
-
+Six-crate workspace with strict layering; dependencies point downward only.
 - `ferroshot-core`: domain, no UI.
   - `geometry.rs`: `Point`, `Size`, `Rect` (pixel rectangle, build from drag corners with `Rect::from_corners`), `Monitor`.
   - `capture/`: `CaptureBackend` trait, `CaptureMode`, `CaptureOptions`, `Capture`, `default_backend()`. `sys/{linux,windows,macos}.rs` are the per-OS backends; `sys/mock.rs` is the deterministic `MockBackend` for tests.
@@ -47,6 +46,7 @@ Six-crate workspace with strict layering; dependencies point downward only. Ferr
 
 ## Code quality
 
+- Every Rust file starts with the SPDX license header. Never write it by hand: run `make license` (`scripts/license-headers.sh`); `make check` and CI fail on a file without it.
 - Follow SOLID and Clean Code: small functions with one responsibility, at most 2 levels of control-flow nesting inside a function body, early returns over nested branches.
 - CI enforces it. Complexity: clippy `excessive_nesting` (4, counting `impl`/`fn` blocks), `cognitive_complexity` (15), `too_many_lines` (80), `too_many_arguments` (7), configured in workspace `Cargo.toml` + `clippy.toml`. Coupling: `make coupling` (cargo-coupling per crate) fails on any circular module dependency or grade below C.
 - Fix findings by restructuring, never by raising thresholds or adding `#[allow]` (only generated code is exempt).

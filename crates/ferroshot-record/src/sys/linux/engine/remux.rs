@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Copies encoded tracks between MP4 files without re-encoding.
 
 use super::plugins;

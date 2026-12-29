@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The parts that talk to the operating system: clipboard, file dialogs, notifications, tray and global hotkeys.
 
 pub mod clipboard;

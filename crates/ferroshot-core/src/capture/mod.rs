@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Screen capture contract. Backends live in [`sys`]; callers get one through [`default_backend`].
 
 pub mod compose;

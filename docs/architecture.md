@@ -5,7 +5,7 @@ The Mermaid diagrams render on GitHub; the mdBook site shows them as code.
 
 ## 1. Goals
 
-- A function-wise clone of KDE Spectacle on Linux, Windows and macOS.
+- A screenshot, annotation and screen recording tool for Linux, Windows and macOS.
 - Screen recording with little processor load: frames go to a hardware encoder.
 - All logic is testable without a window, a screen or an operating system service.
 - One GUI and one console front end share the same core.
@@ -72,7 +72,7 @@ flowchart TD
 | `ferroshot-record` | | Screen recording without UI: the `RecorderBackend` and `Recording` traits and the per-OS backends, plus the pure code they share (effect sprites, audio mixer, timeline, project file, MP4 writer) |
 | `ferroshot-app` | | UI-agnostic application layer: `Session` capture state machine, `RecordingSession`, `Editor`, region selection, `Output` (save, copy, open), i18n catalogs, hotkey specs, single-instance guard |
 | `ferroshot-gui` | `ferroshot-gui` | egui presentation. Views raise `Action`s, `App` runs them against the `Session` |
-| `ferroshot-cli` | `ferroshot` | Console front end with Spectacle compatible flags, see [Command line](cli.md) |
+| `ferroshot-cli` | `ferroshot` | Console front end, see [Command line](cli.md) |
 | `icon-theme` | | Embedded Material icon theme, packed from `third_party/`; not used by the application at present |
 
 The diagram shows the layering; each crate's `Cargo.toml` lists its exact dependencies.

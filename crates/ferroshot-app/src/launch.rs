@@ -1,4 +1,7 @@
-//! Command line of the GUI binary: Spectacle compatible flags that start a capture right away.
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! Command line of the GUI binary: flags that start a capture right away.
 
 use crate::session::CaptureRequest;
 use ferroshot_core::capture::{CaptureMode, CaptureOptions};

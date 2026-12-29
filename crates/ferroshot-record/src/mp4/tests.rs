@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use super::*;
 use mp4_atom::{Any, ReadFrom, TrunEntry};
 use std::io::Cursor;

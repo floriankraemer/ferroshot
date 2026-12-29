@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Which monitor "Current monitor" means, and how many there are.
 
 use crate::clock::Clock;

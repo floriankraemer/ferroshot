@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Keycap labels of macOS virtual key codes.
 
 use objc2_core_graphics::{CGEvent, CGEventFlags};

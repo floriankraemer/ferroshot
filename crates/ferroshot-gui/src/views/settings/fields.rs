@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Rows that pick a folder or name files, shared by the save and recording pages.
 
 use super::rows::Row;

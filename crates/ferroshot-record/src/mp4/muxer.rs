@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The MP4 file of a recording, written by the video and the audio thread.
 
 use super::{AudioConfig, VideoConfig, Writer};

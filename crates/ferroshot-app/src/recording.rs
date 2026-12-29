@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The recording state machine: Idle, CountingDown, Starting, Recording, Paused, Saving and, for
 //! layer recordings, Exporting.
 //!

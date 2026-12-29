@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! What the user did while recording. Positions are video frame pixels: (0, 0) is the top-left
 //! corner of the recorded area, and points outside the frame are allowed.
 

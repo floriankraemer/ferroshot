@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! A looping sample of the recording effects, drawn by the same `Renderer` the recorder uses: the
 //! pointer in the middle, a click and a key shortcut.
 

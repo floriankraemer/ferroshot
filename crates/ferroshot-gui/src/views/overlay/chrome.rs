@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The controls floating over the snapshot: the hint bar at the top and, next to a selection,
 //! the buttons to confirm or cancel it.
 

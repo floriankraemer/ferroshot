@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Turns a [`Target`] into what ScreenCaptureKit captures. Positions of macOS are points in the
 //! global display space; video pixels and the virtual desktop of the core are derived from them.
 

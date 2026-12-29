@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Global shortcut specs such as `ctrl+shift+PrintScreen`, a registry that detects conflicts,
 //! and the port the GUI implements to register them with the OS.
 

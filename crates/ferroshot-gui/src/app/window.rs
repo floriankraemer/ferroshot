@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Whether the main window is shown, as the user wants it and as the capture and recording allow it.
 
 use egui::{Context, ViewportCommand};

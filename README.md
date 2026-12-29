@@ -13,7 +13,7 @@
 [![CodeQL](https://github.com/floriankraemer/ferroshot-screenshot-utility/actions/workflows/codeql.yml/badge.svg?branch=master)](https://github.com/floriankraemer/ferroshot-screenshot-utility/actions/workflows/codeql.yml)
 [![License](https://img.shields.io/github/license/floriankraemer/ferroshot-screenshot-utility)](LICENSE)
 
-A screenshot, annotation and screen recording tool written in Rust with egui, modelled on KDE Spectacle.
+A screenshot, annotation and screen recording tool written in Rust with egui.
 It runs on Linux (X11 and Wayland), Windows and macOS.
 
 ![The Ferroshot editor with a screenshot of a web page marked up with a red rectangle, a red arrow, a text label, step markers, a yellow highlighter stroke and a pixelated token; tool rail on the left, Copy and Save at the bottom right](docs/assets/screenshots/editor.png)
@@ -28,9 +28,9 @@ It runs on Linux (X11 and Wayland), Windows and macOS.
 - Capture modes: full screen (all monitors), current monitor, active window, window under cursor, rectangular region. A start screen shows one card per mode.
 - Delay or wait for a click; options for pointer, window decorations and window shadow.
 - Annotation tools: pen, highlighter, line, arrow, rectangle, ellipse, text, step markers, blur, pixelate, crop, with undo and redo.
-- Copy to the clipboard, or save as PNG, JPEG, WebP or BMP with a Spectacle style file name template.
+- Copy to the clipboard, or save as PNG, JPEG, WebP or BMP with a file name template.
 - Screen recording of all monitors, one monitor, a window or a region to MP4, with pointer highlight, click animation and sound, pressed keys on screen, and audio from several devices. See [docs/recording.md](docs/recording.md).
-- Spectacle compatible command line (`ferroshot`).
+- Command line for scripted captures (`ferroshot`).
 - Light and dark theme, eight languages, remappable shortcuts.
 
 ## Install

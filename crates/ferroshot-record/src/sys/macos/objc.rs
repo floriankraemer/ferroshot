@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Small helpers around the Objective-C runtime.
 
 use crate::{RecordError, Result};

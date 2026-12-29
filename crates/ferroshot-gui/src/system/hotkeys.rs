@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Global hotkeys through the `global-hotkey` crate, behind `ferroshot_app::hotkey::HotkeyBackend`.
 //! Wayland offers no way to grab keys, so there the backend is not created and the shortcuts tab says so.
 

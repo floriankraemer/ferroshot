@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Wayland sessions: the compositor hides windows, pointer and monitors, so the only portable way to
 //! see the screen is the xdg-desktop-portal Screenshot request.
 

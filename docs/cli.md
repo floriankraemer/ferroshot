@@ -2,7 +2,6 @@
 
 `ferroshot` is the console front end.
 It has no window: every run captures once, delivers the result and exits.
-The flags follow the Spectacle man page.
 
 ```
 ferroshot -f                         # save the whole desktop with the settings' name template

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Operating system notifications. On desktops that report clicks, clicking one opens the folder of the file.
 
 use ferroshot_app::i18n::t;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Windows and macOS sessions through xcap. It reports no cursor image, so the pointer cannot be drawn.
 
 use crate::capture::cursor::CursorImage;

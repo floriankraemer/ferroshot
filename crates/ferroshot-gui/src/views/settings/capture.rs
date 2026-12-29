@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use super::group::{Form, Group};
 use super::rows::{Row, choice_row, slider_row, toggle_row};
 use super::tab::Tab;

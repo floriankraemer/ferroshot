@@ -9,6 +9,7 @@ LINUX_IMAGE := ferroshot-linux-builder
 # Both mountpoints belong to the image's cache group (gid 2000), which DOCKER_USER joins.
 DOCKER_MOUNTS = -v "$(CURDIR)":/workspace -w /workspace \
 	-v ferroshot-cargo-registry:/usr/local/cargo/registry \
+	-v ferroshot-cargo-git:/usr/local/cargo/git \
 	-v ferroshot-sccache:/sccache
 
 # Run as the developer who owns the checkout, not root: `/workspace` is a bind
@@ -21,7 +22,7 @@ COUPLING_CRATES := ferroshot-core ferroshot-app ferroshot-gui ferroshot-cli icon
 RECORDING := ferroshot-gui/gstreamer
 RUN_LINUX = $(DOCKER) run --rm --init $(DOCKER_USER) $(DOCKER_MOUNTS) $(LINUX_IMAGE)
 
-.PHONY: help all debug build build-linux build-windows build-osx release gui cli test lint coupling audit fmt check coverage coverage-lcov mutants \
+.PHONY: help all debug build build-linux build-windows build-osx release gui cli test lint coupling audit fmt license license-check screenshots check coverage coverage-lcov mutants \
 	linux-image test-container test-container-recording clean
 
 .DEFAULT_GOAL := help
@@ -96,10 +97,24 @@ audit:
 fmt:
 	$(CARGO) fmt --all
 
+## Add the license header to Rust files that lack it
+license:
+	scripts/license-headers.sh
+
+## Fail on a Rust file without the license header
+license-check:
+	scripts/license-headers.sh --check
+
 ## Everything CI checks (host)
-check:
+check: license-check
 	$(CARGO) fmt --all --check
 	$(MAKE) lint test coupling audit
+
+## Retake the screenshots of the manual from the real app on a virtual X server
+screenshots: linux-image
+	$(DOCKER) run --rm --init $(DOCKER_USER) $(DOCKER_MOUNTS) -v ferroshot-target:/target -e CARGO_TARGET_DIR=/target \
+		$(LINUX_IMAGE) sh -c 'cargo build --release -p ferroshot-gui --features $(RECORDING) \
+		&& scripts/screenshots/capture.sh'
 
 ## fmt, clippy and tests inside the Linux image
 test-container: linux-image

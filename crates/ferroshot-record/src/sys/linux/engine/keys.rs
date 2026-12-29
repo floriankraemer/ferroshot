@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Key codes to keycap labels and modifier state, shared by the X11 and evdev input.
 
 use crate::{InputKind, Modifiers};

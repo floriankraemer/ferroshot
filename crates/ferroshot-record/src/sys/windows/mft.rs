@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! What every Media Foundation transform here needs: media types, samples and output pulling.
 
 use super::fail::Context;

@@ -1251,8 +1251,8 @@ dependencies = [
 
 [[package]]
 name = "egui-theme"
-version = "0.1.0"
-source = "git+https://github.com/floriankraemer/egui-theme?tag=v0.1.0#053523e7e7a562a2095a83583eeddef5a600ced6"
+version = "0.2.0"
+source = "git+https://github.com/floriankraemer/egui-theme?tag=v0.2.0#cd192a73137409f19cb1652e7a9740b7ec9160a2"
 dependencies = [
  "egui",
  "fontdb",

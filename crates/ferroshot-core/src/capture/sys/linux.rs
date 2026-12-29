@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use super::wayland::{WaylandScreen, output_count};
 use super::x11::X11Screen;
 use crate::capture::screen::Screen;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The path from a capture request to its result: hide the window, count down, snapshot, select a region,
 //! run the after-capture action, then edit, save and copy. The GUI shows what this reports and forwards input to it.
 

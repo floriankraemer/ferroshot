@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Pure geometry shared by every backend: which area a mode means, and cutting it out of a desktop shot.
 
 use super::screen::WindowInfo;

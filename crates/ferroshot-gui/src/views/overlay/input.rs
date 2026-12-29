@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! What the user did in one frame, in desktop pixels, and what it does to the selection.
 
 use super::geometry;

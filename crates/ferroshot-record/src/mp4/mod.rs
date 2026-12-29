@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Fragmented MP4 writer on `mp4-atom`: one H.264 track and any number of AAC-LC tracks, with
 //! variable frame durations. The Windows and Linux recorders write with it, so what a crash leaves
 //! behind plays everywhere.

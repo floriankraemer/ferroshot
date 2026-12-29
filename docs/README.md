@@ -1,6 +1,6 @@
 # Ferroshot
 
-A screenshot, annotation and screen recording tool written in Rust, modelled on KDE Spectacle.
+A screenshot, annotation and screen recording tool written in Rust.
 It runs on Linux (X11 and Wayland), Windows and macOS.
 
 Ferroshot is under construction.

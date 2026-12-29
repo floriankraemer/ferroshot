@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Hands the encoded streams of the pipeline to the MP4 writer.
 
 use super::plugins;

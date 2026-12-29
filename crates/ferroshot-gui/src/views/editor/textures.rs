@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The image shown on the canvas, uploaded as textures only when the editor or its revision changes.
 
 use crate::views::tiles::{self, Tile};

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Every option group; pages and search both derive from [`GROUPS`].
 
 use super::group::Group;
