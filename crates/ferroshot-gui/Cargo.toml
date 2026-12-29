@@ -19,7 +19,7 @@ gstreamer = ["ferroshot-record/gstreamer"]
 arboard = { version = "3.7.0", default-features = false, features = ["image-data", "wayland-data-control"] }
 eframe = "0.38.0"
 egui = "0.38.0"
-egui-theme = { git = "https://github.com/floriankraemer/egui-theme", tag = "v0.2.0" }
+egui-theme = { git = "https://github.com/floriankraemer/egui-theme", tag = "v0.3.0" }
 global-hotkey = "0.10.0"
 image = { version = "0.25.10", default-features = false }
 log = "0.4.35"
