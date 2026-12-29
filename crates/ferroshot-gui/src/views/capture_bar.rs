@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The bar above the content: screenshot or recording, the mode once a capture is open, the delay,
 //! the options and the menus.
 

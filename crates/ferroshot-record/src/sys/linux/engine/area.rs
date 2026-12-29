@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Which part of a captured frame is recorded.
 
 use crate::{Point, RecordError, Rect, Result};

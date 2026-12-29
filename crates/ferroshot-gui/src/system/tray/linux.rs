@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Tray on Linux: a StatusNotifierItem served on D-Bus, as KDE, GNOME with the AppIndicator extension and others show it.
 
 use super::{TrayEvent, icon, menu_entries};

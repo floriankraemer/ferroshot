@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! One WASAPI capture stream in shared mode. Windows converts to 48 kHz stereo `f32`.
 
 use super::super::clock;

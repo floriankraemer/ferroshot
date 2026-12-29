@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The phases of a recording and what each of them knows.
 
 use crate::workflow::HIDE_SETTLE;

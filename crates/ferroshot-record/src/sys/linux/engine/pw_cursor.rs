@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The Wayland pointer. `pipewiresrc` drops the cursor metadata of a ScreenCast stream, so a second
 //! consumer of the same node reads it, without ever mapping a frame.
 

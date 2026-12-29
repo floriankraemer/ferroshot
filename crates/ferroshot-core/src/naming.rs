@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use std::fmt;
 use std::iter::Peekable;
 use std::path::{Path, PathBuf};

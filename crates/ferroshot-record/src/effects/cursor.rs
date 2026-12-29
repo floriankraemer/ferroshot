@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Pointer halo and click ripples.
 
 use super::paint::{fill, paint, stroke};

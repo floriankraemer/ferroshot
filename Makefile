@@ -21,7 +21,7 @@ COUPLING_CRATES := ferroshot-core ferroshot-app ferroshot-gui ferroshot-cli icon
 RECORDING := ferroshot-gui/gstreamer
 RUN_LINUX = $(DOCKER) run --rm --init $(DOCKER_USER) $(DOCKER_MOUNTS) $(LINUX_IMAGE)
 
-.PHONY: help all debug build build-linux build-windows build-osx release gui cli test lint coupling audit fmt check coverage coverage-lcov mutants \
+.PHONY: help all debug build build-linux build-windows build-osx release gui cli test lint coupling audit fmt license license-check check coverage coverage-lcov mutants \
 	linux-image test-container test-container-recording clean
 
 .DEFAULT_GOAL := help
@@ -96,8 +96,16 @@ audit:
 fmt:
 	$(CARGO) fmt --all
 
+## Add the license header to Rust files that lack it
+license:
+	scripts/license-headers.sh
+
+## Fail on a Rust file without the license header
+license-check:
+	scripts/license-headers.sh --check
+
 ## Everything CI checks (host)
-check:
+check: license-check
 	$(CARGO) fmt --all --check
 	$(MAKE) lint test coupling audit
 

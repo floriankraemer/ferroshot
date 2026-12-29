@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Annotation model drawn over a captured image. All coordinates are image pixels.
 
 use crate::geometry::Rect;

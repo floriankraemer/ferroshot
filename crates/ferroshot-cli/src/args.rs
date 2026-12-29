@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use clap::{ArgGroup, Parser};
 use ferroshot_core::geometry::Rect;
 use std::path::PathBuf;

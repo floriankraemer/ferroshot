@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use super::*;
 use crate::clock::{FixedWallClock, ManualClock};
 use ferroshot_core::naming::DateTimeParts;

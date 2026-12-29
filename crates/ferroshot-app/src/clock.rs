@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use ferroshot_core::naming::DateTimeParts;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! H.264 Annex B access units to the length-prefixed form that MP4 stores.
 
 const SPS: u8 = 7;

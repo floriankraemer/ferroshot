@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Record an X server for a few seconds and export the result. They capture whatever `DISPLAY`
 //! shows and change its monitors, so they are ignored and need `FERROSHOT_E2E=1`; run them under
 //! `xvfb-run` only. Need `xdotool`, `xrandr` and `xsetroot`.

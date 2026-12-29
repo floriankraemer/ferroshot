@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Creates a file that only the current user can read. An existing file is an error.
 
 use std::fs::File;

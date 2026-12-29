@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Pictures of what each capture mode takes: the monitors, two windows, and the pointer where it decides.
 
 use crate::icons::{self, Icon};

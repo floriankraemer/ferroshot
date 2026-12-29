@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Per-file-type icons: which icon a row gets, and what its pixels are.
 //!
 //! Two halves that are deliberately separable, because they cost very

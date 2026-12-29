@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! AVAssetReader: the decoded video frames of a recording and its encoded audio samples.
 
 use super::clock;

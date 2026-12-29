@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Colour conversion between BGRA and NV12 with the D3D11 video processor, BT.709 with limited
 //! range on the NV12 side.
 

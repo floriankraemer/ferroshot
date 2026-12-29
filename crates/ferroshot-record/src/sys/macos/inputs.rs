@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Feeds the tapped events to the effects or, in layer mode, into the project file.
 
 use super::presses::Presses;

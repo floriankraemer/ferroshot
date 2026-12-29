@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! One module per screen region. Each renders state and returns the `Action`s the user raised.
 
 use crate::command::Command;

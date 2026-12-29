@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use crate::geometry::Rect;
 
 /// Largest factor of all monitors, never below 1. Platforms that report logical points use it to

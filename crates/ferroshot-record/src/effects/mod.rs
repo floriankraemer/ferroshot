@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Turns input events and style settings into sprites. Pure code, no OS calls. Every backend and
 //! the export draw effects with this module only, so they look the same everywhere.
 

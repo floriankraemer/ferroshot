@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The bar below the editor: what to do with the capture.
 
 use super::CONTENT_PADDING;

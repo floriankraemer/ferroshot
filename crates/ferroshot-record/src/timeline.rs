@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use std::time::Duration;
 
 /// Maps time stamps of one monotonic OS clock to recording time, with the pauses cut out. Video,

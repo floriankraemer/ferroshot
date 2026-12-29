@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Pixel effects on premultiplied RGBA8 buffers: blur and pixelate of a region.
 
 use crate::geometry::Rect;

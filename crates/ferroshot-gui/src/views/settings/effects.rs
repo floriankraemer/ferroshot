@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The effects tab: what is drawn for the pointer, the clicks and the keys.
 
 use super::group::{Form, Group};

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Keycap text for a key, following the keyboard layout of the focused program.
 
 use super::keygate::shortcut_modifiers;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Which key combinations are on screen, where, and how faded.
 
 use super::filter::visible_key;

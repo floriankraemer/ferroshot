@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! What the window shows while something is under way: a countdown, or a recording from its start
 //! to the finished file.
 

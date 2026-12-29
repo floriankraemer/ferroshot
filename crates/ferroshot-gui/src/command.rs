@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Named commands, their default shortcuts and the user keymap from `settings.toml`.
 //!
 //! `Command` is the parameterless, user-facing side of [`Action`]: it has a stable id for `[keymap]`,

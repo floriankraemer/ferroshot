@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Windows Graphics Capture. Frames are polled, so none ever queue up: the frame pool holds two,
 //! and only the newest one is used.
 

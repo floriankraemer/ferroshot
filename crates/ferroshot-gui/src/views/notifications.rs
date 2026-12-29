@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! What a notice looks like as a toast. One that names a folder offers to open it.
 
 use crate::icons::Icon;

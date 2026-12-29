@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! What happens to a finished capture: save, copy, open. Every step reports an [`Outcome`] or an [`OutputError`].
 
 use crate::clipboard::{ClipboardError, ClipboardSink};

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Screen recording: the backend contract and the pure code the backends share. No UI.
 
 pub mod audio;

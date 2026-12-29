@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Inline text entry placed at the image point the text tool was clicked.
 
 use super::viewport::Projection;

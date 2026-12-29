@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The video thread of a recording: once per frame interval it takes the newest screen content,
 //! draws the effects and encodes, if anything changed.
 

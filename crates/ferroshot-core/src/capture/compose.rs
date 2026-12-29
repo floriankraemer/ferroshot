@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Serves every [`CaptureMode`] from a [`Screen`]: one desktop shot, cropped to the requested area.
 
 use super::region::{crop, target_area, target_title};

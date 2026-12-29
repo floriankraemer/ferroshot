@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Rasterizes shapes onto an image with anti-aliasing.
 
 use super::effects::{BLUR_RADIUS, PIXELATE_BLOCK, blur, pixelate};

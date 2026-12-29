@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Carries out the actions the views, shortcuts, tray and hotkeys raise.
 
 use super::shell::Event;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! What the user does while recording: turned into video coordinates and passed to the effects,
 //! the click sound and, in layer mode, the project file.
 

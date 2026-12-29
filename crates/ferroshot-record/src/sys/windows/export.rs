@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Burns the events of a layer-mode recording into a new video, through the same decoder device,
 //! effects and encoder. Audio packets are copied unchanged.
 

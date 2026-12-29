@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Editing operations on [`Document`]: add, remove, move, pick, undo, crop and render.
 
 use super::hit::topmost;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The annotation editor view: tool rail, properties strip and zoomable canvas with the live preview
 //! of the tool gestures.
 //! All state that matters lives in `ferroshot_app::editor::Editor`; this module maps pointer, keyboard

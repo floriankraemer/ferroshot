@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! What a view or shortcut asks the app to do. Views raise actions, `App` executes them.
 
 use ferroshot_app::editor::Tool;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use super::{Entry, Header};
 use crate::effects::{Renderer, Sprite};
 use crate::{RecordingSettings, Rect};

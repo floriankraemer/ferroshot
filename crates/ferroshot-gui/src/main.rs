@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! ferroshot-gui: egui presentation layer over `ferroshot-app`. Renders state and forwards input; holds no logic.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 

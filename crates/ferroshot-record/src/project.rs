@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The layer-mode project file: versioned JSON lines, a header followed by timed entries. Pointer
 //! images are stored once and referenced. It holds key labels, so it is created readable by its owner
 //! only. The reader treats the file as untrusted, and its errors never quote the content.

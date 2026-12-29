@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The Windows recorder: Windows Graphics Capture, Direct3D 11, Media Foundation and WASAPI.
 
 mod audio;

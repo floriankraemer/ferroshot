@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The strip above the canvas: the current tool, its style and the history. Its height is the same for
 //! every tool, so the canvas never moves.
 

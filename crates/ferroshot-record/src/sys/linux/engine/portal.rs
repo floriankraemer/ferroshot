@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Wayland: the ScreenCast portal picks what is recorded and hands out a PipeWire stream.
 
 use super::area::{Logical, Mapping};

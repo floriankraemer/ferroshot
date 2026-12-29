@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Embeds a Windows application manifest so the console tool is per-monitor DPI aware.
 
 use std::env;

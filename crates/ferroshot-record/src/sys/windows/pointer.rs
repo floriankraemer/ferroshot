@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The system pointer: where it is and what it looks like. Layer mode records the video without
 //! it and stores its shapes beside the video.
 

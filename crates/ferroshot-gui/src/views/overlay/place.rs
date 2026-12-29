@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Where the floating pieces of the overlay go: the first spot that is on screen and free.
 
 use egui::{Pos2, Rect, Vec2, pos2};

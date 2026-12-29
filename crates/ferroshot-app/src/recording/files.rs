@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Where a recording and an export are written. Existing files are never overwritten.
 
 use ferroshot_core::naming::{DateTimeParts, candidate_paths, render_template};

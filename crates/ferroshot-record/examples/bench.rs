@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Command-line benchmark of the Windows recorder. It records the screen, so run it on purpose.
 //!
 //! `bench [--seconds N] [--fps 30|60] [--monitor ID] [--all-monitors] [--region X,Y,WxH]

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The asynchronous encoder transform of the graphics card, fed with GPU textures.
 
 use super::super::d3d::Gpu;

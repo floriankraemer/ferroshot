@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! UI translations: one TOML catalog per language in `locales/`, embedded at compile time.
 //!
 //! English is the source of truth and the fallback. Keys are dotted (`cmd.save`); `{name}` marks a placeholder.

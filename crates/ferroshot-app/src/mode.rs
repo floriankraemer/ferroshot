@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The capture modes the main window offers. `CaptureMode::Region` carries a rectangle; the choice does not.
 
 use ferroshot_core::capture::CaptureMode;

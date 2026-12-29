@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Tray on Windows and macOS.
 
 use super::{TrayEvent, icon, menu_entries};

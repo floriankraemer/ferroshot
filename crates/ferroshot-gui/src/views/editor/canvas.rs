@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The image area: zoom and pan, pointer gestures of the tools, keyboard, painting.
 
 use super::EditorViewState;

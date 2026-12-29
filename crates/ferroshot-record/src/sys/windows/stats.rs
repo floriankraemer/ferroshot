@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Per-stage timings, printed at the end of a recording when `FERROSHOT_RECORD_STATS` is set.
 //! They time the CPU side of each call, which is what competes with the recorded programs.
 

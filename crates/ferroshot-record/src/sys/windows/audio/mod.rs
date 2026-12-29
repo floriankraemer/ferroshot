@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The audio thread: pulls the devices, mixes, encodes to AAC and writes into the muxer.
 
 mod aac;

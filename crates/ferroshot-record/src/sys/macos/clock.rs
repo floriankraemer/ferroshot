@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The host time clock, which stamps screen frames and which everything else is converted to.
 
 use objc2_core_media::{CMClock, CMSyncConvertTime, CMTime};

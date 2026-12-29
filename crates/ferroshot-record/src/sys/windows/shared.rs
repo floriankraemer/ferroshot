@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! State that the recording handle and the recording threads share.
 
 use super::clock::RecordingClock;

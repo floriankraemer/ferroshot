@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Annotation editor model: current tool and style, shape drag, selection, undo and crop.
 
 mod drag;

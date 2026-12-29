@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The application: owns the capture workflow and the view states and executes the actions the views raise.
 
 mod dispatch;

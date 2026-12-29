@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Canvas, colour conversion and encoder: the part that recording and export share.
 
 use super::compose::Compositor;

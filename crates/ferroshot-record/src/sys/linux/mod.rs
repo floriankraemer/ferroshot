@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The Linux recorder: GStreamer encodes, the screen comes from XShm (X11) or the ScreenCast portal
 //! (Wayland). Without the `gstreamer` feature every call reports [`RecordError::Unsupported`].
 

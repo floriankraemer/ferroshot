@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 use crate::capture::cursor::CursorImage;
 use crate::capture::region::monitor_with_id;
 use crate::capture::screen::{Screen, WindowInfo};

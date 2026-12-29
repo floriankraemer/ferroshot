@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The region overlay: one borderless, always-on-top window per monitor showing the dimmed desktop
 //! snapshot. All windows share one `RegionSelector`; this module maps pointer and keys to it.
 

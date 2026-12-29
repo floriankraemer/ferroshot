@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Low-level mouse and keyboard hooks on a thread of their own. The callbacks only stamp the
 //! event and queue it: Windows drops hooks that are slow.
 

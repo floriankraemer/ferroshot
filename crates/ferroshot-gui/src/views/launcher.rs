@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Shown while no capture is open: one card per capture mode. A click captures at once.
 
 use super::diagram::mode_diagram;

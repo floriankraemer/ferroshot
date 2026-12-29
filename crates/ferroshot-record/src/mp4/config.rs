@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! What the writer and the reader both know about the tracks.
 
 pub(super) const VIDEO_TIMESCALE: u32 = 90_000;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Conversion of device samples to 48 kHz stereo frames.
 
 use super::format::{InputFormat, SAMPLE_RATE};

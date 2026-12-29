@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The `ftyp` and `moov` boxes that describe the tracks. Samples follow in fragments.
 
 use super::config::{AudioConfig, VIDEO_TIMESCALE, VideoConfig};

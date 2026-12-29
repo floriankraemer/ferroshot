@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Turns effect sprites into a GStreamer overlay composition, which `gloverlaycompositor` blends on
 //! the GPU and `VideoOverlayComposition::blend` on the CPU.
 

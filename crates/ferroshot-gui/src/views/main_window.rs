@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The main window: the capture bar over the launcher or the editor with its action bar, or the
 //! stage of a countdown or a recording.
 

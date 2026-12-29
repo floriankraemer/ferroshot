@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! `ferroshot`: console front end of the screenshot tool. Parse, plan, then execute against injected ports.
 
 pub mod args;

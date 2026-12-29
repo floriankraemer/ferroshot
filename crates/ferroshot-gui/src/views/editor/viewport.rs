@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Pure mapping between image pixels and canvas points, and the zoom and pan state behind it.
 
 use egui::{Pos2, Rect, Vec2, pos2, vec2};

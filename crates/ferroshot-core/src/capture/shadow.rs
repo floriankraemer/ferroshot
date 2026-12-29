@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! The drop shadow of a window capture.
 //!
 //! A desktop shot already holds the system's shadow mixed with whatever lies behind the window, and some

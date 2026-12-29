@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Krämer
+// SPDX-License-Identifier: GPL-3.0-only
+
 //! Which key events may leave the hook. Pure, so the privacy rules are testable without Windows.
 
 use crate::effects::visible_key;
