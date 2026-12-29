@@ -25,6 +25,7 @@ Run `make` for the list.
 | `make check` | license header check, fmt check, lint, test, coupling and audit |
 | `make coverage` | Line coverage with cargo-llvm-cov, fails under 85 percent; `ferroshot-gui` is excluded |
 | `make mutants ARGS="-p ferroshot-core"` | Mutation tests with cargo-mutants, slow and manual |
+| `make screenshots` | Retake the manual's screenshots in Docker (`scripts/screenshots/capture.sh`) |
 | `make test-container` | fmt, clippy and tests in the Linux Docker image under Xvfb |
 | `make build-linux`, `make build-windows` | Release binaries from Docker into `dist/linux/` and `dist/windows/` |
 | `make build-osx` | Release binaries on a Mac into `dist/macos/` |

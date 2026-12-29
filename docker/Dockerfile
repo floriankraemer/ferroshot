@@ -86,10 +86,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         gstreamer1.0-pipewire gstreamer1.0-pulseaudio \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 2000 cargocache \
-    && mkdir -p /usr/local/cargo/registry /sccache \
-    && chgrp cargocache /usr/local/cargo/registry /sccache \
+    && mkdir -p /usr/local/cargo/registry /usr/local/cargo/git /sccache /target \
+    && chgrp cargocache /usr/local/cargo/registry /usr/local/cargo/git /sccache /target \
 # Group write is intended: the unprivileged `make` user joins cargocache to fill the cache volumes.
-    && chmod 2775 /usr/local/cargo/registry /sccache # NOSONAR
+    && chmod 2775 /usr/local/cargo/registry /usr/local/cargo/git /sccache /target # NOSONAR
 
 ENV CARGO_TARGET_DIR=/workspace/target
 
