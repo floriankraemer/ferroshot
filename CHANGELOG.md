@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-30
+
+### Security
+
+- Update `zbus` and `zvariant`, which Ferroshot uses on Linux to talk to D-Bus, for [RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724), [RUSTSEC-2026-0740](https://rustsec.org/advisories/RUSTSEC-2026-0740) and [RUSTSEC-2026-0741](https://rustsec.org/advisories/RUSTSEC-2026-0741).
+
 ### Removed
 
 - **macOS support.** There are no macOS packages or tests any more.
