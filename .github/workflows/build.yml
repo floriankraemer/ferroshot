@@ -30,6 +30,8 @@ env:
   PREFIX: ${{ inputs.asset_prefix }}
   FERROSHOT_GIT_HASH: ${{ inputs.git_hash }}
   FERROSHOT_BUILD_DATE: ${{ inputs.build_date }}
+  # The publish jobs attach every artifact of the run to the release, so upload no build records.
+  DOCKER_BUILD_RECORD_UPLOAD: false
 
 jobs:
   linux:
