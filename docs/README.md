@@ -9,4 +9,4 @@ The capture backends, the annotation engine, the settings, the command line and 
 [Screen recording](recording.md) is new: tried on one Windows machine, experimental on Linux and macOS.
 Start with [A first tour](interface.md).
 
-Source code, releases and issues are on [GitHub](https://github.com/floriankraemer/ferroshot-screenshot-utility).
+Source code, releases and issues are on [GitHub](https://github.com/floriankraemer/ferroshot).
