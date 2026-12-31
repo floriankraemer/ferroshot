@@ -60,9 +60,20 @@ jobs:
       git_hash: ${{ needs.meta.outputs.git_hash }}
       build_date: ${{ needs.meta.outputs.build_date }}
 
+  build-macos:
+    name: Build macOS
+    needs: meta # in parallel with the tests; publish waits for both
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      version: ${{ needs.meta.outputs.version }}
+      asset_prefix: ferroshot-v${{ needs.meta.outputs.version }}
+      git_hash: ${{ needs.meta.outputs.git_hash }}
+      build_date: ${{ needs.meta.outputs.build_date }}
+
   publish:
     name: Draft release
-    needs: [meta, test, build]
+    # Waits for the macOS build but does not require it.
+    needs: [meta, test, build, build-macos]
     # `always()` so a red Windows/macOS leg still publishes the other
     # artifacts; the build job itself only fails when a required (Linux) leg
     # fails. Dry runs (no tag) never publish.

@@ -124,7 +124,7 @@ Commit messages and pull request titles follow [Conventional Commits](https://ww
 
 1. Rejects a tag that is not strict semver or does not match the version in `Cargo.toml`.
 2. Runs the tests on Linux and Windows, in parallel with the builds.
-3. Builds through `build.yml`, which stamps the version, smoke-tests each binary and uploads the packages.
+3. Builds through `build.yml` and `build-macos.yml`, which stamp the version, smoke-tests each binary and uploads the packages.
 4. Creates a **draft** release with a `SHA256SUMS` file and generated notes.
 
 Edit the notes and publish the draft by hand.
@@ -141,6 +141,7 @@ It replaces the previous one and keeps GitHub's "Latest" badge on the newest sta
 | macOS arm64 | `.dmg`, unsigned |
 
 The Windows and macOS legs may fail without blocking the Linux artifacts.
+Publishing waits for the macOS build, which GitHub cancels after 15 minutes without a runner.
 
 ## CI caches
 
