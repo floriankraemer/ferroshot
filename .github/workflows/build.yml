@@ -53,18 +53,19 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
-      - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4
-
+      # Only master writes the cache, because other refs cannot read each other's caches.
       - name: Build binaries
-        run: |
-          docker buildx build \
-            --target linux-artifact \
-            --build-arg FERROSHOT_GIT_HASH --build-arg FERROSHOT_BUILD_DATE \
-            -f docker/Dockerfile \
-            --output type=local,dest=dist/ \
-            --cache-from type=gha,scope=linux-${{ matrix.arch }} \
-            --cache-to type=gha,scope=linux-${{ matrix.arch }},mode=max \
-            .
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: linux-artifact
+          build-args: |
+            FERROSHOT_GIT_HASH=${{ env.FERROSHOT_GIT_HASH }}
+            FERROSHOT_BUILD_DATE=${{ env.FERROSHOT_BUILD_DATE }}
+          outputs: type=local,dest=dist/
+          cache-from: type=gha,scope=linux-${{ matrix.arch }}
+          cache-to: ${{ github.ref == 'refs/heads/master' && format('type=gha,scope=linux-{0},mode=max', matrix.arch) || '' }}
 
       - name: Smoke test
         run: |
@@ -157,18 +158,19 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
-      - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4
-
+      # Only master writes the cache, because other refs cannot read each other's caches.
       - name: Build binaries
-        run: |
-          docker buildx build \
-            --target windows-artifact \
-            --build-arg FERROSHOT_GIT_HASH --build-arg FERROSHOT_BUILD_DATE \
-            -f docker/Dockerfile \
-            --output type=local,dest=dist/ \
-            --cache-from type=gha,scope=windows \
-            --cache-to type=gha,scope=windows,mode=max \
-            .
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: windows-artifact
+          build-args: |
+            FERROSHOT_GIT_HASH=${{ env.FERROSHOT_GIT_HASH }}
+            FERROSHOT_BUILD_DATE=${{ env.FERROSHOT_BUILD_DATE }}
+          outputs: type=local,dest=dist/
+          cache-from: type=gha,scope=windows
+          cache-to: ${{ github.ref == 'refs/heads/master' && 'type=gha,scope=windows,mode=max' || '' }}
 
       - name: Smoke test under Wine
         env:
@@ -225,6 +227,7 @@ jobs:
     name: macOS arm64
     runs-on: macos-latest
     continue-on-error: true
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -248,25 +251,9 @@ jobs:
       - name: Assemble app bundle and dmg
         run: |
           set -eux
-          app=ferroshot.app
-          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-          cp target/release/ferroshot-gui "$app/Contents/MacOS/ferroshot-gui"
-          # CFBundleVersion must be plain MAJOR.MINOR.PATCH: drop any -pre or +build suffix.
-          sed "s/@VERSION@/${VERSION%%[-+]*}/g" assets/macos/Info.plist > "$app/Contents/Info.plist"
-
-          iconset="$(mktemp -d)/icon.iconset"
-          mkdir -p "$iconset"
-          for sz in 16 32 128 256 512; do
-            sips -z $sz $sz assets/icon.png --out "$iconset/icon_${sz}x${sz}.png"
-            sips -z $((sz*2)) $((sz*2)) assets/icon.png --out "$iconset/icon_${sz}x${sz}@2x.png"
-          done
-          iconutil -c icns "$iconset" -o "$app/Contents/Resources/icon.icns"
-
+          scripts/macos/package.sh
           name="$PREFIX-macos-arm64"
-          stage="$(mktemp -d)"
-          cp -R "$app" "$stage/"
-          ln -s /Applications "$stage/Applications"
-          hdiutil create -volname ferroshot -srcfolder "$stage" -ov -format UDZO "$name.dmg"
+          mv dist/macos/*.dmg "$name.dmg"
           shasum -a 256 "$name.dmg" > "$name.dmg.sha256"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

@@ -2,7 +2,7 @@
 
 # Ferroshot
 
-[![CI](https://github.com/floriankraemer/ferroshot-screenshot-utility/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/floriankraemer/ferroshot-screenshot-utility/actions/workflows/test.yml)
+[![CI](https://github.com/floriankraemer/ferroshot-screenshot-utility/actions/workflows/latest.yml/badge.svg?branch=master)](https://github.com/floriankraemer/ferroshot-screenshot-utility/actions/workflows/latest.yml)
 [![Tests](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/floriankraemer/ferroshot-screenshot-utility/badges/tests.json)](https://github.com/floriankraemer/ferroshot-screenshot-utility/actions/workflows/quality.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/floriankraemer/ferroshot-screenshot-utility/badges/coverage.json)](https://github.com/floriankraemer/ferroshot-screenshot-utility/actions/workflows/quality.yml)
 [![codecov](https://codecov.io/gh/floriankraemer/ferroshot-screenshot-utility/graph/badge.svg)](https://codecov.io/gh/floriankraemer/ferroshot-screenshot-utility)

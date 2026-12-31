@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-CI (`.github/workflows/test.yml`, also called by the release workflows) runs on Linux, Windows and macOS: fmt check, clippy with `-D warnings`, tests, then a release `ferroshot` smoke run. Separate Linux jobs run the coupling gate and the dependency audit.
+CI (`.github/workflows/test.yml`, on pull requests; `latest.yml` and `release.yml` call it for `master` and tags) runs on Linux and Windows: fmt check, clippy with `-D warnings`, tests, then a debug `ferroshot` smoke run. Separate Linux jobs run the coupling gate and the dependency audit. `macos.yml` runs clippy and tests on macOS after a push to `master`; no other check waits for it.
 
 ```
 make check                    # cargo fmt --check + clippy -D warnings + tests + coupling + audit (host)
