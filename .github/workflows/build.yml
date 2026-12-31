@@ -218,3 +218,60 @@ jobs:
             *.zip.sha256
             *.msi
             *.msi.sha256
+
+  # Non-blocking, and native: Apple's SDK cannot be used in a Linux container,
+  # so this leg builds on a macOS runner (Apple Silicon only).
+  macos:
+    name: macOS arm64
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Stamp version
+        run: |
+          perl -pi -e 's/^version = ".*"/version = "$ENV{VERSION}"/ and $done = 1 unless $done' Cargo.toml
+          cargo update --workspace
+
+      - name: Build
+        run: cargo build --release --locked --workspace
+
+      - name: Smoke test
+        run: |
+          set -eu
+          [ "$(target/release/ferroshot --version)" = "ferroshot $VERSION" ]
+          target/release/ferroshot --help
+          grep -qa "$FERROSHOT_GIT_HASH" target/release/ferroshot-gui
+
+      - name: Assemble app bundle and dmg
+        run: |
+          set -eux
+          app=ferroshot.app
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+          cp target/release/ferroshot-gui "$app/Contents/MacOS/ferroshot-gui"
+          # CFBundleVersion must be plain MAJOR.MINOR.PATCH: drop any -pre or +build suffix.
+          sed "s/@VERSION@/${VERSION%%[-+]*}/g" assets/macos/Info.plist > "$app/Contents/Info.plist"
+
+          iconset="$(mktemp -d)/icon.iconset"
+          mkdir -p "$iconset"
+          for sz in 16 32 128 256 512; do
+            sips -z $sz $sz assets/icon.png --out "$iconset/icon_${sz}x${sz}.png"
+            sips -z $((sz*2)) $((sz*2)) assets/icon.png --out "$iconset/icon_${sz}x${sz}@2x.png"
+          done
+          iconutil -c icns "$iconset" -o "$app/Contents/Resources/icon.icns"
+
+          name="$PREFIX-macos-arm64"
+          stage="$(mktemp -d)"
+          cp -R "$app" "$stage/"
+          ln -s /Applications "$stage/Applications"
+          hdiutil create -volname ferroshot -srcfolder "$stage" -ov -format UDZO "$name.dmg"
+          shasum -a 256 "$name.dmg" > "$name.dmg.sha256"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: macos
+          path: |
+            *.dmg
+            *.dmg.sha256

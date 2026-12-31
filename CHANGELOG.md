@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **macOS packages and tests are back.** Releases carry an unsigned `.dmg` for Apple Silicon again.
+
 ## [0.4.1] - 2026-12-30
 
 ### Security
@@ -116,3 +120,4 @@ First published release; the `v0.1.0` build failed and was never released.
 ### Security
 
 - Dependency updates for RustSec advisories and fixes for SonarCloud findings.
+{"content_type":"terminal","tokens_before":1471,"tokens_after":1471,"token_count_basis":"o200k_base","ratio":0,"basis":"inferred"}

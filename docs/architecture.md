@@ -5,7 +5,7 @@ The Mermaid diagrams render on GitHub; the mdBook site shows them as code.
 
 ## 1. Goals
 
-- A screenshot, annotation and screen recording tool for Linux and Windows; the macOS code is [unsupported](macos.md).
+- A screenshot, annotation and screen recording tool for Linux, Windows and macOS.
 - Screen recording with little processor load: frames go to a hardware encoder.
 - All logic is testable without a window, a screen or an operating system service.
 - One GUI and one console front end share the same core.
@@ -129,7 +129,7 @@ flowchart LR
 ## 7. Deployment
 
 One workspace builds two binaries.
-Linux and Windows artifacts come from Docker builds. There are no [macOS](macos.md) artifacts.
+Linux and Windows artifacts come from Docker builds, macOS from a native runner.
 See [Development](development.md#releases).
 
 ## 8. Cross-cutting concepts
@@ -144,8 +144,7 @@ See [Development](development.md#releases).
 
 - Portal instead of compositor protocols on Wayland: one code path for every desktop, at the price of no window or monitor information.
 - Crop from a full shot instead of per-mode grabs: one tested compositing path for all platforms.
-- Unsigned Windows builds until a signing account exists.
-- No macOS builds, tests or packages, see [macOS](macos.md).
+- Unsigned macOS and Windows builds until a signing account exists.
 - Each system records with its own media APIs, without FFmpeg, to keep frames on the GPU.
 - Fragmented MP4, so that a crash keeps what was recorded.
 - Effects are burned in by default; a separate layer file is optional. Layers inside the video file are not possible with H.264 in MP4.

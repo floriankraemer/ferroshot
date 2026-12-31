@@ -14,14 +14,13 @@
 [![License](https://img.shields.io/github/license/floriankraemer/ferroshot-screenshot-utility)](LICENSE)
 
 A screenshot, annotation and screen recording tool written in Rust with egui.
-It runs on Linux (X11 and Wayland) and Windows.
-**There is no macOS support: no packages, no tests. If you want it on macOS, build and test it on your own Mac, with your own Apple Developer account, at your own cost. See [macOS](docs/macos.md).**
+It runs on Linux (X11 and Wayland), Windows and macOS.
 
 ![The Ferroshot editor with a screenshot of a web page marked up with a red rectangle, a red arrow, a text label, step markers, a yellow highlighter stroke and a pixelated token; tool rail on the left, Copy and Save at the bottom right](docs/assets/screenshots/editor.png)
 
 > Ferroshot is under construction.
 > The capture backends, annotation engine, settings, command line and application layer are done and tested.
-> Screen recording is new: tried on one Windows machine, experimental on Linux.
+> Screen recording is new: tried on one Windows machine, experimental on Linux and macOS.
 > [docs/features.md](docs/features.md) marks what works today.
 
 ## Features
@@ -43,10 +42,11 @@ Download a package from the [latest stable release](https://github.com/floriankr
 | Linux x86_64 | `.AppImage`, `.deb`, `.tar.gz` | `chmod +x` the AppImage and run it, or `sudo apt install ./ferroshot-*.deb` |
 | Linux arm64 | `.deb`, `.tar.gz` | |
 | Windows x86_64 | `.msi`, `.zip` | Run the installer, or unzip and run `ferroshot-gui.exe` |
+| macOS 13+ (Apple Silicon only) | `.dmg` | Unsigned: run `xattr -cr /Applications/ferroshot.app`, then grant Screen Recording |
 
 On Linux, install the [GStreamer packages](docs/platforms.md#recording-on-linux) too.
 Each file has a `.sha256` next to it.
-Platform limits, such as Wayland, are in [docs/platforms.md](docs/platforms.md).
+Platform limits, such as Wayland and the macOS permission, are in [docs/platforms.md](docs/platforms.md).
 
 ## Build
 
