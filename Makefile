@@ -134,7 +134,7 @@ linux-image:
 
 ##@ Release builds
 
-## Linux and Windows artifacts (macOS needs a Mac: see build-osx)
+## Linux and Windows artifacts (macOS needs a Mac host: see build-osx)
 build: build-linux build-windows
 
 ## Export dist/linux/ (ferroshot-gui, ferroshot) built in Docker
@@ -145,7 +145,7 @@ build-linux:
 build-windows:
 	$(DOCKER) buildx build --target windows-artifact -f $(DOCKERFILE) --output type=local,dest=dist/ .
 
-## Unsupported: app bundle and dmg in dist/macos/, on your own Mac (see docs/macos.md)
+## Native macOS app bundle and dmg in dist/macos/ (Mac host only, no container)
 build-osx:
 	@if [ "$$(uname -s)" != Darwin ]; then echo "build-osx needs a macOS host (Apple SDK cannot run in a Linux container)" >&2; exit 1; fi
 	$(CARGO) build --release --workspace

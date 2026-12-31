@@ -28,9 +28,10 @@ Run `make` for the list.
 | `make screenshots` | Retake the manual's screenshots in Docker (`scripts/screenshots/capture.sh`) |
 | `make test-container` | fmt, clippy and tests in the Linux Docker image under Xvfb |
 | `make build-linux`, `make build-windows` | Release binaries from Docker into `dist/linux/` and `dist/windows/` |
-| `make build-osx` | Unsupported: app bundle and dmg on your own Mac, see [macOS](macos.md) |
+| `make build-osx` | Release binaries on a Mac into `dist/macos/` |
 
 Building the GUI on Linux needs the X11, Wayland and OpenGL development libraries; the Docker image lists them.
+`make build-osx` writes `ferroshot`, `ferroshot.app` and a dmg.
 
 ## Recording on Linux
 
@@ -84,7 +85,8 @@ CI fails when code crosses these thresholds:
 - Quality: `.github/workflows/quality.yml` measures line coverage with `make coverage-lcov`, uploads it to Codecov and SonarCloud, and publishes the test and coverage badge data to the `badges` branch.
   SonarCloud runs only when the `SONAR_TOKEN` secret is set.
   `.github/workflows/codeql.yml` runs CodeQL on the Rust sources.
-- Tests, formatting and clippy run on Linux and Windows, not on [macOS](macos.md), followed by a smoke run of `ferroshot --version`.
+- Tests, formatting and clippy run on Linux and Windows, followed by a smoke run of `ferroshot --version`.
+  `.github/workflows/macos.yml` runs clippy and the tests on macOS after a push to `master`; no other check waits for it.
 
 Fix a finding by splitting the code, not by raising a threshold or adding `#[allow]`.
 
@@ -121,7 +123,7 @@ Commit messages and pull request titles follow [Conventional Commits](https://ww
 `.github/workflows/release.yml` then:
 
 1. Rejects a tag that is not strict semver or does not match the version in `Cargo.toml`.
-2. Runs the tests on Linux and Windows.
+2. Runs the tests on Linux and Windows, in parallel with the builds.
 3. Builds through `build.yml`, which stamps the version, smoke-tests each binary and uploads the packages.
 4. Creates a **draft** release with a `SHA256SUMS` file and generated notes.
 
@@ -136,8 +138,15 @@ It replaces the previous one and keeps GitHub's "Latest" badge on the newest sta
 | Linux x86_64 | `.tar.gz`, `.deb`, `.AppImage` |
 | Linux arm64 | `.tar.gz`, `.deb` |
 | Windows x86_64 | `.msi`, `.zip` |
+| macOS arm64 | `.dmg`, unsigned |
 
-The Windows leg may fail without blocking the Linux artifacts.
+The Windows and macOS legs may fail without blocking the Linux artifacts.
+
+## CI caches
+
+The dependencies are a Docker layer of their own (`cargo chef cook`), rebuilt only when `Cargo.lock`, a dependency list or the toolchain changes.
+CI keeps that layer in the GitHub cache, so a build there compiles only the workspace crates.
+Only `master` writes CI caches; pull requests and tags read them.
 
 ## Documentation
 
