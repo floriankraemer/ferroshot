@@ -217,6 +217,20 @@ fn picking_a_segment_of_an_open_capture_only_selects() {
 }
 
 #[test]
+fn the_main_button_of_an_open_capture_leads_the_top_bar() {
+    let kinds = [
+        (Kind::Screenshot, "cmd.new_capture"),
+        (Kind::Recording, "record.record"),
+    ];
+    for (kind, label) in kinds {
+        let harness = harness(Model { kind, ..captured() });
+        let main = harness.get_by_label(t(label)).rect();
+        let switch = harness.get_by_label(t("ui.screenshot")).rect();
+        assert!(main.right() <= switch.left(), "{label}: {main} {switch}");
+    }
+}
+
+#[test]
 fn the_kind_switch_asks_for_recording() {
     let mut harness = harness(model());
     click(&mut harness, t("record.title"));
