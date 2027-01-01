@@ -5,7 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.4.2] - 2027-01-01
+## [0.4.3] - 2027-01-01
+
+There is no 0.4.2 release: its build failed the dependency audit.
+
+### Security
+
+- Update `zbus` for [RUSTSEC-2026-0752](https://rustsec.org/advisories/RUSTSEC-2026-0752).
 
 ### Added
 
