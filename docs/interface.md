@@ -43,7 +43,7 @@ A capture opens in the editor.
 **Save** writes the file with your name template.
 The arrow next to it has **Save as…** and, once the file is saved, **Copy file path**, **Open containing folder** and **Open with…**.
 
-The top bar now also has the modes as a row of icons and the button **Take a new screenshot** (`Ctrl+N`).
+The top bar now also has the modes as a row of icons and, at its left end, the button **Take a new screenshot** (`Ctrl+N`).
 Picking a mode there only selects it; the button takes the picture.
 
 To move around a large image, scroll, drag with the middle button, or hold `Space` and drag.
