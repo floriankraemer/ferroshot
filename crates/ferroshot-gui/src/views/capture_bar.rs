@@ -7,7 +7,9 @@
 use super::action_bar::FILE_ENTRIES;
 use super::model::Model;
 use super::widgets::segmented;
-use super::widgets::{Button, Kind as Look, MenuItem, Segment, Side, fit_row, menu, popover};
+use super::widgets::{
+    Button, Kind as Look, MenuItem, Segment, Side, bar_separator, fit_row, menu, popover,
+};
 use super::{mode_command, mode_icon, popovers};
 use crate::action::{Action, ExportAction, Kind, Options, RecordAction};
 use crate::command::Command;
@@ -24,6 +26,10 @@ pub fn show(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
     let mut options = model.options;
     fit_row(ui, DROP_LEVELS, |ui, level, side| match side {
         Side::Start => {
+            if model.capture.is_some() {
+                go(ui, model, level < 1, actions);
+                bar_separator(ui);
+            }
             kind_switch(ui, model, level < 4, actions);
             if model.capture.is_some() {
                 modes(ui, model, level < 2, actions);
@@ -37,9 +43,6 @@ pub fn show(ui: &mut Ui, model: &Model<'_>, actions: &mut Vec<Action>) {
         Side::End => {
             more(ui, model, actions);
             settings(ui, model, actions);
-            if model.capture.is_some() {
-                go(ui, model, level < 1, actions);
-            }
         }
     });
     if options != model.options {
@@ -186,7 +189,7 @@ fn go(ui: &mut Ui, model: &Model<'_>, long: bool, actions: &mut Vec<Action>) {
         "cmd.new_capture"
     });
     let shortcut = model.shortcut(ui, Command::TakeScreenshot);
-    let button = Button::new(name).icon(Icon::CAMERA);
+    let button = Button::new(name).icon(Icon::CAMERA).kind(Look::Primary);
     let button = match &shortcut {
         Some(shortcut) => button.shortcut(shortcut),
         None => button,
