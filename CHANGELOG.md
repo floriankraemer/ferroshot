@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.4] - 2027-01-01
+
+### Changed
+
+- With a capture open, **Take a new screenshot** and **Record** sit at the left end of the top bar instead of the right.
+- **Take a new screenshot** is filled with the accent color.
+
 ## [0.4.3] - 2027-01-01
 
 There is no 0.4.2 release: its build failed the dependency audit.
