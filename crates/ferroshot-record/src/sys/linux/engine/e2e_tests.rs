@@ -41,14 +41,25 @@ fn decode(path: &Path, branch: &str) -> Vec<gst::Sample> {
     samples
 }
 
+const VIDEO: &str = "demux.video_0 ! h264parse ! avdec_h264";
+const AUDIO: &str = "demux.audio_0 ! aacparse ! avdec_aac";
+
 fn decoded_frames(path: &Path) -> u64 {
-    decode(path, "demux.video_0 ! h264parse ! avdec_h264").len() as u64
+    decode(path, VIDEO).len() as u64
+}
+
+/// When a track of the file ends, in seconds.
+fn track_end(path: &Path, branch: &str) -> f64 {
+    let last = decode(path, branch).pop().unwrap();
+    let buffer = last.buffer().unwrap();
+    let end = buffer.pts().unwrap() + buffer.duration().unwrap();
+    end.nseconds() as f64 / 1e9
 }
 
 /// The brightness of the top left corner in the last frame. The screen is black, and what a decoder
 /// cannot decode is grey.
 fn last_corner(path: &Path) -> u8 {
-    let frames = decode(path, "demux.video_0 ! h264parse ! avdec_h264");
+    let frames = decode(path, VIDEO);
     let buffer = frames.last().unwrap().buffer().unwrap();
     buffer.map_readable().unwrap()[0]
 }
@@ -175,6 +186,9 @@ fn records_and_exports_an_x_display() {
     let project = layered.project.clone().unwrap();
     let late = first_sound(&layered.path) - first_click(&project);
     assert!(late.abs() < 0.01, "the click sound is {late} s late");
+    // The export copies the audio unchanged and draws video for as long as the longer track,
+    // which is the audio when its last block ends after the last frame.
+    let length = track_end(&layered.path, VIDEO).max(track_end(&layered.path, AUDIO));
     let request = ExportRequest {
         video: layered.path,
         project: layered.project.unwrap(),
@@ -188,7 +202,7 @@ fn records_and_exports_an_x_display() {
             .try_iter()
             .any(|e| e == RecorderEvent::ExportProgress(1.0))
     );
-    let expected = layered.duration.as_secs_f64() * f64::from(request.settings.fps);
+    let expected = length * f64::from(request.settings.fps);
     let exported = decoded_frames(&request.output) as f64;
     println!("exported: {exported} of {expected} frames");
     assert!((exported - expected).abs() <= 1.0);
